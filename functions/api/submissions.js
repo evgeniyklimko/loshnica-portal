@@ -22,12 +22,17 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "json_required" }, 415);
   }
 
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 20000) return json({ error: "payload_too_large" }, 413);
+
   let body;
   try {
     body = await request.json();
   } catch {
     return json({ error: "invalid_json" }, 400);
   }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_payload" }, 400);
 
   // Honeypot: silently accept bot submissions without storing them.
   if (cleanText(body.website)) return json({ ok: true, status: "pending" }, 202);
