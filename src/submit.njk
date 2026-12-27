@@ -47,9 +47,9 @@ permalink: /submit/index.html
       <h2 class="form-subheading">Как с вами связаться</h2>
       <label class="field-label" for="submission-name">Имя или псевдоним</label>
       <input id="submission-name" name="author" type="text" minlength="2" maxlength="60" placeholder="Как к вам обращаться" required>
-      <label class="field-label" for="submission-contact">Контакт для редакции</label>
-      <input id="submission-contact" name="contact" type="text" maxlength="120" placeholder="Telegram, телефон или email" required>
-      <p class="field-hint">Контакт нужен только редакции для уточнения деталей. Он не будет опубликован вместе с материалом.</p>
+      <label class="field-label" for="submission-contact">Дополнительный контакт для редакции (необязательно)</label>
+      <input id="submission-contact" name="contact" type="text" maxlength="120" placeholder="Telegram или email, если хотите">
+      <p class="field-hint">Дополнительный контакт необязателен. Если вы войдёте через Telegram, редакция сможет увидеть только те данные профиля, которые вы разрешите передать.</p>
       <label class="consent-row"><input type="checkbox" id="submission-consent" required><span>Я согласен(на) с правилами отправки материалов и подтверждаю, что имею право передавать эти фотографии редакции.</span></label>
       <button class="btn submission-submit" type="submit">Проверить заполнение</button>
       <p id="submission-status" class="submission-status" role="status" aria-live="polite">Это предварительный макет. Данные и фотографии пока остаются только в вашем браузере и никуда не отправляются.</p>
@@ -76,7 +76,8 @@ permalink: /submit/index.html
   filesInput.addEventListener('change', () => {
     clearPreview();
     const files = Array.from(filesInput.files || []);
-    const valid = files.length <= maxFiles && files.every(file => file.type.startsWith('image/') && file.size <= maxBytes);
+    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic']);
+    const valid = files.length <= maxFiles && files.every(file => allowedTypes.has(file.type) && file.size <= maxBytes);
     if (!valid) {
       filesInput.value = '';
       status.textContent = 'Проверьте фотографии: допускается не более 5 изображений, каждое до 8 МБ.';
