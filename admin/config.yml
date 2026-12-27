@@ -1,7 +1,7 @@
 backend:
   name: turbo-github
   # Заполнить после создания сайта в Decap Turbo
-  turbo_site_id: REPLACE_AFTER_SETUP
+  turbo_site_id: e85521ce-2a1a-48a9-b207-70ceb59ca4f9
   branch: main
 
 publish_mode: editorial_workflow
