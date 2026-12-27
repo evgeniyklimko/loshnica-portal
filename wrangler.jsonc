@@ -3,6 +3,9 @@
   "name": "loshnica",
   "compatibility_date": "2026-12-27",
   "pages_build_output_dir": "./_site",
+  "vars": {
+    "PUBLIC_ORIGIN": "https://feature-community-submission.loshnica.pages.dev"
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -13,6 +16,9 @@
   ],
   "env": {
     "preview": {
+      "vars": {
+        "PUBLIC_ORIGIN": "https://feature-community-submission.loshnica.pages.dev"
+      },
       "d1_databases": [
         {
           "binding": "DB",
@@ -22,6 +28,9 @@
       ]
     },
     "production": {
+      "vars": {
+        "PUBLIC_ORIGIN": "https://loshnica.pages.dev"
+      },
       "d1_databases": [
         {
           "binding": "DB",
