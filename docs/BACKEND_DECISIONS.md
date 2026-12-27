@@ -32,7 +32,7 @@ Two D1 databases were created under the account's free D1 allowance:
 
 Both databases were created in Cloudflare's EEUR region. The production database has not received the application schema or any user data.
 
-The initial schema is in migrations/0001_community_submissions.sql; short-lived OIDC PKCE transactions are in migrations/0002_telegram_auth_transactions.sql. Together they cover:
+The schema migrations are in migrations/0001_community_submissions.sql, migrations/0002_telegram_auth_transactions.sql and migrations/0003_submission_controls.sql. All three are applied to Preview only. Together they cover:
 - users and Telegram identities;
 - hashed login sessions;
 - short-lived state, nonce and PKCE verifier storage for the OIDC callback;
@@ -40,7 +40,7 @@ The initial schema is in migrations/0001_community_submissions.sql; short-lived 
 - private photo object metadata;
 - moderation event history.
 
-Both migrations have been applied and verified only in the Preview database. No user rows, login sessions, OIDC transactions or photos exist.
+All three migrations have been applied and verified only in the Preview database. No user rows, login sessions, OIDC transactions or photos exist.
 
 The Pages Wrangler config uses separate D1 bindings:
 - local/default and Preview: loshnica-portal-preview;
