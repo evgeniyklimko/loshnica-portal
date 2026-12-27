@@ -1,0 +1,38 @@
+import { json } from "../../../_lib/auth.js";
+import { getSessionUser } from "../../../_lib/session.js";
+
+const ALLOWED = new Set(["needs_info", "published", "rejected", "archived"]);
+
+export async function onRequestPatch({ request, env, params }) {
+  if (!env.DB || !env.ADMIN_TELEGRAM_SUBJECT) return json({ error: "admin_not_configured" }, 503);
+  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) return json({ error: "origin_not_allowed" }, 403);
+  const user = await getSessionUser(request, env);
+  if (!user || user.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT) return json({ error: "forbidden" }, 403);
+
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+  const status = typeof body?.status === "string" ? body.status : "";
+  const note = typeof body?.note === "string" ? body.note.trim().slice(0, 1000) : "";
+  if (!ALLOWED.has(status)) return json({ error: "invalid_status" }, 400);
+
+  const id = params.id;
+  try {
+    const existing = await env.DB.prepare("SELECT id FROM submissions WHERE id = ?").bind(id).first();
+    if (!existing) return json({ error: "not_found" }, 404);
+
+    const now = new Date().toISOString();
+    await env.DB.prepare(
+      "UPDATE submissions SET status = ?, moderator_note = ?, updated_at = ?, " +
+      "published_at = CASE WHEN ? = 'published' THEN ? ELSE published_at END WHERE id = ?"
+    ).bind(status, note || null, now, status, now, id).run();
+
+    await env.DB.prepare(
+      "INSERT INTO moderation_events (id, submission_id, actor_kind, actor_id, action, note) " +
+      "VALUES (?, ?, 'admin', ?, ?, ?)"
+    ).bind(crypto.randomUUID(), id, user.id, status, note || null).run();
+
+    return json({ ok: true, id, status });
+  } catch {
+    return json({ error: "moderation_update_failed" }, 503);
+  }
+}
