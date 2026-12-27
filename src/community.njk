@@ -1,0 +1,44 @@
+---
+layout: layout.njk
+title: Материалы жителей
+description: Новости, объявления и истории, которыми делятся жители и друзья Лошницы.
+permalink: /community/index.html
+---
+<div class="wrap page">
+  <p class="eyebrow">ЛОШНИЦА · ВМЕСТЕ</p>
+  <h1>Материалы жителей</h1>
+  <p class="lead">Новости, объявления, фотографии и истории от людей, которым небезразлична Лошница. Каждый материал проходит редакционную модерацию.</p>
+  <div id="community-feed" class="community-feed" aria-live="polite"><p class="empty">Загружаем публикации…</p></div>
+  <p class="section"><a class="btn" href="/submit/">Предложить свой материал</a></p>
+</div>
+<script>
+(() => {
+  const feed = document.getElementById('community-feed');
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  const fmt = value => {
+    if (!value) return '';
+    const d = new Date(value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z'));
+    return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
+  fetch('/api/community')
+    .then(response => { if (!response.ok) throw new Error('Пока не удалось загрузить публикации.'); return response.json(); })
+    .then(data => {
+      const items = data.items || [];
+      if (!items.length) {
+        feed.innerHTML = '<p class="empty">Пока нет опубликованных материалов. Станьте первым автором!</p>';
+        return;
+      }
+      feed.innerHTML = items.map(item => `
+        <article class="community-card">
+          <div class="community-card-meta"><span>${esc(item.category)}</span><time>${esc(fmt(item.published_at))}</time></div>
+          <h2>${esc(item.title)}</h2>
+          <p class="community-card-author">${esc(item.author_name)} · ${esc(item.author_badge)}</p>
+          <p class="community-card-body">${esc(item.body).replace(/\n/g, '<br>')}</p>
+          ${item.place ? '<p class="community-card-place">Место: ' + esc(item.place) + '</p>' : ''}
+        </article>`).join('');
+    })
+    .catch(error => { feed.innerHTML = '<p class="empty">' + esc(error.message) + '</p>'; });
+})();
+</script>
