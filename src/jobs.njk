@@ -1,0 +1,6 @@
+---
+layout: layout.njk
+title: Работа и услуги
+permalink: /jobs/index.html
+---
+<div class="wrap page"><p class="eyebrow">ВОЗМОЖНОСТИ РЯДОМ</p><h1>Работа и услуги</h1><p class="lead">Вакансии, местные услуги и предложения жителей.</p>{% if collections.jobs.length %}<div class="cards">{% for item in collections.jobs %}<a class="card" href="{{ item.url }}"><small>{{ item.data.kind or "Предложение" }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></a>{% endfor %}</div>{% else %}<div class="empty">Пока предложений нет. Раздел будет пополняться редакцией.</div>{% endif %}</div>
