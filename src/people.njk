@@ -1,0 +1,6 @@
+---
+layout: layout.njk
+title: Люди Лошницы
+permalink: /people/index.html
+---
+<div class="wrap page"><p class="eyebrow">ЛИЦА И СУДЬБЫ</p><h1>Люди Лошницы</h1><p class="lead">Истории жителей, семей, земляков и людей, оставивших след в жизни нашего края.</p>{% set items = collections.posts | selectattr("data.category", "equalto", "Люди и истории") | list %}{% if items.length %}<div class="cards">{% for item in items %}<a class="card" href="{{ item.url }}"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></a>{% endfor %}</div>{% else %}<div class="empty">Истории людей появятся здесь после подготовки редакцией.</div>{% endif %}</div>
