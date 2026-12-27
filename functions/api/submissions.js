@@ -65,7 +65,9 @@ export async function onRequestPost({ request, env }) {
   const passedChallenge = await verifyTurnstile(
     turnstileToken,
     env.TURNSTILE_SECRET_KEY,
-    request.headers.get("cf-connecting-ip")
+    request.headers.get("cf-connecting-ip"),
+    new URL(env.PUBLIC_ORIGIN).hostname,
+    "submit_material"
   );
   if (!passedChallenge) return json({ error: "challenge_required" }, 403);
 
