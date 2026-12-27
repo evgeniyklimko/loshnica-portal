@@ -1,6 +1,5 @@
 backend:
   name: turbo-github
-  # Заполнить после создания сайта в Decap Turbo
   turbo_site_id: e85521ce-2a1a-48a9-b207-70ceb59ca4f9
   branch: main
 
@@ -14,10 +13,12 @@ slug:
   clean_accents: true
   sanitize_replacement: "-"
 
+# Основной экран редакции: только материалы, ожидающие решения владельца.
+# Остальные разделы сайта сохранены в исходниках, но пока не показываются в CMS.
 collections:
   - name: "posts"
-    label: "Новости, история и люди"
-    label_singular: "Публикация"
+    label: "Посты на рассмотрение"
+    label_singular: "Пост"
     folder: "src/posts"
     create: true
     extension: "md"
@@ -25,62 +26,17 @@ collections:
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
       - { label: "Заголовок", name: "title", widget: "string" }
-      - { label: "Дата публикации", name: "date", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ssZ" }
       - { label: "Раздел", name: "category", widget: "select", options: ["Новости", "История", "Люди и истории"], default: "Новости" }
-      - { label: "Краткое описание", name: "description", widget: "text" }
-      - { label: "Обложка", name: "image", widget: "image", required: false, choose_url: false }
-      - { label: "Альтернативный текст изображения", name: "image_alt", widget: "string", required: false }
-      - { label: "Источник", name: "source", widget: "string", required: false }
-      - { label: "Ссылка на источник", name: "source_url", widget: "string", required: false }
+      - { label: "Изображение", name: "image", widget: "image", required: true, choose_url: false }
+      - { label: "Короткое вступление", name: "description", widget: "text", required: false }
       - { label: "Текст публикации", name: "body", widget: "markdown" }
 
-  - name: "announcements"
-    label: "Объявления"
-    label_singular: "Объявление"
-    folder: "src/announcements"
-    create: true
-    extension: "md"
-    format: "frontmatter"
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
-    fields:
-      - { label: "Заголовок", name: "title", widget: "string" }
-      - { label: "Дата", name: "date", widget: "datetime" }
-      - { label: "Описание", name: "description", widget: "text" }
-      - { label: "Изображение", name: "image", widget: "image", required: false, choose_url: false }
-      - { label: "Контакт", name: "contact", widget: "string", required: false }
-      - { label: "Текст", name: "body", widget: "markdown" }
-
-  - name: "jobs"
-    label: "Работа и услуги"
-    label_singular: "Предложение"
-    folder: "src/jobs"
-    create: true
-    extension: "md"
-    format: "frontmatter"
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
-    fields:
-      - { label: "Заголовок", name: "title", widget: "string" }
-      - { label: "Дата", name: "date", widget: "datetime" }
-      - { label: "Тип", name: "kind", widget: "select", options: ["Вакансия", "Услуга", "Предложение"] }
-      - { label: "Описание", name: "description", widget: "text" }
-      - { label: "Изображение", name: "image", widget: "image", required: false, choose_url: false }
-      - { label: "Контакты", name: "contact", widget: "string", required: false }
-      - { label: "Текст", name: "body", widget: "markdown" }
-
-  - name: "directory"
-    label: "Справочник"
-    label_singular: "Организация или место"
-    folder: "src/directory"
-    create: true
-    extension: "md"
-    format: "frontmatter"
-    slug: "{{slug}}"
-    fields:
-      - { label: "Название", name: "title", widget: "string" }
-      - { label: "Категория", name: "category", widget: "string" }
-      - { label: "Адрес", name: "address", widget: "string", required: false }
-      - { label: "Телефон", name: "phone", widget: "string", required: false }
-      - { label: "Сайт", name: "website", widget: "string", required: false }
-      - { label: "График", name: "hours", widget: "text", required: false }
-      - { label: "Изображение", name: "image", widget: "image", required: false, choose_url: false }
-      - { label: "Описание", name: "body", widget: "markdown", required: false }
+      # Служебные поля. Не отображаются в форме редактора.
+      - { label: "Дата", name: "date", widget: "hidden", default: "{{now}}" }
+      - { label: "Альтернативный текст изображения", name: "image_alt", widget: "hidden", default: "" }
+      - { label: "Источник", name: "source", widget: "hidden", default: "" }
+      - { label: "Ссылка на источник", name: "source_url", widget: "hidden", default: "" }
+      - { label: "Дата обнаружения", name: "found_date", widget: "hidden", default: "" }
+      - { label: "Редакционная заметка", name: "research_notes", widget: "hidden", default: "" }
+      - { label: "Происхождение изображения", name: "image_origin", widget: "hidden", default: "" }
+      - { label: "Права и атрибуция изображения", name: "image_credit", widget: "hidden", default: "" }
