@@ -1,0 +1,88 @@
+# Backend decisions and deployment boundaries
+
+Updated: 27 December 2026. This note supplements docs/TECHNICAL_SPEC.md.
+
+## Decision
+
+Keep the existing Eleventy + Cloudflare Pages site. Add Pages Functions for server-side routes, D1 for structured application data, and R2 for user photographs. Do not migrate the project to Workers or another CMS.
+
+### Authentication
+
+Use Telegram Login with the current OpenID Connect flow as the preferred sign-in method:
+- Request only the basic identity needed to create an account.
+- Do not request the user's phone number by default.
+- Let the user choose a display name and one badge: Житель / Дачник / Водитель / Гость.
+- Validate the OIDC response on the server, including signature, issuer, audience, expiry, state and nonce.
+- Store only Telegram subject, optional username, chosen display name, badge, and account status.
+- Store only hashed session tokens in D1; use Secure, HttpOnly, SameSite cookies.
+- Keep the Client Secret in Cloudflare Secrets, never in the browser or repository.
+
+Telegram requires a bot and registered Allowed URLs in @BotFather. The owner must configure the bot's Login Widget and keep the Client ID/Secret in the Cloudflare secret store. Do not ask the owner to paste secrets into chat. Do not request phone-number scope unless the owner later explicitly chooses it.
+
+Official docs: https://core.telegram.org/bots/telegram-login
+
+## Cloudflare resources created
+
+Two D1 databases were created under the account's free D1 allowance:
+
+| Purpose | Database | ID |
+|---|---|---|
+| Preview / test | loshnica-portal-preview | dee98903-c7f1-47b8-be5c-2866a2205260 |
+| Production (empty until release) | loshnica-portal | 9dea213d-587f-4b47-9da5-546aea642601 |
+
+Both databases were created in Cloudflare's EEUR region. The production database has not received the application schema or any user data.
+
+The initial schema is in migrations/0001_community_submissions.sql. It covers:
+- users and Telegram identities;
+- hashed login sessions;
+- user submissions with moderation states;
+- private photo object metadata;
+- moderation event history.
+
+The migration has been applied and verified only in the Preview database. No user rows or photos exist.
+
+The Pages Wrangler config uses separate D1 bindings:
+- local/default and Preview: loshnica-portal-preview;
+- Production: loshnica-portal.
+
+The health endpoint is GET /api/health. It reveals only readiness and a table count, never identifiers or user data.
+
+## R2 status
+
+R2 is not yet enabled for this account. The Cloudflare API reports that R2 must first be enabled through the Dashboard. No bucket or paid subscription has been created.
+
+R2 is required before accepting photo uploads. Once enabled, create a private bucket for user uploads; do not make the bucket public. Store original photos under random object keys, remove EXIF metadata, create safe derivatives, and only expose images after manual publication.
+
+Official docs: https://developers.cloudflare.com/r2/pricing/
+
+The published free allowance for R2 Standard is 10 GB-month storage, 1 million Class A requests and 10 million Class B requests per month, with free egress. Cloudflare announced a Standard storage price change for new pay-as-you-go subscriptions beginning 1 January 2027; usage above the free allowance is billable.
+
+## Abuse protection and request limits
+
+Use Cloudflare Turnstile Free for the submission and sign-in surfaces, with server-side Siteverify validation. Add per-user rate limits in the application and a honeypot. Do not trust client-side validation alone.
+
+Official docs:
+- https://developers.cloudflare.com/turnstile/plans/
+- https://developers.cloudflare.com/turnstile/
+
+Cloudflare's published D1 Workers Free allowance is 5 million rows read per day, 100,000 rows written per day, and 5 GB total account storage, with a 500 MB maximum per database. Pages Functions requests count toward the Workers Free request quota. Monitor usage before enabling a public launch.
+
+Official docs:
+- https://developers.cloudflare.com/d1/platform/pricing/
+- https://developers.cloudflare.com/d1/platform/limits/
+- https://developers.cloudflare.com/pages/functions/pricing/
+
+## What is not enabled yet
+
+- No R2 bucket; photo uploads are not active.
+- No Telegram OIDC credentials or Cloudflare secrets have been configured.
+- No public submission POST endpoint exists yet.
+- No user data has been collected.
+- No public user material is automatically published.
+- No comments, rides, or public community content have been enabled.
+
+The current /submit/ page is a front-end preview only. It explicitly tells visitors that data and photos are not sent or stored.
+
+## Release boundary
+
+This work is in a draft pull request. Production main and the live site have not been changed. Keep Preview and Production databases separate. Do not merge the PR until the owner has reviewed the preview and the remaining R2/authentication setup is ready.
