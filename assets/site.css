@@ -45,3 +45,8 @@
 @media(max-width:600px){.account-panel{padding:18px}.account-panel .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px}}
 
 .form-trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+
+.community-feed{display:grid;gap:18px}.community-card{padding:clamp(18px,3vw,26px);border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 24px #19372b0a}
+.community-card-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.community-card h2{margin:12px 0 4px;font-size:1.55rem;line-height:1.2}.community-card-author,.community-card-place{color:var(--muted);font-size:.9rem}
+.community-card-body{margin:18px 0;overflow-wrap:anywhere}
