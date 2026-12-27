@@ -1,5 +1,5 @@
-import { cookie, getCookie, htmlError, randomToken, sha256Hex } from "../../../../_lib/auth.js";
-import { verifyTelegramIdToken } from "../../../../_lib/telegram-oidc.js";
+import { cookie, getCookie, htmlError, randomToken, sha256Hex } from "../../../_lib/auth.js";
+import { verifyTelegramIdToken } from "../../../_lib/telegram-oidc.js";
 
 const STATE_COOKIE = "tg_oidc_state";
 const SESSION_COOKIE = "loshnica_session";
