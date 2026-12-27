@@ -32,20 +32,21 @@ Two D1 databases were created under the account's free D1 allowance:
 
 Both databases were created in Cloudflare's EEUR region. The production database has not received the application schema or any user data.
 
-The initial schema is in migrations/0001_community_submissions.sql. It covers:
+The initial schema is in migrations/0001_community_submissions.sql; short-lived OIDC PKCE transactions are in migrations/0002_telegram_auth_transactions.sql. Together they cover:
 - users and Telegram identities;
 - hashed login sessions;
+- short-lived state, nonce and PKCE verifier storage for the OIDC callback;
 - user submissions with moderation states;
 - private photo object metadata;
 - moderation event history.
 
-The migration has been applied and verified only in the Preview database. No user rows or photos exist.
+Both migrations have been applied and verified only in the Preview database. No user rows, login sessions, OIDC transactions or photos exist.
 
 The Pages Wrangler config uses separate D1 bindings:
 - local/default and Preview: loshnica-portal-preview;
 - Production: loshnica-portal.
 
-The health endpoint is GET /api/health. It reveals only readiness and a table count, never identifiers or user data.
+The health endpoint is GET /api/health. It reveals only readiness and a table count, never identifiers or user data. Telegram OIDC routes are scaffolded at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They require the Telegram Client ID and Client Secret to be configured as Pages variables/secrets for Preview and Production. No credentials have been configured and no login has been tested end-to-end.
 
 ## R2 status
 
@@ -75,7 +76,7 @@ Official docs:
 ## What is not enabled yet
 
 - No R2 bucket; photo uploads are not active.
-- No Telegram OIDC credentials or Cloudflare secrets have been configured.
+- No Telegram OIDC credentials or Cloudflare secrets have been configured. The OIDC routes are code-complete scaffolding but cannot authenticate until the owner configures the bot's Allowed URLs and adds Client ID/Secret in Cloudflare.
 - No public submission POST endpoint exists yet.
 - No user data has been collected.
 - No public user material is automatically published.
