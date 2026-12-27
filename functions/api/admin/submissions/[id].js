@@ -1,5 +1,5 @@
-import { json } from "../../../../_lib/auth.js";
-import { getSessionUser } from "../../../../_lib/session.js";
+import { json } from "../../../_lib/auth.js";
+import { getSessionUser } from "../../../_lib/session.js";
 
 const ALLOWED = new Set(["needs_info", "published", "rejected", "archived"]);
 
