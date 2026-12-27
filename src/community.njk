@@ -14,31 +14,76 @@ permalink: /community/index.html
 <script>
 (() => {
   const feed = document.getElementById('community-feed');
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[char]);
-  const fmt = value => {
+  const formatDate = value => {
     if (!value) return '';
-    const d = new Date(value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z'));
-    return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const date = new Date(value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z'));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
   };
-  fetch('/api/community')
-    .then(response => { if (!response.ok) throw new Error('Пока не удалось загрузить публикации.'); return response.json(); })
-    .then(data => {
+
+  async function load() {
+    try {
+      const response = await fetch('/api/community', { credentials: 'same-origin' });
+      if (!response.ok) throw new Error('Пока не удалось загрузить публикации.');
+      const data = await response.json();
       const items = data.items || [];
       if (!items.length) {
         feed.innerHTML = '<p class="empty">Пока нет опубликованных материалов. Станьте первым автором!</p>';
         return;
       }
-      feed.innerHTML = items.map(item => `
-        <article class="community-card">
-          <div class="community-card-meta"><span>${esc(item.category)}</span><time>${esc(fmt(item.published_at))}</time></div>
-          <h2>${esc(item.title)}</h2>
-          <p class="community-card-author">${esc(item.author_name)} · ${esc(item.author_badge)}</p>
-          <p class="community-card-body">${esc(item.body).replace(/\n/g, '<br>')}</p>
-          ${item.place ? '<p class="community-card-place">Место: ' + esc(item.place) + '</p>' : ''}
-        </article>`).join('');
-    })
-    .catch(error => { feed.innerHTML = '<p class="empty">' + esc(error.message) + '</p>'; });
+
+      feed.replaceChildren();
+      for (const item of items) {
+        const card = document.createElement('article');
+        card.className = 'community-card';
+
+        const meta = document.createElement('div');
+        meta.className = 'community-card-meta';
+        const category = document.createElement('span');
+        category.textContent = item.category || 'Материал';
+        const time = document.createElement('time');
+        time.textContent = formatDate(item.published_at);
+        meta.append(category, time);
+
+        const title = document.createElement('h2');
+        title.textContent = item.title || '';
+        const author = document.createElement('p');
+        author.className = 'community-card-author';
+        author.textContent = (item.author_name || 'Читатель') + (item.author_badge ? ' · ' + item.author_badge : '');
+
+        const photos = document.createElement('div');
+        photos.className = 'community-card-photos';
+        String(item.photo_ids || '').split(',').filter(Boolean).forEach(photoId => {
+          const image = document.createElement('img');
+          image.src = '/api/community/photos/' + encodeURIComponent(photoId);
+          image.alt = 'Фотография к публикации';
+          image.loading = 'lazy';
+          photos.append(image);
+        });
+
+        const body = document.createElement('p');
+        body.className = 'community-card-body';
+        body.textContent = item.body || '';
+        card.append(meta, title, author);
+        if (photos.childElementCount) card.append(photos);
+        card.append(body);
+
+        if (item.place) {
+          const place = document.createElement('p');
+          place.className = 'community-card-place';
+          place.textContent = 'Место: ' + item.place;
+          card.append(place);
+        }
+        feed.append(card);
+      }
+    } catch (error) {
+      feed.innerHTML = '';
+      const message = document.createElement('p');
+      message.className = 'empty';
+      message.textContent = error.message || 'Публикации временно недоступны.';
+      feed.append(message);
+    }
+  }
+
+  load();
 })();
 </script>
