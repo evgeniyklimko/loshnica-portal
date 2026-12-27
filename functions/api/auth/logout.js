@@ -2,9 +2,7 @@ import { cookie, getCookie, json, sha256Hex } from "../../_lib/auth.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.PUBLIC_ORIGIN || request.headers.get("origin") !== env.PUBLIC_ORIGIN) {
-    return json({ error: "origin_not_allowed" }, 403, {
-      "set-cookie": cookie("loshnica_session", "", { path: "/", maxAge: 0 })
-    });
+    return json({ error: "origin_not_allowed" }, 403);
   }
 
   const token = getCookie(request, "loshnica_session");
