@@ -1,0 +1,66 @@
+backend:
+  name: turbo-github
+  turbo_site_id: REPLACE_AFTER_SETUP
+  branch: main
+publish_mode: editorial_workflow
+media_folder: "assets/uploads"
+public_folder: "/assets/uploads"
+locale: "ru"
+slug:
+  encoding: "unicode"
+  clean_accents: true
+  sanitize_replacement: "-"
+collections:
+  - name: "posts"
+    label: "Новости и истории"
+    folder: "src/posts"
+    create: true
+    extension: "md"
+    format: "frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Заголовок", name: "title", widget: "string" }
+      - { label: "Дата", name: "date", widget: "datetime" }
+      - { label: "Раздел", name: "category", widget: "select", options: ["Новости", "История", "Люди и истории"], default: "Новости" }
+      - { label: "Краткое описание", name: "description", widget: "text" }
+      - { label: "Обложка", name: "image", widget: "image", required: false }
+      - { label: "Текст", name: "body", widget: "markdown" }
+  - name: "announcements"
+    label: "Объявления"
+    folder: "src/announcements"
+    create: true
+    extension: "md"
+    format: "frontmatter"
+    fields:
+      - { label: "Заголовок", name: "title", widget: "string" }
+      - { label: "Дата", name: "date", widget: "datetime" }
+      - { label: "Описание", name: "description", widget: "text" }
+      - { label: "Контакт", name: "contact", widget: "string", required: false }
+      - { label: "Текст", name: "body", widget: "markdown" }
+  - name: "jobs"
+    label: "Работа и услуги"
+    folder: "src/jobs"
+    create: true
+    extension: "md"
+    format: "frontmatter"
+    fields:
+      - { label: "Заголовок", name: "title", widget: "string" }
+      - { label: "Дата", name: "date", widget: "datetime" }
+      - { label: "Тип", name: "kind", widget: "select", options: ["Вакансия", "Услуга", "Предложение"] }
+      - { label: "Описание", name: "description", widget: "text" }
+      - { label: "Контакты", name: "contact", widget: "string", required: false }
+      - { label: "Текст", name: "body", widget: "markdown" }
+  - name: "directory"
+    label: "Справочник"
+    folder: "src/directory"
+    create: true
+    extension: "md"
+    format: "frontmatter"
+    fields:
+      - { label: "Название", name: "title", widget: "string" }
+      - { label: "Категория", name: "category", widget: "string" }
+      - { label: "Адрес", name: "address", widget: "string", required: false }
+      - { label: "Телефон", name: "phone", widget: "string", required: false }
+      - { label: "Сайт", name: "website", widget: "string", required: false }
+      - { label: "График", name: "hours", widget: "text", required: false }
+      - { label: "Описание", name: "body", widget: "markdown", required: false }
