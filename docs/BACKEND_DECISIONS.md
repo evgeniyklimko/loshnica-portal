@@ -17,7 +17,7 @@ Use Telegram Login with the current OpenID Connect flow as the preferred sign-in
 - Store only hashed session tokens in D1; use Secure, HttpOnly, SameSite cookies.
 - Keep the Client Secret in Cloudflare Secrets, never in the browser or repository.
 
-Telegram requires a bot and registered Allowed URLs in @BotFather. The owner must configure the bot's Login Widget and keep the Client ID/Secret in the Cloudflare secret store. Do not ask the owner to paste secrets into chat. Do not request phone-number scope unless the owner later explicitly chooses it.
+Telegram requires a bot and registered Allowed URLs in @BotFather. For the current Preview branch, register the origin https://feature-community-submission.loshnica.pages.dev and callback https://feature-community-submission.loshnica.pages.dev/api/auth/telegram/callback. For Production, register https://loshnica.pages.dev and https://loshnica.pages.dev/api/auth/telegram/callback. The owner must configure the bot's Login Widget, add TELEGRAM_CLIENT_ID as a Pages variable and TELEGRAM_CLIENT_SECRET as an encrypted Pages secret in both Preview and Production. Do not paste the secret into chat or commit it to Git. Keep Telegram's default RS256 signing algorithm. Do not request phone-number scope unless the owner later explicitly chooses it.
 
 Official docs: https://core.telegram.org/bots/telegram-login
 
@@ -46,7 +46,7 @@ The Pages Wrangler config uses separate D1 bindings:
 - local/default and Preview: loshnica-portal-preview;
 - Production: loshnica-portal.
 
-The health endpoint is GET /api/health. It reveals only readiness and a table count, never identifiers or user data. Telegram OIDC routes are scaffolded at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They require the Telegram Client ID and Client Secret to be configured as Pages variables/secrets for Preview and Production. No credentials have been configured and no login has been tested end-to-end.
+The health endpoint is GET /api/health. It reveals only readiness and a table count, never identifiers or user data. Telegram OIDC routes are scaffolded at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. They require the Telegram Client ID and Client Secret to be configured as Pages variables/secrets for Preview and Production. No credentials have been configured and no login has been tested end-to-end.
 
 ## R2 status
 
