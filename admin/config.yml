@@ -1,18 +1,23 @@
 backend:
   name: turbo-github
+  # Заполнить после создания сайта в Decap Turbo
   turbo_site_id: REPLACE_AFTER_SETUP
   branch: main
+
 publish_mode: editorial_workflow
 media_folder: "assets/uploads"
 public_folder: "/assets/uploads"
 locale: "ru"
+
 slug:
   encoding: "unicode"
   clean_accents: true
   sanitize_replacement: "-"
+
 collections:
   - name: "posts"
-    label: "Новости и истории"
+    label: "Новости, история и люди"
+    label_singular: "Публикация"
     folder: "src/posts"
     create: true
     extension: "md"
@@ -20,42 +25,56 @@ collections:
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
       - { label: "Заголовок", name: "title", widget: "string" }
-      - { label: "Дата", name: "date", widget: "datetime" }
+      - { label: "Дата публикации", name: "date", widget: "datetime", format: "YYYY-MM-DDTHH:mm:ssZ" }
       - { label: "Раздел", name: "category", widget: "select", options: ["Новости", "История", "Люди и истории"], default: "Новости" }
       - { label: "Краткое описание", name: "description", widget: "text" }
-      - { label: "Обложка", name: "image", widget: "image", required: false }
-      - { label: "Текст", name: "body", widget: "markdown" }
+      - { label: "Обложка", name: "image", widget: "image", required: false, choose_url: false }
+      - { label: "Альтернативный текст изображения", name: "image_alt", widget: "string", required: false }
+      - { label: "Источник", name: "source", widget: "string", required: false }
+      - { label: "Ссылка на источник", name: "source_url", widget: "string", required: false }
+      - { label: "Текст публикации", name: "body", widget: "markdown" }
+
   - name: "announcements"
     label: "Объявления"
+    label_singular: "Объявление"
     folder: "src/announcements"
     create: true
     extension: "md"
     format: "frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
       - { label: "Заголовок", name: "title", widget: "string" }
       - { label: "Дата", name: "date", widget: "datetime" }
       - { label: "Описание", name: "description", widget: "text" }
+      - { label: "Изображение", name: "image", widget: "image", required: false, choose_url: false }
       - { label: "Контакт", name: "contact", widget: "string", required: false }
       - { label: "Текст", name: "body", widget: "markdown" }
+
   - name: "jobs"
     label: "Работа и услуги"
+    label_singular: "Предложение"
     folder: "src/jobs"
     create: true
     extension: "md"
     format: "frontmatter"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
       - { label: "Заголовок", name: "title", widget: "string" }
       - { label: "Дата", name: "date", widget: "datetime" }
       - { label: "Тип", name: "kind", widget: "select", options: ["Вакансия", "Услуга", "Предложение"] }
       - { label: "Описание", name: "description", widget: "text" }
+      - { label: "Изображение", name: "image", widget: "image", required: false, choose_url: false }
       - { label: "Контакты", name: "contact", widget: "string", required: false }
       - { label: "Текст", name: "body", widget: "markdown" }
+
   - name: "directory"
     label: "Справочник"
+    label_singular: "Организация или место"
     folder: "src/directory"
     create: true
     extension: "md"
     format: "frontmatter"
+    slug: "{{slug}}"
     fields:
       - { label: "Название", name: "title", widget: "string" }
       - { label: "Категория", name: "category", widget: "string" }
@@ -63,4 +82,5 @@ collections:
       - { label: "Телефон", name: "phone", widget: "string", required: false }
       - { label: "Сайт", name: "website", widget: "string", required: false }
       - { label: "График", name: "hours", widget: "text", required: false }
+      - { label: "Изображение", name: "image", widget: "image", required: false, choose_url: false }
       - { label: "Описание", name: "body", widget: "markdown", required: false }
