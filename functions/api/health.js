@@ -14,18 +14,19 @@ export async function onRequestGet({ env }) {
 
   try {
     const result = await env.DB.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?, ?)"
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?, ?, ?)"
     ).bind(
       "users",
       "auth_sessions",
       "submissions",
       "submission_photos",
-      "moderation_events"
+      "moderation_events",
+      "auth_transactions"
     ).all();
 
     const tableCount = result.results?.length ?? 0;
     return json({
-      status: tableCount === 5 ? "ok" : "schema_pending",
+      status: tableCount === 6 ? "ok" : "schema_pending",
       database: "connected",
       schema_tables: tableCount
     }, tableCount === 5 ? 200 : 503);
