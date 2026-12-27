@@ -12,7 +12,8 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(
       "SELECT s.id, s.category, s.title, s.body, s.place, s.event_date, s.editor_contact, " +
       "s.status, s.created_at, u.display_name AS author_name, u.badge AS author_badge, " +
-      "(SELECT COUNT(*) FROM submission_photos p WHERE p.submission_id = s.id) AS photo_count " +
+      "(SELECT COUNT(*) FROM submission_photos p WHERE p.submission_id = s.id) AS photo_count, " +
+      "(SELECT GROUP_CONCAT(p.id, ',') FROM submission_photos p WHERE p.submission_id = s.id) AS photo_ids " +
       "FROM submissions s JOIN users u ON u.id = s.author_id " +
       "WHERE s.status IN ('pending', 'needs_info') ORDER BY s.created_at ASC LIMIT 100"
     ).all();
