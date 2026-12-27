@@ -1,0 +1,6 @@
+---
+layout: layout.njk
+title: Справочник
+permalink: /directory/index.html
+---
+<div class="wrap page"><p class="eyebrow">КОНТАКТЫ И АДРЕСА</p><h1>Справочник Лошницы</h1><p class="lead">Местные организации, полезные адреса и телефоны.</p>{% if collections.directory.length %}<div class="cards">{% for item in collections.directory %}<article class="card"><small>{{ item.data.category }}</small><b>{{ item.data.title }}</b>{% if item.data.address %}<p>{{ item.data.address }}</p>{% endif %}{% if item.data.phone %}<p><a href="tel:{{ item.data.phone }}">{{ item.data.phone }}</a></p>{% endif %}{% if item.data.website %}<p><a href="{{ item.data.website }}">Сайт</a></p>{% endif %}</article>{% endfor %}</div>{% else %}<div class="empty">Справочник пока наполняется. Здесь будут собраны проверенные полезные контакты.</div>{% endif %}</div>
