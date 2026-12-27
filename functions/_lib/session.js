@@ -12,8 +12,8 @@ export async function getSessionUser(request, env) {
   ).bind(tokenHash, new Date().toISOString()).first();
 }
 
-export async function verifyTurnstile(token, secret, remoteIp) {
-  if (!token || !secret) return false;
+export async function verifyTurnstile(token, secret, remoteIp, expectedHostname, expectedAction) {
+  if (!token || !secret || !expectedHostname) return false;
   const body = new URLSearchParams({ secret, response: token });
   if (remoteIp) body.set("remoteip", remoteIp);
   try {
@@ -24,7 +24,9 @@ export async function verifyTurnstile(token, secret, remoteIp) {
     });
     if (!response.ok) return false;
     const result = await response.json();
-    return result.success === true;
+    return result.success === true &&
+      result.hostname === expectedHostname &&
+      (!expectedAction || result.action === expectedAction);
   } catch {
     return false;
   }
