@@ -14,7 +14,7 @@ export async function onRequestGet({ env }) {
 
   try {
     const result = await env.DB.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?, ?, ?, ?"
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       "users",
       "auth_sessions",
@@ -30,7 +30,7 @@ export async function onRequestGet({ env }) {
       status: tableCount === 7 ? "ok" : "schema_pending",
       database: "connected",
       schema_tables: tableCount
-    }, tableCount === 6 ? 200 : 503);
+    }, tableCount === 7 ? 200 : 503);
   } catch {
     return json({ status: "not_ready", database: "query_failed" }, 503);
   }
