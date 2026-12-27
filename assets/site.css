@@ -24,3 +24,16 @@
 .submission-status.is-warning{background:#fff1e8;color:#8b442a}
 .submission-side{display:grid;gap:16px}.submission-side .card{padding:20px}.submission-side ul{padding-left:20px;color:var(--muted)}.submission-side li{margin:7px 0}
 @media(max-width:760px){.submission-layout{grid-template-columns:1fr}.submission-side{grid-template-columns:1fr}.submission-notice{padding:18px}.submission-form{padding:18px}.submission-form h2{font-size:1.3rem}}
+
+/* Editorial moderation */
+.moderation-list{display:grid;gap:18px}.moderation-card{padding:clamp(18px,3vw,26px);border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 24px #19372b0a}
+.moderation-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.moderation-card h2{margin:12px 0 4px;font-size:1.45rem;line-height:1.2}.moderation-author{margin:0;color:var(--muted);font-size:.9rem}
+.moderation-body{margin:18px 0;white-space:normal;overflow-wrap:anywhere}
+.moderation-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.moderation-card dl div{padding:10px 12px;border-radius:10px;background:#f5f7f3;min-width:0}
+.moderation-card dt{color:var(--muted);font-size:.78rem}.moderation-card dd{margin:3px 0 0;overflow-wrap:anywhere}
+.moderation-card textarea{display:block;width:100%;padding:12px;border:1px solid #cbd8cd;border-radius:12px;font:inherit;font-size:16px;resize:vertical}
+.moderation-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.moderation-actions button{font:inherit;cursor:pointer}
+.moderation-feedback{color:var(--rust);font-size:.9rem}
+@media(max-width:600px){.moderation-card dl{grid-template-columns:1fr}.moderation-actions{display:grid;grid-template-columns:1fr}.moderation-actions button{width:100%;min-height:48px}}
