@@ -26,10 +26,11 @@ export async function onRequestPatch({ request, env, params }) {
       "published_at = CASE WHEN ? = 'published' THEN ? ELSE published_at END WHERE id = ?"
     ).bind(status, note || null, now, status, now, id).run();
 
+    const eventAction = status === "needs_info" ? "requested_changes" : status;
     await env.DB.prepare(
       "INSERT INTO moderation_events (id, submission_id, actor_kind, actor_id, action, note) " +
       "VALUES (?, ?, 'admin', ?, ?, ?)"
-    ).bind(crypto.randomUUID(), id, user.id, status, note || null).run();
+    ).bind(crypto.randomUUID(), id, user.id, eventAction, note || null).run();
 
     return json({ ok: true, id, status });
   } catch {
