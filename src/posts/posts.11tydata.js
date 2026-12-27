@@ -1,0 +1,1 @@
+module.exports = { layout: "post.njk", eleventyComputed: { permalink: data => `/news/${data.page.fileSlug}/index.html` } };
