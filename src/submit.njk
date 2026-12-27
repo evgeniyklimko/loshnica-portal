@@ -1,19 +1,102 @@
 ---
 layout: layout.njk
-title: Предложить новость
-description: Расскажите редакции о событии, новости или истории из Лошницы.
+title: Предложить материал
+description: Отправьте редакции Лошницы новость, объявление, историю или фотографии.
 permalink: /submit/index.html
 ---
 <div class="wrap page">
   <p class="eyebrow">ВАШ ГОЛОС ВАЖЕН</p>
-  <h1>Предложить новость</h1>
-  <p class="lead">Знаете, что произошло в Лошнице? Хотите рассказать о человеке, важном событии, местной проблеме или поделиться старой фотографией? Напишите редакции.</p>
-  <section class="section">
-    <div class="card card-content">
-      <b>Напишите в Лошницкий форум</b>
-      <p>Откройте нашу группу в Telegram и отправьте сообщение. Можно приложить фотографии и документы. Укажите, пожалуйста, где и когда произошло событие и как с вами связаться для уточнения деталей.</p>
-      <p><a class="btn" href="https://t.me/loshnica_baraholka">Перейти в Telegram-форум</a></p>
-    </div>
+  <h1>Предложить материал</h1>
+  <p class="lead">Увидели что-то важное в Лошнице? Поделитесь новостью, фотографиями, объявлением или историей. Редакция посмотрит материал и свяжется с вами, если понадобятся подробности.</p>
+
+  <div class="submission-notice" role="note">
+    <strong>Как это работает</strong>
+    <ol>
+      <li>Вы заполняете форму и прикладываете фотографии.</li>
+      <li>Редакция получает материал и проверяет его оформление.</li>
+      <li>Публикация появляется на сайте только после решения редактора.</li>
+    </ol>
+    <p>Отправка материала не означает автоматическую публикацию. Ваши контакты не будут показываться читателям.</p>
+  </div>
+
+  <section class="submission-layout" aria-labelledby="submission-form-title">
+    <form class="submission-form" id="submission-form">
+      <h2 id="submission-form-title">Ваш материал</h2>
+      <label class="field-label" for="submission-category">Что хотите предложить?</label>
+      <select id="submission-category" name="category" required>
+        <option value="">Выберите раздел</option>
+        <option>Новость</option><option>Событие</option><option>Объявление</option>
+        <option>Работа или услуга</option><option>История и воспоминание</option>
+        <option>Полезная информация</option><option>Другое</option>
+      </select>
+      <label class="field-label" for="submission-title">Заголовок</label>
+      <input id="submission-title" name="title" type="text" minlength="5" maxlength="120" placeholder="Коротко: о чём ваш материал" required>
+      <label class="field-label" for="submission-body">Расскажите подробнее</label>
+      <textarea id="submission-body" name="body" rows="7" minlength="20" maxlength="5000" placeholder="Что произошло? Где и когда? Кого или чего касается эта информация?" required></textarea>
+      <p class="field-hint">Пишите своими словами. Если точная дата неизвестна, так и укажите.</p>
+      <label class="field-label" for="submission-place">Место</label>
+      <input id="submission-place" name="place" type="text" maxlength="120" placeholder="Например, Лошница, улица Молодёжная">
+      <label class="field-label" for="submission-date">Дата события (если известна)</label>
+      <input id="submission-date" name="eventDate" type="date">
+      <div class="upload-box">
+        <label class="field-label" for="submission-photos">Фотографии</label>
+        <input id="submission-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple>
+        <p class="field-hint">В макете: до 5 фотографий, до 8 МБ каждая. Не загружайте чужие личные документы и фотографии без разрешения.</p>
+        <div id="photo-preview" class="photo-preview" aria-live="polite"></div>
+      </div>
+      <h2 class="form-subheading">Как с вами связаться</h2>
+      <label class="field-label" for="submission-name">Имя или псевдоним</label>
+      <input id="submission-name" name="author" type="text" minlength="2" maxlength="60" placeholder="Как к вам обращаться" required>
+      <label class="field-label" for="submission-contact">Контакт для редакции</label>
+      <input id="submission-contact" name="contact" type="text" maxlength="120" placeholder="Telegram, телефон или email" required>
+      <p class="field-hint">Контакт нужен только редакции для уточнения деталей. Он не будет опубликован вместе с материалом.</p>
+      <label class="consent-row"><input type="checkbox" id="submission-consent" required><span>Я согласен(на) с правилами отправки материалов и подтверждаю, что имею право передавать эти фотографии редакции.</span></label>
+      <button class="btn submission-submit" type="submit">Проверить заполнение</button>
+      <p id="submission-status" class="submission-status" role="status" aria-live="polite">Это предварительный макет. Данные и фотографии пока остаются только в вашем браузере и никуда не отправляются.</p>
+    </form>
+    <aside class="submission-side">
+      <div class="card card-content"><h2>Что можно прислать?</h2><ul><li>Новости и события Лошницы.</li><li>Фотографии местной жизни.</li><li>Объявления и предложения о работе.</li><li>Воспоминания и старые снимки.</li><li>Сообщения о проблемах, которые стоит осветить.</li></ul></div>
+      <div class="card card-content"><h2>Перед отправкой</h2><p>Не публикуйте чужие номера телефонов, адреса проживания и личные сведения без согласия. Не присылайте материалы с угрозами, травлей или незаконным содержанием.</p><p><strong>Решение о публикации всегда остаётся за редакцией Лошницы.</strong></p></div>
+    </aside>
   </section>
-  <p class="empty">Отправка материала не означает автоматическую публикацию. Решение о размещении принимает редакция.</p>
 </div>
+<script>
+(() => {
+  const form = document.getElementById('submission-form');
+  const filesInput = document.getElementById('submission-photos');
+  const preview = document.getElementById('photo-preview');
+  const status = document.getElementById('submission-status');
+  const maxFiles = 5, maxBytes = 8 * 1024 * 1024;
+  let objectUrls = [];
+  function clearPreview() {
+    objectUrls.forEach(url => URL.revokeObjectURL(url));
+    objectUrls = [];
+    preview.replaceChildren();
+  }
+  filesInput.addEventListener('change', () => {
+    clearPreview();
+    const files = Array.from(filesInput.files || []);
+    const valid = files.length <= maxFiles && files.every(file => file.type.startsWith('image/') && file.size <= maxBytes);
+    if (!valid) {
+      filesInput.value = '';
+      status.textContent = 'Проверьте фотографии: допускается не более 5 изображений, каждое до 8 МБ.';
+      status.classList.add('is-warning');
+      return;
+    }
+    status.textContent = files.length ? 'Выбрано фотографий: ' + files.length + '. Они пока не загружаются на сервер.' : 'Фотографии не выбраны.';
+    status.classList.remove('is-warning');
+    files.forEach(file => {
+      const url = URL.createObjectURL(file); objectUrls.push(url);
+      const item = document.createElement('figure'), img = document.createElement('img'), caption = document.createElement('figcaption');
+      img.src = url; img.alt = 'Предпросмотр выбранной фотографии'; caption.textContent = file.name;
+      item.append(img, caption); preview.append(item);
+    });
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    status.textContent = 'Форма заполнена корректно. Это демонстрация интерфейса: отправка ещё не подключена, ваши данные и фотографии не переданы редакции.';
+    status.classList.remove('is-warning');
+  });
+})();
+</script>
