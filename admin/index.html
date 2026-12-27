@@ -6,8 +6,14 @@
   <meta name="theme-color" content="#fbfaf6">
   <title>Редакция · Лошница</title>
   <meta name="robots" content="noindex,nofollow">
+  <style>
+    #admin-refresh{position:fixed;top:12px;right:14px;z-index:2147483000;border:0;border-radius:999px;padding:11px 16px;background:#315b43;color:#fff;font:600 14px system-ui;box-shadow:0 3px 14px #0003;cursor:pointer}
+    @media(max-width:600px){#admin-refresh{top:8px;right:8px;padding:10px 13px;font-size:13px}}
+  </style>
 </head>
 <body>
+  <button type="button" id="admin-refresh" aria-label="Обновить админку">↻ Обновить</button>
+  <script>document.getElementById('admin-refresh').addEventListener('click',function(){this.textContent='Обновляем…';var u=new URL(location.href);u.searchParams.set('_refresh',Date.now());location.replace(u.toString())})</script>
   <script src="https://cdn.jsdelivr.net/npm/decap-cms@^3.17.0/dist/decap-cms.js"></script>
 </body>
 </html>
