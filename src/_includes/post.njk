@@ -1,0 +1,4 @@
+---
+layout: layout.njk
+---
+<article class="wrap article"><p class="eyebrow">{{ category or "МАТЕРИАЛ" }} · {{ page.date | date("dd.LL.yyyy", "Europe/Minsk") }}</p><h1>{{ title }}</h1>{% if description %}<p class="lead">{{ description }}</p>{% endif %}{% if image %}<img class="article-image" src="{{ image }}" alt="">{% endif %}<div class="prose">{{ content | safe }}</div><p><a href="/news/">← Все материалы</a></p></article>
