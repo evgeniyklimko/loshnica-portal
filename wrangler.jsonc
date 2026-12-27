@@ -1,11 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "loshnica-portal",
-  "main": "src/worker.js",
-  "compatibility_date": "2026-12-17",
-  "assets": {
-    "directory": "./_site",
-    "binding": "ASSETS",
-    "not_found_handling": "404-page"
-  }
+  "name": "loshnica",
+  "compatibility_date": "2026-12-27",
+  "pages_build_output_dir": "./_site"
 }
