@@ -5,5 +5,14 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addCollection("posts", api =>
     api.getFilteredByGlob("src/posts/*.md").sort((a,b) => b.date - a.date)
   );
+  eleventyConfig.addCollection("announcements", api =>
+    api.getFilteredByGlob("src/announcements/*.md").sort((a,b) => b.date - a.date)
+  );
+  eleventyConfig.addCollection("jobs", api =>
+    api.getFilteredByGlob("src/jobs/*.md").sort((a,b) => b.date - a.date)
+  );
+  eleventyConfig.addCollection("directory", api =>
+    api.getFilteredByGlob("src/directory/*.md").sort((a,b) => (a.data.title || "").localeCompare(b.data.title || "", "ru"))
+  );
   return { dir: { input: "src", includes: "_includes", output: "_site" }, markdownTemplateEngine: "njk", htmlTemplateEngine: "njk" };
 };
