@@ -46,7 +46,7 @@ The Pages Wrangler config uses separate D1 bindings:
 - local/default and Preview: loshnica-portal-preview;
 - Production: loshnica-portal.
 
-The health endpoint is GET /api/health. It reveals only readiness and a table count, never identifiers or user data. Telegram OIDC routes are scaffolded at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. They require the Telegram Client ID and Client Secret to be configured as Pages variables/secrets for Preview and Production. No credentials have been configured and no login has been tested end-to-end.
+The health endpoint is GET /api/health. It reveals only readiness flags and a table count, never identifiers or user data. Telegram OIDC routes are implemented at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. They require TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET in Pages Preview and Production. These credentials have not yet been configured, so login has not been tested end-to-end.
 
 ## R2 status
 
@@ -60,7 +60,7 @@ The published free allowance for R2 Standard is 10 GB-month storage, 1 million C
 
 ## Abuse protection and request limits
 
-Use Cloudflare Turnstile Free for the submission and sign-in surfaces, with server-side Siteverify validation. Add per-user rate limits in the application and a honeypot. Do not trust client-side validation alone.
+A managed Turnstile widget has already been created for the Preview and Production domains. Its public sitekey is in wrangler.jsonc; its secret is stored as a Cloudflare Pages secret in both environments and is not committed to Git. Server-side Siteverify validation checks success, hostname and action. The submission API also applies a per-user rate limit and honeypot. Do not trust client-side validation alone.
 
 Official docs:
 - https://developers.cloudflare.com/turnstile/plans/
@@ -75,14 +75,15 @@ Official docs:
 
 ## What is not enabled yet
 
-- No R2 bucket; photo uploads are not active.
-- No Telegram OIDC credentials or Cloudflare secrets have been configured. The OIDC routes are code-complete scaffolding but cannot authenticate until the owner configures the bot's Allowed URLs and adds Client ID/Secret in Cloudflare.
-- No public submission POST endpoint exists yet.
-- No user data has been collected.
-- No public user material is automatically published.
-- No comments, rides, or public community content have been enabled.
+- R2 is not enabled for this account, so no private upload bucket or R2 binding exists yet.
+- Telegram OIDC Client ID/Secret are not configured. The owner must configure the bot's Allowed URLs and add the credentials to Cloudflare Pages.
+- The submission POST endpoint is implemented but intentionally returns a not-ready response until the private R2 binding is added.
+- The moderation queue is at /moderation/; admin API requires ADMIN_TELEGRAM_SUBJECT, which must be set after the owner completes Telegram login.
+- Public approved materials are served through /community/ and the /api/community endpoint; private photos are served only after publication.
+- No user data has been collected and no user material is published automatically.
+- Comments and rides remain future stages.
 
-The current /submit/ page is a front-end preview only. It explicitly tells visitors that data and photos are not sent or stored.
+The /submit/ form is wired to authentication, Turnstile and multipart photo submission, but it cannot accept submissions until Telegram credentials and R2 are configured. JPEG, PNG and WebP files are validated and stripped of metadata server-side; HEIC is converted to JPEG in the browser when supported.
 
 ## Release boundary
 
