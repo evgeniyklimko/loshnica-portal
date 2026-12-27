@@ -4,7 +4,8 @@
   "compatibility_date": "2026-12-27",
   "pages_build_output_dir": "./_site",
   "vars": {
-    "PUBLIC_ORIGIN": "https://feature-community-submission.loshnica.pages.dev"
+    "PUBLIC_ORIGIN": "https://feature-community-submission.loshnica.pages.dev",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1kZlh9k"
   },
   "d1_databases": [
     {
@@ -17,7 +18,8 @@
   "env": {
     "preview": {
       "vars": {
-        "PUBLIC_ORIGIN": "https://feature-community-submission.loshnica.pages.dev"
+        "PUBLIC_ORIGIN": "https://feature-community-submission.loshnica.pages.dev",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1kZlh9k"
       },
       "d1_databases": [
         {
@@ -29,7 +31,8 @@
     },
     "production": {
       "vars": {
-        "PUBLIC_ORIGIN": "https://loshnica.pages.dev"
+        "PUBLIC_ORIGIN": "https://loshnica.pages.dev",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1kZlh9k"
       },
       "d1_databases": [
         {
