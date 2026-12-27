@@ -3,7 +3,12 @@ import { getCookie, json, sha256Hex } from "../../_lib/auth.js";
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ authenticated: false }, 503);
   const token = getCookie(request, "loshnica_session");
-  if (!token) return json({ authenticated: false }, 401);
+  if (!token) {
+    if (!env.TELEGRAM_CLIENT_ID || !env.TELEGRAM_CLIENT_SECRET) {
+      return json({ authenticated: false, login_configured: false }, 503);
+    }
+    return json({ authenticated: false }, 401);
+  }
 
   try {
     const tokenHash = await sha256Hex(token);
