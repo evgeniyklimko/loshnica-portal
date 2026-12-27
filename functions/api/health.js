@@ -29,7 +29,7 @@ export async function onRequestGet({ env }) {
       status: tableCount === 6 ? "ok" : "schema_pending",
       database: "connected",
       schema_tables: tableCount
-    }, tableCount === 5 ? 200 : 503);
+    }, tableCount === 6 ? 200 : 503);
   } catch {
     return json({ status: "not_ready", database: "query_failed" }, 503);
   }
