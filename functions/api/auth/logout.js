@@ -1,4 +1,4 @@
-import { cookie, getCookie, json, originIsAllowed, sha256Hex } from "../../_lib/auth.js";
+import { cookie, getCookie, json, sha256Hex } from "../../_lib/auth.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.PUBLIC_ORIGIN || request.headers.get("origin") !== env.PUBLIC_ORIGIN) {
