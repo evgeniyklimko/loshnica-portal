@@ -53,8 +53,11 @@ export async function onRequestPost({ request, env }) {
   if (title.length < 5 || title.length > 120) return json({ error: "invalid_title" }, 400);
   if (body.length < 20 || body.length > 5000) return json({ error: "invalid_body" }, 400);
   if (place.length > 120 || editorContact.length > 120) return json({ error: "field_too_long" }, 400);
-  if (eventDate && (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || Number.isNaN(Date.parse(eventDate + "T00:00:00Z")))) {
-    return json({ error: "invalid_event_date" }, 400);
+  if (eventDate) {
+    const parsedDate = new Date(eventDate + "T00:00:00Z");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== eventDate) {
+      return json({ error: "invalid_event_date" }, 400);
+    }
   }
   if (!["1", "on", "true"].includes(consent.toLowerCase())) return json({ error: "consent_required" }, 400);
 
