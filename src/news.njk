@@ -1,0 +1,6 @@
+---
+layout: layout.njk
+title: Новости
+permalink: /news/index.html
+---
+<div class="wrap page"><p class="eyebrow">ЛОШНИЦА СЕГОДНЯ</p><h1>Новости и истории</h1><p class="lead">То, что происходит рядом и важно местным жителям.</p>{% if collections.posts.length %}<div class="cards">{% for post in collections.posts %}<a class="card" href="{{ post.url }}"><small>{{ post.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ post.data.title }}</b><p>{{ post.data.description }}</p></a>{% endfor %}</div>{% else %}<div class="empty">Публикации готовятся. Скоро здесь появятся первые материалы.</div>{% endif %}</div>
