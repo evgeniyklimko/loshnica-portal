@@ -50,7 +50,7 @@ permalink: /moderation/index.html
             <button class="btn ghost" data-action="rejected">Отклонить</button>
           </div>
           <p class="moderation-feedback" aria-live="polite"></p>
-        </article>`).join('');
+        </article>`;\n      }).join('');
     } catch (error) {
       state.textContent = error.message || 'Не удалось загрузить очередь. Попробуйте позже.';
     }
