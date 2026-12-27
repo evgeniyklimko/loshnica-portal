@@ -1,0 +1,6 @@
+---
+layout: layout.njk
+title: Объявления
+permalink: /announcements/index.html
+---
+<div class="wrap page"><p class="eyebrow">ДОСКА ОБЪЯВЛЕНИЙ</p><h1>Объявления</h1><p class="lead">Полезные сообщения, предложения и информация для жителей Лошницы.</p>{% if collections.announcements.length %}<div class="cards">{% for item in collections.announcements %}<a class="card" href="{{ item.url }}"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></a>{% endfor %}</div>{% else %}<div class="empty">Пока объявлений нет. Новые сообщения появятся здесь после добавления редакцией.</div>{% endif %}</div>
