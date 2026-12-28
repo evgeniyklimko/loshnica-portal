@@ -89,3 +89,5 @@
 .giveaway-section>.eyebrow{margin-bottom:8px;color:var(--green)}
 .giveaway-section h2{margin-top:0}
 @media(max-width:600px){.giveaway-section{padding:16px;margin-left:-4px;margin-right:-4px}}
+
+.announcement-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.announcement-actions .btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center}.announcement-actions .btn-secondary{background:#e8efe7;color:#244b39;border:1px solid #c8d8c8}.announcement-actions .btn-secondary:hover{background:#dce9dc;color:#193b31}@media(max-width:600px){.announcement-actions{display:grid;grid-template-columns:1fr}.announcement-actions .btn{width:100%}}
