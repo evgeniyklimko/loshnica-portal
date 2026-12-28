@@ -8,6 +8,7 @@ const SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 export async function onRequestGet({ request, env }) {
   const clearStateCookie = cookie(STATE_COOKIE, "", { path: "/api/auth/telegram", maxAge: 0 });
+  const clearReturnCookie = cookie("tg_oidc_return_to", "", { path: "/api/auth/telegram", maxAge: 0 });
   if (!env.DB || !env.TELEGRAM_CLIENT_ID || !env.TELEGRAM_CLIENT_SECRET || !env.PUBLIC_ORIGIN) {
     return htmlError("Вход через Telegram ещё не настроен.");
   }
@@ -23,6 +24,7 @@ export async function onRequestGet({ request, env }) {
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   const stateCookie = getCookie(request, STATE_COOKIE);
+  const returnCookie = getCookie(request, "tg_oidc_return_to");
   if (!state || !code || !stateCookie || state !== stateCookie || url.origin !== publicOrigin) {
     return new Response("Некорректный или устаревший запрос входа. Вернитесь на сайт и попробуйте снова.", {
       status: 400,
@@ -135,10 +137,23 @@ export async function onRequestGet({ request, env }) {
     ).bind(sessionId, user.id, tokenHash, expiresAt).run();
 
     const headers = new Headers({
-      "location": publicOrigin + "/submit/?login=ok",
+      "location": (() => {
+        try {
+          const candidate = returnCookie ? decodeURIComponent(returnCookie) : "/submit/?login=ok";
+          const target = new URL(candidate, publicOrigin);
+          if (target.origin !== publicOrigin || !target.pathname.startsWith("/") || target.pathname.startsWith("/api/auth/telegram/")) {
+            return publicOrigin + "/submit/?login=ok";
+          }
+          target.searchParams.set("login", "ok");
+          return target.toString();
+        } catch {
+          return publicOrigin + "/submit/?login=ok";
+        }
+      })(),
       "cache-control": "no-store"
     });
     headers.append("set-cookie", clearStateCookie);
+    headers.append("set-cookie", clearReturnCookie);
     headers.append("set-cookie", cookie(SESSION_COOKIE, sessionToken, { path: "/", maxAge: SESSION_SECONDS }));
     return new Response(null, { status: 302, headers });
   } catch {
