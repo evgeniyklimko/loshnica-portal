@@ -78,6 +78,9 @@ export async function onRequestPatch({ request, env, params }) {
           "AND status = 'confirmed'"
         ).bind(user.id, outcome, user.id, user.id, outcome, user.id, params.id, user.id, user.id),
         env.DB.prepare(
+          "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+        ),
+        env.DB.prepare(
           "UPDATE ride_conversations SET status = CASE " +
           "WHEN driver_outcome = 'completed' AND passenger_outcome = 'completed' THEN 'completed' " +
           "WHEN driver_outcome = 'not_completed' AND passenger_outcome = 'not_completed' THEN 'no_show' " +
@@ -165,7 +168,10 @@ export async function onRequestPatch({ request, env, params }) {
     ).run();
     if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
     return json({ ok: true, terms_version: row.terms_version + 1, confirmations_reset: true });
-  } catch {
+  } catch (error) {
+    if (String(error?.message || "").toLowerCase().includes("integer overflow")) {
+      return json({ error: "invalid_status_transition", message: "Результат поездки уже изменился. Обновите диалог." }, 409);
+    }
     return json({ error: "conversation_update_failed" }, 503);
   }
 }
