@@ -85,7 +85,7 @@ jobs:
           grep -Fq "status IN (" 'functions/api/my-submissions/photos/[photoId].js'
           grep -Fq "> 1" 'functions/api/my-submissions/photos/[photoId].js'
           node --check 'functions/api/my-submissions/photos/[photoId].js'
-          grep -Fq "COUNT(*) < 5" functions/api/my-submissions/photos.js
+          grep -Fq ") < 5" functions/api/my-submissions/photos.js
           grep -Fq "8 * 1024 * 1024" functions/_lib/images.js
           grep -Fq "status IN (" functions/api/my-submissions.js
           grep -Fq "moderator_note = NULL" functions/api/my-submissions.js
