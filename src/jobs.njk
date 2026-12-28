@@ -1,6 +1,115 @@
 ---
 layout: layout.njk
 title: Работа и услуги
+description: Вакансии, местные услуги и предложения жителей Лошницы.
 permalink: /jobs/index.html
 ---
-<div class="wrap page"><p class="eyebrow">ВОЗМОЖНОСТИ РЯДОМ</p><h1>Работа и услуги</h1><p class="lead">Вакансии, местные услуги и предложения жителей.</p>{% if collections.jobs.length %}<div class="cards">{% for item in collections.jobs %}<a class="card" href="{{ item.url }}"><small>{{ item.data.kind or "Предложение" }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></a>{% endfor %}</div>{% else %}<div class="empty">Пока предложений нет. Раздел будет пополняться редакцией.</div>{% endif %}</div>
+<div class="wrap page">
+  <p class="eyebrow">ВОЗМОЖНОСТИ РЯДОМ</p>
+  <h1>Работа и услуги</h1>
+  <p class="lead">Вакансии, местные услуги и предложения жителей. Редакционные карточки и опубликованные предложения участников собраны в одном месте.</p>
+  {% if collections.jobs.length %}
+  <section class="listing-section" aria-labelledby="editor-jobs-title">
+    <h2 id="editor-jobs-title">Подборка редакции</h2>
+    <div class="cards">
+      {% for item in collections.jobs %}
+      <a class="card" href="{{ item.url }}"><div class="card-content"><small>{{ item.data.kind or "Предложение" }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div></a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <section class="listing-section" aria-labelledby="resident-jobs-title">
+    <h2 id="resident-jobs-title">Предложения жителей</h2>
+    <p class="field-hint">Здесь появляются только материалы, которые прошли модерацию и опубликованы. Личные контакты авторов не выводятся из редакционных полей.</p>
+    <label class="listing-search-label" for="resident-jobs-search">Найти по названию, описанию или месту</label>
+    <input class="listing-search" id="resident-jobs-search" type="search" placeholder="Например, водитель, ремонт, Лошница" autocomplete="off">
+    <div class="community-feed" id="resident-jobs-feed" aria-live="polite"><p class="empty">Загружаем предложения жителей…</p></div>
+  </section>
+  <p class="section"><a class="btn" href="/submit/">Добавить предложение</a></p>
+</div>
+<script>
+(() => {
+  const feed = document.getElementById("resident-jobs-feed");
+  const search = document.getElementById("resident-jobs-search");
+  const emptyText = "Пока нет опубликованных предложений жителей.";
+  const formatDate = value => {
+    if (!value) return "";
+    const date = new Date(value.replace(" ", "T") + (value.endsWith("Z") ? "" : "Z"));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+  };
+  const make = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  };
+  let cards = [];
+
+  function applySearch() {
+    const query = search.value.trim().toLocaleLowerCase("ru");
+    let visible = 0;
+    for (const card of cards) {
+      const match = !query || card.dataset.search.includes(query);
+      card.hidden = !match;
+      if (match) visible++;
+    }
+    const empty = document.getElementById("resident-jobs-feed-empty");
+    if (empty) empty.hidden = visible !== 0;
+  }
+
+  async function load() {
+    try {
+      const response = await fetch("/api/community?category=" + encodeURIComponent("Работа или услуга"), {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("Пока не удалось загрузить объявления.");
+      const data = await response.json();
+      const items = data.items || [];
+      if (!items.length) {
+        feed.append(make("p", "empty", emptyText));
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const item of items) {
+        const card = make("article", "community-card resident-listing");
+        card.dataset.search = [item.title, item.body, item.place, item.author_name].filter(Boolean).join(" ").toLocaleLowerCase("ru");
+        const meta = make("div", "community-card-meta");
+        meta.append(make("span", "", item.category || "Материал"), make("time", "", formatDate(item.published_at)));
+        const title = make("h3", "", item.title || "");
+        const author = make("p", "community-card-author", (item.author_name || "Участник") + (item.author_badge ? " · " + item.author_badge : ""));
+        card.append(meta, title, author);
+
+        const photoIds = String(item.photo_ids || "").split(",").filter(Boolean);
+        if (photoIds.length) {
+          const photos = make("div", "community-card-photos");
+          for (const photoId of photoIds) {
+            const image = make("img");
+            image.src = "/api/community/photos/" + encodeURIComponent(photoId);
+            image.alt = "Фотография к объявлению";
+            image.loading = "lazy";
+            photos.append(image);
+          }
+          card.append(photos);
+        }
+        card.append(make("p", "community-card-body", item.body || ""));
+        if (item.place) card.append(make("p", "community-card-place", "Место: " + item.place));
+        fragment.append(card);
+        cards.push(card);
+      }
+      feed.replaceChildren(fragment);
+      const empty = make("p", "empty", "По вашему запросу ничего не найдено.");
+      empty.id = "resident-jobs-feed-empty";
+      empty.hidden = true;
+      feed.append(empty);
+      applySearch();
+    } catch (error) {
+      feed.replaceChildren(make("p", "empty", error.message || "Публикации временно недоступны."));
+    }
+  }
+
+  search.addEventListener("input", applySearch);
+  load();
+})();
+</script>
