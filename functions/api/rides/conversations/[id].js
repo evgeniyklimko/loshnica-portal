@@ -1,0 +1,113 @@
+import { json } from "../../../_lib/auth.js";
+import { getSessionUser } from "../../../_lib/session.js";
+import { cleanText, isSameOrigin } from "../../../_lib/rides.js";
+
+function parseTerms(body, mode, listingSeats) {
+  const origin = cleanText(body?.origin, 120);
+  const destination = cleanText(body?.destination, 120);
+  const fare = cleanText(body?.fare, 80);
+  const departureAt = cleanText(body?.departure_at, 40);
+  const seats = Number(body?.seats);
+  const departure = new Date(departureAt);
+  if (origin.length < 2 || destination.length < 2 || !fare ||
+      !departureAt || Number.isNaN(departure.getTime()) ||
+      !Number.isInteger(seats) || seats < 1 || seats > 8) {
+    return { error: "Проверьте маршрут, время, стоимость и количество мест." };
+  }
+  if (departure.getTime() < Date.now() || departure.getTime() > Date.now() + 90 * 86400000) {
+    return { error: "Дата договорённости должна быть в пределах ближайших 90 дней." };
+  }
+  if ((mode === "driver" && seats > listingSeats) ||
+      (mode === "passenger" && seats < listingSeats)) {
+    return { error: "Количество мест не соответствует исходному объявлению." };
+  }
+  return {
+    value: {
+      origin, destination, fare, departure_at: departure.toISOString(), seats
+    }
+  };
+}
+
+export async function onRequestPatch({ request, env, params }) {
+  if (!env.DB) return json({ error: "service_not_ready" }, 503);
+  if (!isSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "authentication_required" }, 401);
+
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+  const action = typeof body?.action === "string" ? body.action : "";
+  if (!["confirm", "withdraw_confirmation", "update_terms"].includes(action)) {
+    return json({ error: "invalid_action" }, 400);
+  }
+
+  try {
+    const row = await env.DB.prepare(
+      "SELECT c.id, c.driver_id, c.passenger_id, c.status, c.terms_version, " +
+      "r.mode, r.seats AS listing_seats FROM ride_conversations c " +
+      "JOIN rides r ON r.id = c.ride_id WHERE c.id = ? " +
+      "AND (c.driver_id = ? OR c.passenger_id = ?) LIMIT 1"
+    ).bind(params.id, user.id, user.id).first();
+    if (!row) return json({ error: "not_found" }, 404);
+    if (!["active", "confirmed"].includes(row.status)) {
+      return json({ error: "invalid_status_transition" }, 409);
+    }
+
+    if (action === "confirm") {
+      const updated = await env.DB.prepare(
+        "UPDATE ride_conversations SET " +
+        "driver_confirmed_at = CASE WHEN driver_id = ? THEN COALESCE(driver_confirmed_at, CURRENT_TIMESTAMP) ELSE driver_confirmed_at END, " +
+        "passenger_confirmed_at = CASE WHEN passenger_id = ? THEN COALESCE(passenger_confirmed_at, CURRENT_TIMESTAMP) ELSE passenger_confirmed_at END, " +
+        "status = CASE WHEN (driver_id = ? OR driver_confirmed_at IS NOT NULL) " +
+        "AND (passenger_id = ? OR passenger_confirmed_at IS NOT NULL) THEN 'confirmed' ELSE 'active' END, " +
+        "confirmed_at = CASE WHEN (driver_id = ? OR driver_confirmed_at IS NOT NULL) " +
+        "AND (passenger_id = ? OR passenger_confirmed_at IS NOT NULL) " +
+        "THEN COALESCE(confirmed_at, CURRENT_TIMESTAMP) ELSE NULL END, " +
+        "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) " +
+        "AND status IN ('active', 'confirmed')"
+      ).bind(user.id, user.id, user.id, user.id, user.id, user.id, params.id, user.id, user.id).run();
+      if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
+      const current = await env.DB.prepare(
+        "SELECT status, terms_version, driver_confirmed_at, passenger_confirmed_at, confirmed_at " +
+        "FROM ride_conversations WHERE id = ?"
+      ).bind(params.id).first();
+      return json({ ok: true, ...current });
+    }
+
+    if (action === "withdraw_confirmation") {
+      const updated = await env.DB.prepare(
+        "UPDATE ride_conversations SET " +
+        "driver_confirmed_at = CASE WHEN driver_id = ? THEN NULL ELSE driver_confirmed_at END, " +
+        "passenger_confirmed_at = CASE WHEN passenger_id = ? THEN NULL ELSE passenger_confirmed_at END, " +
+        "status = 'active', confirmed_at = NULL, updated_at = CURRENT_TIMESTAMP " +
+        "WHERE id = ? AND (driver_id = ? OR passenger_id = ?) AND status IN ('active', 'confirmed')"
+      ).bind(user.id, user.id, params.id, user.id, user.id).run();
+      if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
+      const current = await env.DB.prepare(
+        "SELECT status, terms_version, driver_confirmed_at, passenger_confirmed_at, confirmed_at " +
+        "FROM ride_conversations WHERE id = ?"
+      ).bind(params.id).first();
+      return json({ ok: true, ...current });
+    }
+
+    const parsed = parseTerms(body, row.mode, row.listing_seats);
+    if (parsed.error) return json({ error: "invalid_terms", message: parsed.error }, 400);
+    const terms = parsed.value;
+    const updated = await env.DB.prepare(
+      "UPDATE ride_conversations SET " +
+      "terms_snapshot = json_set(terms_snapshot, '$.origin', ?, '$.destination', ?, " +
+      "'$.departure_at', ?, '$.fare', ?, '$.requested_seats', ?), " +
+      "terms_version = terms_version + 1, driver_confirmed_at = NULL, " +
+      "passenger_confirmed_at = NULL, confirmed_at = NULL, status = 'active', " +
+      "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) " +
+      "AND status IN ('active', 'confirmed')"
+    ).bind(
+      terms.origin, terms.destination, terms.departure_at, terms.fare, terms.seats,
+      params.id, user.id, user.id
+    ).run();
+    if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
+    return json({ ok: true, terms_version: row.terms_version + 1, confirmations_reset: true });
+  } catch {
+    return json({ error: "conversation_update_failed" }, 503);
+  }
+}
