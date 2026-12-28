@@ -16,6 +16,7 @@ permalink: /account/index.html
       <p><b id="account-name"></b></p>
       <p id="account-badge" class="field-hint"></p>
       <p id="account-progress" class="field-hint"></p>
+      <div id="account-role-actions" class="actions"></div>
       <div class="actions">
         <a class="btn" href="/submit/">Предложить материал</a>
         <a class="btn ghost" href="/rides/">Мои поездки</a>
@@ -78,6 +79,13 @@ permalink: /account/index.html
         ? 'Звание «Почётный житель» получено. Опубликовано материалов: ' + user.published_count + '.'
         : 'До звания «Почётный житель» осталось опубликованных материалов: ' + remaining + '.';
       profile.hidden = false;
+      if (user.community_moderator) {
+        const moderationLink = document.createElement('a');
+        moderationLink.href = '/moderator/';
+        moderationLink.className = 'btn ghost';
+        moderationLink.textContent = 'Модерация сообщества';
+        document.getElementById('account-role-actions').append(moderationLink);
+      }
       accountState.textContent = 'Вы вошли через Telegram.';
       await loadMaterials();
     } catch (error) {
