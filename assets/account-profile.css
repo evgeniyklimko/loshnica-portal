@@ -1,0 +1,26 @@
+/* Адаптивная карточка личного кабинета */
+.account-profile-panel{max-width:760px;margin:26px auto 44px;padding:clamp(20px,4vw,34px);background:#fff;border:1px solid #e1e9df;border-radius:26px;box-shadow:0 12px 34px rgba(31,67,48,.08)}
+.account-profile-heading{display:flex;align-items:center;gap:14px;padding-bottom:20px;border-bottom:1px solid #e8eee7}
+.account-profile-mark{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:15px;background:#e8f0e5;color:#315d4a;font-size:1.35rem;font-weight:850}
+.account-profile-heading strong{font-size:1.12rem}.account-profile-heading p{margin:3px 0 0;color:#718075;font-size:.88rem}
+.account-profile-summary{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 8px 18px}
+.account-profile-identity{display:flex;flex-direction:column;align-items:center;gap:12px}
+.account-profile-identity .profile-avatar-wrap,.account-profile-identity .profile-avatar,.account-profile-identity .profile-avatar-fallback{width:94px;height:94px}
+.account-profile-identity .profile-avatar,.account-profile-identity .profile-avatar-fallback{border-radius:50%}
+.account-profile-identity .profile-avatar{object-fit:cover}
+.account-profile-identity .profile-avatar-fallback{display:grid;place-items:center;background:#e6eee2;color:#315d4a;font-size:2rem;font-weight:800}
+.account-profile-identity .account-identity-text p{margin:2px 0}.account-profile-identity #account-name{font-size:1.35rem}
+.account-member-badge{display:inline-flex;margin:12px 0 0;padding:6px 13px;border-radius:99px;background:#edf4e9;color:#315d4a;font-weight:750}
+.account-profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 18px}
+.account-profile-stats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:104px;padding:14px;border:1px solid #e3ebe1;border-radius:17px;background:#f8faf6;text-align:center}
+.account-profile-stats span,.account-profile-stats small{color:#718075;font-size:.82rem}
+.account-profile-stats strong{margin:3px 0;color:#315d4a;font-size:1.55rem;line-height:1.2}
+.account-member-progress{margin:0 0 18px;padding:12px 15px;border-radius:13px;background:#f2f6ef;text-align:center}
+.account-profile-links{display:grid;gap:10px;margin-top:16px}
+.account-profile-links>a{display:grid;grid-template-columns:44px 1fr 20px;align-items:center;gap:12px;padding:13px 15px;border:1px solid #e2eae0;border-radius:15px;background:#fff;color:#193b31}
+.account-profile-links>a:hover{background:#f7faf5;border-color:#b9cbb6}
+.account-link-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#edf4e9;color:#315d4a;font-size:1.55rem;font-weight:700}
+.account-profile-links b,.account-profile-links small{display:block}.account-profile-links small{margin-top:2px;color:#718075;font-size:.82rem}
+.account-link-arrow{color:#819284;font-size:1.5rem;text-align:right}.account-session-actions{justify-content:center;margin-top:18px}
+.account-materials-section{max-width:900px;margin-inline:auto}
+@media(max-width:520px){.account-profile-panel{margin:18px auto 34px;padding:18px;border-radius:20px}.account-profile-identity .profile-avatar-wrap,.account-profile-identity .profile-avatar,.account-profile-identity .profile-avatar-fallback{width:82px;height:82px}.account-profile-stats{gap:8px}.account-profile-stats>div{min-height:96px;padding:10px}.account-profile-links>a{padding:11px 12px}}
