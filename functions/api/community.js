@@ -1,6 +1,6 @@
 import { json } from "../_lib/auth.js";
 
-const PUBLIC_CATEGORIES = new Set(["Объявление", "Работа или услуга"]);
+const PUBLIC_CATEGORIES = new Set(["Объявление", "Отдам бесплатно", "Работа или услуга"]);
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ items: [] }, 503);
