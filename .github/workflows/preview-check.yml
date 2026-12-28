@@ -144,3 +144,11 @@ jobs:
           grep -Fq '.community-card-meta>span' assets/site.css
           grep -Fq '.news-card-image' assets/site.css
           grep -Fq '@media(max-width:760px){.community-feed' assets/site.css
+
+          grep -Fq 'announcements-page' src/announcements.njk
+          grep -Fq '/assets/icons/pin.svg' src/announcements.njk
+          grep -Fq 'jobs-page' src/jobs.njk
+          grep -Fq '/assets/icons/handshake.svg' src/jobs.njk
+          grep -Fq '.listing-page .listing-search:focus' assets/site.css
+          grep -Fq '.listing-page .community-card h3' assets/site.css
+          grep -Fq '@media(max-width:760px){.listing-page' assets/site.css
