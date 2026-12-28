@@ -18,7 +18,7 @@ export async function onRequestPatch({ request, env, params }) {
   try {
     const row = await env.DB.prepare(
       "SELECT rr.id, rr.ride_id, rr.requester_id, rr.status, r.author_id, r.mode, r.origin, " +
-      "r.destination, r.departure_at, r.fare, r.seats, r.expires_at, r.status AS ride_status, " +
+      "r.destination, r.departure_at, r.recurrence, r.timezone_offset_minutes, r.fare, r.seats, r.expires_at, r.status AS ride_status, " +
       "c.status AS conversation_status, c.driver_outcome, c.passenger_outcome, " +
       "json_extract(c.terms_snapshot, '$.departure_at') AS agreed_departure_at, " +
       "(datetime(r.expires_at) > CURRENT_TIMESTAMP) AS ride_not_expired " +
@@ -30,9 +30,26 @@ export async function onRequestPatch({ request, env, params }) {
     if (action === "accept" || action === "decline") {
       if (row.author_id !== user.id) return json({ error: "not_found" }, 404);
       if (row.status !== "pending") return json({ error: "invalid_status_transition" }, 409);
-      if (action === "accept" &&
-          (row.ride_status !== "active" || row.ride_not_expired !== 1)) {
-        return json({ error: "ride_unavailable" }, 409);
+      let scheduledDepartureAt = null;
+      if (action === "accept") {
+        if (row.ride_status !== "active" || row.ride_not_expired !== 1) {
+          return json({ error: "ride_unavailable" }, 409);
+        }
+        const offset = Number(row.timezone_offset_minutes || 0);
+        let localMs = new Date(row.departure_at).getTime() + offset * 60000;
+        const nowLocalMs = Date.now() + offset * 60000;
+        if (!Number.isFinite(localMs)) return json({ error: "ride_unavailable" }, 409);
+        if (row.recurrence === "weekdays") {
+          const localDate = new Date(localMs);
+          while (localMs <= nowLocalMs || localDate.getUTCDay() === 0 || localDate.getUTCDay() === 6) {
+            localDate.setUTCDate(localDate.getUTCDate() + 1);
+            localMs = localDate.getTime();
+          }
+          scheduledDepartureAt = new Date(localMs - offset * 60000).toISOString();
+        } else {
+          if (localMs <= nowLocalMs) return json({ error: "ride_unavailable" }, 409);
+          scheduledDepartureAt = row.departure_at;
+        }
       }
 
       if (action === "decline") {
@@ -71,11 +88,11 @@ export async function onRequestPatch({ request, env, params }) {
           "(id, request_id, ride_id, driver_id, passenger_id, terms_snapshot) " +
           "SELECT ?, rr.id, r.id, CASE WHEN r.mode = 'driver' THEN r.author_id ELSE rr.requester_id END, " +
           "CASE WHEN r.mode = 'driver' THEN rr.requester_id ELSE r.author_id END, " +
-          "json_object('origin', r.origin, 'destination', r.destination, 'departure_at', r.departure_at, " +
+          "json_object('origin', r.origin, 'destination', r.destination, 'departure_at', ?, " +
           "'fare', r.fare, 'listing_seats', r.seats, 'requested_seats', rr.requested_seats) " +
           "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
           "WHERE rr.id = ? AND rr.status = 'accepted' AND r.author_id = ?"
-        ).bind(conversationId, row.id, user.id),
+        ).bind(conversationId, scheduledDepartureAt, row.id, user.id),
         env.DB.prepare(
           "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
         ),
