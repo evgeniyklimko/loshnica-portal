@@ -35,10 +35,17 @@ layout: layout.njk
   const count = document.getElementById('comment-count');
   const updateCount = () => { if (count) count.textContent = body.value.length + ' / 1000'; };
   body.addEventListener('input', updateCount);
+
   const make = (tag, cls, value) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
     node.textContent = value == null ? '' : String(value);
+    return node;
+  };
+  const button = (label, action, cls) => {
+    const node = make('button', cls || 'btn ghost', label);
+    node.type = 'button';
+    node.dataset.commentAction = action;
     return node;
   };
   const dateText = value => {
@@ -47,6 +54,27 @@ layout: layout.njk
     const date = new Date(normalized);
     return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ru-RU');
   };
+  const reasonLabels = {
+    spam: 'Спам или реклама',
+    harassment: 'Оскорбления или травля',
+    personal_data: 'Личные данные',
+    illegal_or_dangerous: 'Незаконный или опасный контент',
+    other: 'Другое'
+  };
+
+  function renderComment(item, target) {
+    const card = document.createElement('article');
+    card.className = 'comment-card comment-depth-' + Math.min(2, Number(item.depth) || 0);
+    card.dataset.id = item.id;
+    card.append(make('p', 'comment-meta', item.author_name + ' · ' + (item.author_badge || 'Гость') + ' · ' + dateText(item.published_at || item.created_at)));
+    card.append(make('p', 'comment-body', item.body));
+    const actions = make('div', 'comment-actions');
+    if (Number(item.depth) < 2) actions.append(button('Ответить', 'reply', 'btn ghost comment-reply-button'));
+    actions.append(button('Пожаловаться', 'report', 'btn ghost comment-report-button'));
+    card.append(actions);
+    target.append(card);
+    (item.children || []).forEach(child => renderComment(child, target));
+  }
 
   async function loadComments() {
     try {
@@ -54,14 +82,15 @@ layout: layout.njk
       if (!response.ok) throw new Error('Комментарии временно недоступны.');
       const data = await response.json();
       const items = data.items || [];
-      list.replaceChildren();
-      items.forEach(item => {
-        const card = document.createElement('article');
-        card.className = 'comment-card';
-        card.append(make('p', 'comment-meta', item.author_name + ' · ' + (item.author_badge || 'Гость') + ' · ' + dateText(item.published_at || item.created_at)));
-        card.append(make('p', 'comment-body', item.body));
-        list.append(card);
+      const nodes = new Map(items.map(item => [item.id, { ...item, children: [] }]));
+      const roots = [];
+      nodes.forEach(item => {
+        const parent = item.parent_id && nodes.get(item.parent_id);
+        if (parent) parent.children.push(item);
+        else roots.push(item);
       });
+      list.replaceChildren();
+      roots.forEach(item => renderComment(item, list));
       state.textContent = items.length ? 'Комментариев: ' + items.length : 'Пока никто не оставил комментарий. Будьте первым!';
     } catch (error) {
       state.textContent = error.message || 'Не удалось загрузить комментарии.';
@@ -87,35 +116,126 @@ layout: layout.njk
     }
   }
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const text = body.value.trim();
-    if (text.length < 2) {
-      state.textContent = 'Комментарий слишком короткий.';
+  async function sendComment(text, parentId, feedback, submitButton) {
+    const clean = text.trim();
+    if (clean.length < 2) {
+      feedback.textContent = 'Комментарий слишком короткий.';
       return;
     }
-    const button = form.querySelector('button[type="submit"]');
-    button.disabled = true;
-    state.textContent = 'Отправляем на модерацию…';
+    submitButton.disabled = true;
+    feedback.textContent = 'Отправляем на проверку…';
     try {
       const response = await fetch('/api/comments', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ post_path: postPath, body: text })
+        body: JSON.stringify({ post_path: postPath, body: clean, ...(parentId ? { parent_id: parentId } : {}) })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || (result.error === 'rate_limit'
         ? 'Лимит комментариев на этот час исчерпан.'
-        : 'Не удалось отправить комментарий.'));
-      body.value = '';
-      updateCount();
-      state.textContent = 'Спасибо! Комментарий отправлен редакции и появится после одобрения.';
+        : result.error === 'authentication_required'
+          ? 'Войдите через Telegram, чтобы участвовать в обсуждении.'
+          : 'Не удалось отправить комментарий.'));
+      feedback.textContent = 'Спасибо! Ответ отправлен редакции и появится после одобрения.';
+      if (!parentId) {
+        body.value = '';
+        updateCount();
+      }
     } catch (error) {
-      state.textContent = error.message;
+      feedback.textContent = error.message;
     } finally {
-      button.disabled = false;
+      submitButton.disabled = false;
     }
+  }
+
+  list.addEventListener('click', event => {
+    const action = event.target.closest('button[data-comment-action]');
+    if (!action) return;
+    const card = action.closest('.comment-card');
+    const existing = card.querySelector('.comment-inline-form');
+    if (existing) {
+      existing.remove();
+      if (action.dataset.commentAction === 'reply' || action.dataset.commentAction === 'report') return;
+    }
+    const kind = action.dataset.commentAction;
+    const inline = make('form', 'comment-inline-form');
+    inline.dataset.kind = kind;
+    if (kind === 'reply') {
+      const label = make('label', 'field-label', 'Ваш ответ');
+      const textarea = document.createElement('textarea');
+      textarea.name = 'body';
+      textarea.rows = 3;
+      textarea.maxLength = 1000;
+      textarea.minLength = 2;
+      textarea.required = true;
+      textarea.placeholder = 'Ответьте по теме…';
+      label.append(textarea);
+      inline.append(label);
+    } else {
+      const label = make('label', 'field-label', 'Причина жалобы');
+      const select = document.createElement('select');
+      select.name = 'reason';
+      Object.entries(reasonLabels).forEach(([value, title]) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = title;
+        select.append(option);
+      });
+      label.append(select);
+      const details = document.createElement('textarea');
+      details.name = 'details';
+      details.rows = 2;
+      details.maxLength = 1000;
+      details.placeholder = 'Дополнительное пояснение (необязательно)';
+      inline.append(label, details);
+    }
+    const feedback = make('p', 'comment-inline-feedback', '');
+    const submit = make('button', 'btn', kind === 'reply' ? 'Отправить ответ' : 'Отправить жалобу');
+    submit.type = 'submit';
+    inline.append(submit, feedback);
+    card.append(inline);
+    const field = inline.querySelector('textarea, select');
+    if (field) field.focus();
+  });
+
+  list.addEventListener('submit', async event => {
+    const inline = event.target.closest('form.comment-inline-form');
+    if (!inline) return;
+    event.preventDefault();
+    const card = inline.closest('.comment-card');
+    const feedback = inline.querySelector('.comment-inline-feedback');
+    const submit = inline.querySelector('button[type="submit"]');
+    if (inline.dataset.kind === 'reply') {
+      await sendComment(inline.elements.body.value, card.dataset.id, feedback, submit);
+      return;
+    }
+    submit.disabled = true;
+    feedback.textContent = 'Отправляем жалобу…';
+    try {
+      const response = await fetch('/api/comments/' + encodeURIComponent(card.dataset.id) + '/reports', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ reason: inline.elements.reason.value, details: inline.elements.details.value })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || (result.error === 'authentication_required'
+        ? 'Войдите через Telegram, чтобы отправить жалобу.'
+        : result.error === 'cannot_report_own_comment'
+          ? 'Нельзя пожаловаться на собственный комментарий.'
+          : 'Не удалось отправить жалобу.'));
+      feedback.textContent = 'Жалоба отправлена модераторам. Спасибо.';
+      submit.remove();
+    } catch (error) {
+      feedback.textContent = error.message;
+      submit.disabled = false;
+    }
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    await sendComment(body.value, null, state, form.querySelector('button[type="submit"]'));
   });
 
   loadComments();
