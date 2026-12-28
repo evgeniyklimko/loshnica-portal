@@ -74,6 +74,8 @@ jobs:
           grep -q '"/owner"' _site/sw.js
           grep -Fq 'if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)' functions/api/submissions.js
           grep -Fq "getPublicOrigin(request, env)" functions/api/my-submissions.js
+          grep -Fq "getPublicOrigin(request, env)" functions/api/my-submissions/photos.js
+          node --check functions/api/my-submissions/photos.js
           grep -Fq "status IN (" functions/api/my-submissions.js
           grep -Fq "moderator_note = NULL" functions/api/my-submissions.js
           grep -Fq "INSERT INTO moderation_events" functions/api/my-submissions.js
