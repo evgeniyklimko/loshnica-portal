@@ -25,7 +25,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.DB || !env.TURNSTILE_SECRET_KEY) return json({ error: "service_not_ready" }, 503);
+  if (!env.DB) return json({ error: "service_not_ready" }, 503);
   if (!isSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
   const user = await getSessionUser(request, env);
   if (!user) return json({ error: "authentication_required" }, 401);
@@ -38,10 +38,13 @@ export async function onRequestPost({ request, env }) {
   const parsed = parseRideInput(body);
   if (parsed.error) return json({ error: "invalid_ride", message: parsed.error }, 400);
   const token = cleanText(body.turnstile_token, 4096);
-  const passed = await verifyTurnstile(
+  const hostname = new URL(request.url).hostname;
+  const previewTestMode = hostname === "feature-rides-v1.loshnica.pages.dev" &&
+    env.ALLOW_PREVIEW_TEST_SUBMISSIONS === "true";
+  const passed = previewTestMode || (env.TURNSTILE_SECRET_KEY && await verifyTurnstile(
     token, env.TURNSTILE_SECRET_KEY, request.headers.get("cf-connecting-ip"),
-    new URL(request.url).hostname, "submit_ride"
-  );
+    hostname, "submit_ride"
+  ));
   if (!passed) return json({ error: "challenge_required" }, 403);
 
   const ride = parsed.value;
