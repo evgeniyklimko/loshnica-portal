@@ -757,3 +757,47 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
  .rides-page .rides-intro-emoji{flex-basis:46px;width:46px;height:46px;font-size:1.2rem}
 }
 @media(prefers-reduced-motion:reduce){.rides-page .ride-choice{transition:none}}
+
+
+/* Reader comments: friendly, accessible conversation panels */
+.comments-section{margin:clamp(28px,5vw,52px) 0 16px;padding:clamp(20px,4vw,34px);border:1px solid #d5dfd0;border-radius:28px;background:linear-gradient(145deg,#f3f6eb 0%,#fffdf3 68%);box-shadow:0 12px 30px #163a2e0a}
+.comments-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid #dce5d8}
+.comments-heading .eyebrow{margin:0 0 5px;color:#6b846d;font-size:.72rem;letter-spacing:.13em;font-weight:800}
+.comments-heading h2{margin:0;color:var(--forest);font-size:clamp(1.45rem,3vw,2rem);line-height:1.2}
+.comments-heading .field-hint{max-width:640px;margin:8px 0 0;line-height:1.5}
+.comments-heading-mark{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border:1px solid #d6e0d1;border-radius:18px;background:#fffdf2;font-size:1.55rem}
+.comments-state{margin:17px 0;padding:13px 16px;border:1px solid #dce5d8;border-radius:15px;background:#f8f9f2;color:#536c57;font-size:.93rem}
+.comments-list{display:grid;gap:12px;margin:16px 0 24px}
+.comment-card{padding:16px 18px;border:1px solid #dce4d8;border-radius:18px;background:#fff;box-shadow:0 5px 16px #163a2e08}
+.comment-meta{display:flex;flex-wrap:wrap;gap:5px 9px;margin:0 0 9px;color:#6b806c;font-size:.83rem;line-height:1.45}
+.comment-body{margin:0;color:#263f33;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.comments-compose{margin-top:20px;padding:clamp(17px,3vw,24px);border:1px solid #d7e1d3;border-radius:22px;background:#f7f8ef}
+.comments-compose-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.comments-compose-heading h3{margin:0;color:var(--forest);font-size:1.18rem}
+.comments-compose-note{color:#71846f;font-size:.82rem}
+.comments-account{margin:10px 0}
+.comments-account .btn{min-height:46px;display:inline-flex;align-items:center}
+.comment-form{display:grid;gap:10px;margin-top:12px}
+.comment-form textarea{display:block;width:100%;min-height:112px;padding:13px 15px;border:1px solid #cbd8cd;border-radius:15px;background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;resize:vertical}
+.comment-form textarea:focus,.comment-moderation-note-label textarea:focus{outline:0;border-color:var(--green);box-shadow:var(--focus-ring)}
+.comment-form-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.comment-form-footer .field-hint{margin:0;font-size:.82rem}
+.comment-count{color:#71846f;font-size:.82rem;font-variant-numeric:tabular-nums}
+.comment-form button{justify-self:start;min-height:46px}
+.comment-form button:disabled{opacity:.65;cursor:wait}
+.comments-moderation-page .comments-moderation-back{margin:20px 0 24px}
+.comments-moderation-page .moderation-card{padding:clamp(18px,3vw,26px);border:1px solid #d8e1d3;border-radius:22px;background:#fffdf2;box-shadow:0 9px 24px #163a2e0b}
+.comments-moderation-page .moderation-meta{padding-bottom:10px;border-bottom:1px solid #e5eadf}
+.comments-moderation-page .moderation-body{padding:15px 17px;border-radius:15px;background:#f3f5ec;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-moderation-note-label{display:grid;gap:7px;margin:14px 0;color:#5d735e;font-size:.88rem;font-weight:700}
+.comment-moderation-note-label textarea{width:100%;min-height:86px;padding:12px 14px;border:1px solid #cbd8cd;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.comment-moderation-actions{margin-top:12px}
+.comment-moderation-actions .btn{min-height:44px}
+@media(max-width:600px){
+ .comments-section{padding:19px;border-radius:22px}
+ .comments-heading-mark{flex-basis:44px;width:44px;height:44px;border-radius:15px}
+ .comment-card{padding:14px}
+ .comments-compose{padding:17px}
+ .comment-form button,.comment-moderation-actions .btn{width:100%;min-height:48px}
+ .comment-moderation-actions{display:grid;grid-template-columns:1fr}
+}
