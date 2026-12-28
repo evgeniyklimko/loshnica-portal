@@ -96,6 +96,11 @@ permalink: /submit/index.html
   const accountFeedback = document.getElementById('account-feedback');
   const readiness = document.getElementById('submission-readiness');
   const form = document.getElementById('submission-form');
+  const categorySelect = document.getElementById('submission-category');
+  const requestedCategory = new URLSearchParams(location.search).get('category');
+  if (requestedCategory && Array.from(categorySelect.options).some(option => option.value === requestedCategory || option.textContent === requestedCategory)) {
+    categorySelect.value = requestedCategory;
+  }
   const filesInput = document.getElementById('submission-photos');
   const preview = document.getElementById('photo-preview');
   const status = document.getElementById('submission-status');
