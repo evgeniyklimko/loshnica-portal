@@ -4,11 +4,11 @@ title: Модерация комментариев
 description: Очередь комментариев читателей к публикациям Лошницы.
 permalink: /moderation/comments/index.html
 ---
-<div class="wrap page">
+<div class="wrap page comments-moderation-page">
   <p class="eyebrow">РЕДАКЦИЯ ЛОШНИЦЫ</p>
   <h1>Комментарии читателей</h1>
   <p class="lead">Новые комментарии появляются под публикациями только после вашего решения.</p>
-  <p><a class="btn ghost" href="/moderation/">Вернуться в редакционную панель</a></p>
+  <p class="comments-moderation-back"><a class="btn ghost" href="/moderation/">← Вернуться в редакционную панель</a></p>
   <div id="comments-moderation-state" class="submission-notice" role="status" aria-live="polite">Проверяем доступ…</div>
   <div id="comments-moderation-list" class="moderation-list"></div>
 </div>
@@ -57,7 +57,7 @@ permalink: /moderation/comments/index.html
         note.placeholder = 'Заметка редакции (необязательно)';
         card.append(note);
         const actions = document.createElement('div');
-        actions.className = 'moderation-actions';
+        actions.className = 'moderation-actions comment-moderation-actions';
         const publish = make('button', 'btn', 'Показать');
         publish.type = 'button';
         publish.dataset.status = 'published';
