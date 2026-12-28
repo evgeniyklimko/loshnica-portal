@@ -629,7 +629,7 @@ permalink: /rides/index.html
       const response=await fetch('/api/rides/'+encodeURIComponent(button.dataset.id),{method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({status:button.dataset.status})});
       const result=await response.json().catch(()=>({}));
       if (!response.ok) throw new Error(result.error || 'Не удалось обновить поездку.');
-      await loadOwn(); await loadPublic();
+      await loadOwn(); await loadPublic(); await loadRequests(); await loadConversations();
     } catch(error) { button.disabled=false; ownState.textContent=error.message; }
   });
 
