@@ -18,7 +18,8 @@ export async function onRequestPatch({ request, env, params }) {
   try {
     const row = await env.DB.prepare(
       "SELECT rr.id, rr.ride_id, rr.requester_id, rr.status, r.author_id, r.mode, r.origin, " +
-      "r.destination, r.departure_at, r.fare, r.seats, r.expires_at, r.status AS ride_status " +
+      "r.destination, r.departure_at, r.fare, r.seats, r.expires_at, r.status AS ride_status, " +
+      "(datetime(r.expires_at) > CURRENT_TIMESTAMP) AS ride_not_expired " +
       "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id WHERE rr.id = ? LIMIT 1"
     ).bind(params.id).first();
     if (!row) return json({ error: "not_found" }, 404);
@@ -27,7 +28,7 @@ export async function onRequestPatch({ request, env, params }) {
       if (row.author_id !== user.id) return json({ error: "not_found" }, 404);
       if (row.status !== "pending") return json({ error: "invalid_status_transition" }, 409);
       if (action === "accept" &&
-          (row.ride_status !== "active" || new Date(row.expires_at).getTime() <= Date.now())) {
+          (row.ride_status !== "active" || row.ride_not_expired !== 1)) {
         return json({ error: "ride_unavailable" }, 409);
       }
 
@@ -90,7 +91,10 @@ export async function onRequestPatch({ request, env, params }) {
       ).bind(row.id)
     ]);
     return json({ ok: true, status: "cancelled" });
-  } catch {
+  } catch (error) {
+    if (String(error?.message || "").toLowerCase().includes("integer overflow")) {
+      return json({ error: "invalid_status_transition" }, 409);
+    }
     return json({ error: "ride_request_update_failed" }, 503);
   }
 }
