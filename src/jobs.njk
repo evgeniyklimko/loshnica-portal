@@ -89,7 +89,7 @@ permalink: /jobs/index.html
       const data = await response.json();
       const items = data.items || [];
       if (!items.length) {
-        feed.append(make("p", "empty", emptyText));
+        feed.replaceChildren(make("p", "empty", emptyText));
         return;
       }
 
