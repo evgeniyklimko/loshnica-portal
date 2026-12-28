@@ -1,4 +1,5 @@
 import { cookie, htmlError, randomToken, sha256Base64Url, sha256Hex } from "../../../_lib/auth.js";
+import { getPublicOrigin } from "../../../_lib/public-origin.js";
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB || !env.TELEGRAM_CLIENT_ID || !env.TELEGRAM_CLIENT_SECRET || !env.PUBLIC_ORIGIN) {
@@ -7,7 +8,7 @@ export async function onRequestGet({ request, env }) {
 
   let publicOrigin;
   try {
-    publicOrigin = new URL(env.PUBLIC_ORIGIN).origin;
+    publicOrigin = getPublicOrigin(request, env);
   } catch {
     return htmlError("Настройки входа временно недоступны.");
   }
@@ -15,8 +16,8 @@ export async function onRequestGet({ request, env }) {
     return htmlError("Для входа требуется защищённое HTTPS-соединение.");
   }
 
-  // Pin OAuth initiation to the configured Preview/Production origin. Pages deployment-specific
-  // URLs are temporary and cannot reliably share the state cookie with the canonical callback.
+  // Use the canonical Production/Preview origin, except for the explicitly isolated owner-panel
+  // branch alias. The state cookie and callback must stay on the same host.
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== publicOrigin) {
     const canonicalUrl = new URL(requestUrl.pathname + requestUrl.search, publicOrigin);
@@ -24,6 +25,18 @@ export async function onRequestGet({ request, env }) {
       status: 302,
       headers: { "location": canonicalUrl.toString(), "cache-control": "no-store" }
     });
+  }
+
+  const requestedReturn = new URL(request.url).searchParams.get("return_to");
+  let returnTo = "/submit/?login=ok";
+  if (requestedReturn) {
+    try {
+      const target = new URL(requestedReturn, publicOrigin);
+      const forbidden = target.pathname.startsWith("/api/auth/telegram/");
+      if (target.origin === publicOrigin && target.pathname.startsWith("/") && !forbidden) {
+        returnTo = target.pathname + target.search;
+      }
+    } catch {}
   }
 
   const state = randomToken(32);
@@ -57,12 +70,11 @@ export async function onRequestGet({ request, env }) {
     code_challenge_method: "S256"
   }).toString();
 
-  return new Response(null, {
-    status: 302,
-    headers: {
-      "location": authUrl.toString(),
-      "cache-control": "no-store",
-      "set-cookie": cookie("tg_oidc_state", state, { path: "/api/auth/telegram", maxAge: 300 })
-    }
+  const headers = new Headers({
+    "location": authUrl.toString(),
+    "cache-control": "no-store"
   });
+  headers.append("set-cookie", cookie("tg_oidc_state", state, { path: "/api/auth/telegram", maxAge: 300 }));
+  headers.append("set-cookie", cookie("tg_oidc_return_to", encodeURIComponent(returnTo), { path: "/api/auth/telegram", maxAge: 300 }));
+  return new Response(null, { status: 302, headers });
 }

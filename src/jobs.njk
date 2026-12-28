@@ -4,8 +4,8 @@ title: Работа и услуги
 description: Вакансии, местные услуги и предложения жителей Лошницы.
 permalink: /jobs/index.html
 ---
-<div class="wrap page">
-  <p class="eyebrow">ВОЗМОЖНОСТИ РЯДОМ</p>
+<div class="wrap page listing-page jobs-page">
+  <p class="eyebrow page-eyebrow"><img src="/assets/icons/handshake.svg" alt="" width="20" height="20"> ВОЗМОЖНОСТИ РЯДОМ</p>
   <h1>Работа и услуги</h1>
   <p class="lead">Вакансии, местные услуги и предложения жителей. Редакционные карточки и опубликованные предложения участников собраны в одном месте.</p>
   {% if collections.jobs.length %}
@@ -13,7 +13,7 @@ permalink: /jobs/index.html
     <h2 id="editor-jobs-title">Подборка редакции</h2>
     <div class="cards">
       {% for item in collections.jobs %}
-      <a class="card" href="{{ item.url }}"><div class="card-content"><small>{{ item.data.kind or "Предложение" }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div></a>
+      <a class="card listing-card" href="{{ item.url }}"><div class="card-content"><small>{{ item.data.kind or "Предложение" }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p><span class="listing-card-more">Подробнее <span aria-hidden="true">→</span></span></div></a>
       {% endfor %}
     </div>
   </section>
@@ -89,7 +89,7 @@ permalink: /jobs/index.html
       const data = await response.json();
       const items = data.items || [];
       if (!items.length) {
-        feed.append(make("p", "empty", emptyText));
+        feed.replaceChildren(make("p", "empty", emptyText));
         return;
       }
 

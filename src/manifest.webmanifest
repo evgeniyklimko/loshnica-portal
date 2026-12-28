@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Лошница · Жизнь рядом",
-  "short_name": "Лошница",
+  "name": "Моя Лошница · Жизнь рядом",
+  "short_name": "Моя Лошница",
   "description": "Новости, объявления, работа, попутчики и истории Лошницы.",
   "lang": "ru",
   "start_url": "/",
@@ -11,14 +11,20 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#fbfaf6",
-  "theme_color": "#315d4a",
+  "background_color": "#fbf8df",
+  "theme_color": "#173c31",
   "icons": [
     {
       "src": "/assets/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

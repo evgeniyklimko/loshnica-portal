@@ -1,4 +1,5 @@
 import { getCookie, json, sha256Hex } from "../../_lib/auth.js";
+import { getPublicOrigin } from "../../_lib/public-origin.js";
 
 const PARTICIPANT_TYPES = new Set(["Гость", "Житель Лошницы"]);
 
@@ -11,7 +12,7 @@ async function getProfile(env, userId) {
   ).bind(userId).first();
 }
 
-function publicProfile(user) {
+function publicProfile(user, siteAdmin = false) {
   const publishedCount = Number(user.published_count) || 0;
   const honorary = Boolean(user.honorary_resident_awarded_at);
   return {
@@ -23,7 +24,8 @@ function publicProfile(user) {
     honorary_resident: honorary,
     community_moderator: honorary && !user.community_moderator_revoked_at,
     telegram_username: user.telegram_username,
-    avatar_url: user.telegram_picture_url
+    avatar_url: user.telegram_picture_url,
+    site_admin: siteAdmin
   };
 }
 
@@ -40,7 +42,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const tokenHash = await sha256Hex(token);
     const session = await env.DB.prepare(
-      "SELECT u.id FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
+      "SELECT u.id, u.telegram_sub FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
       "WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'active' LIMIT 1"
     ).bind(tokenHash, new Date().toISOString()).first();
 
@@ -48,7 +50,7 @@ export async function onRequestGet({ request, env }) {
     const user = await getProfile(env, session.id);
     if (!user) return json({ authenticated: false }, 401);
 
-    return json({ authenticated: true, user: publicProfile(user) });
+    return json({ authenticated: true, user: publicProfile(user, Boolean(env.ADMIN_TELEGRAM_SUBJECT && session.telegram_sub === env.ADMIN_TELEGRAM_SUBJECT)) });
   } catch {
     return json({ authenticated: false, error: "session_unavailable" }, 503);
   }
@@ -56,7 +58,13 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPatch({ request, env }) {
   if (!env.DB || !env.PUBLIC_ORIGIN) return json({ error: "service_not_ready" }, 503);
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) return json({ error: "origin_not_allowed" }, 403);
+  let publicOrigin;
+  try {
+    publicOrigin = getPublicOrigin(request, env);
+  } catch {
+    return json({ error: "service_not_ready" }, 503);
+  }
+  if (request.headers.get("origin") !== publicOrigin) return json({ error: "origin_not_allowed" }, 403);
 
   const token = getCookie(request, "loshnica_session");
   if (!token) return json({ error: "authentication_required" }, 401);
@@ -73,7 +81,7 @@ export async function onRequestPatch({ request, env }) {
   try {
     const tokenHash = await sha256Hex(token);
     const session = await env.DB.prepare(
-      "SELECT u.id FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
+      "SELECT u.id, u.telegram_sub FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
       "WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'active' LIMIT 1"
     ).bind(tokenHash, new Date().toISOString()).first();
     if (!session) return json({ error: "authentication_required" }, 401);
@@ -83,7 +91,7 @@ export async function onRequestPatch({ request, env }) {
     ).bind(displayName, participantType, session.id).run();
 
     const user = await getProfile(env, session.id);
-    return json({ ok: true, user: publicProfile(user) });
+    return json({ ok: true, user: publicProfile(user, Boolean(env.ADMIN_TELEGRAM_SUBJECT && session.telegram_sub === env.ADMIN_TELEGRAM_SUBJECT)) });
   } catch {
     return json({ error: "profile_update_failed" }, 503);
   }

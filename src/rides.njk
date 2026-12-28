@@ -8,19 +8,34 @@ permalink: /rides/index.html
   <p class="eyebrow">ДОРОГА НАЧИНАЕТСЯ С СОСЕДЕЙ</p>
   <h1>Попутчики</h1>
   <p class="lead">Едете из Лошницы в Борисов или Минск? Ищете машину домой? Здесь жители могут найти друг друга и договориться напрямую.</p>
-  <div class="rides-intro">
-    <div><strong>🚗 Еду за рулём</strong><span>Предложите свободные места в машине.</span></div>
-    <div><strong>🙋 Ищу машину</strong><span>Оставьте запрос на поездку.</span></div>
-  </div>
+  <section class="rides-intro" aria-labelledby="rides-intro-title">
+    <div class="rides-intro-copy">
+      <span class="rides-intro-emoji" aria-hidden="true">🚗 🤝 🙋</span>
+      <div>
+        <h2 id="rides-intro-title">По пути нам по дороге!</h2>
+        <p>«Попутчики» помогают жителям Лошницы находить водителей и пассажиров для совместных поездок. Выберите, кем вы будете в поездке: водителем или пассажиром. Укажите маршрут, время и условия, а затем договоритесь напрямую. Вместе ехать удобнее!</p>
+      </div>
+    </div>
+    <div class="ride-choice-list" role="group" aria-label="Выберите свою роль">
+      <button class="ride-choice" type="button" data-ride-mode="driver" aria-pressed="false">
+        <span class="ride-choice-icon" aria-hidden="true">🚗</span>
+        <span><strong>Еду за рулём</strong><small>Предложить свободные места</small></span>
+      </button>
+      <button class="ride-choice" type="button" data-ride-mode="passenger" aria-pressed="false">
+        <span class="ride-choice-icon" aria-hidden="true">🙋</span>
+        <span><strong>Ищу попутчика</strong><small>Найти поездку с водителем</small></span>
+      </button>
+    </div>
+  </section>
 
   <section class="rides-form-panel" id="ride-form-panel">
-    <h2>Добавить поездку</h2>
+    <h2 id="ride-form-title">Добавить поездку</h2>
     <p id="ride-account-state" class="field-hint">Проверяем вход через Telegram…</p>
     <form id="ride-form" hidden>
       <div class="ride-form-grid">
-        <label class="field-label">Что вам нужно?
-          <select name="mode" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
-        </label>
+        <select name="mode" class="ride-mode-value" aria-label="Тип поездки" tabindex="-1" required hidden>
+          <option value="" selected disabled>Сначала выберите свою роль</option><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу попутчика</option>
+        </select>
         <label class="field-label">Откуда
           <input name="origin" maxlength="120" placeholder="Например, Лошница" required>
         </label>
@@ -144,9 +159,36 @@ permalink: /rides/index.html
   const rideModeSelect = form.querySelector('[name="mode"]');
   const rideSeatsLabel = document.getElementById('ride-seats-label');
   function updateRideFormLabels() {
-    rideSeatsLabel.textContent = rideModeSelect.value === 'driver' ? 'Свободных мест в машине' : 'Количество пассажиров';
+    const isDriver = rideModeSelect.value === 'driver';
+    rideSeatsLabel.textContent = isDriver ? 'Свободных мест в машине' : 'Количество пассажиров';
+    document.getElementById('ride-form-title').textContent = isDriver ? '🚗 Предложить поездку' : '🙋 Найти поездку';
   }
   rideModeSelect.addEventListener('change', updateRideFormLabels);
+  const rideChoiceButtons = [...document.querySelectorAll('[data-ride-mode]')];
+  rideChoiceButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      selectedRideMode = button.dataset.rideMode;
+      rideModeSelect.value = selectedRideMode;
+      rideModeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      rideChoiceButtons.forEach(choice => {
+        const selected = choice === button;
+        choice.classList.toggle('is-selected', selected);
+        choice.setAttribute('aria-pressed', String(selected));
+      });
+      if (signedIn) form.hidden = false;
+      const panel = document.getElementById('ride-form-panel');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!signedIn) {
+        accountState.setAttribute('data-choice-made', 'true');
+        const loginLink = accountState.querySelector('a[href*="/api/auth/telegram/start"]');
+        if (loginLink) {
+          const returnTo = '/rides/?new=' + encodeURIComponent(button.dataset.rideMode);
+          loginLink.href = '/api/auth/telegram/start?return_to=' + encodeURIComponent(returnTo);
+          loginLink.textContent = 'Войти и продолжить';
+        }
+      }
+    });
+  });
   updateRideFormLabels();
   const publicList = document.getElementById('rides-list');
   const ownList = document.getElementById('rides-own-list');
@@ -184,6 +226,8 @@ permalink: /rides/index.html
   const dateFilter = document.getElementById('rides-date');
   let allRides = [];
   let signedIn = false;
+  let selectedRideMode = new URLSearchParams(location.search).get('new');
+  if (selectedRideMode !== 'driver' && selectedRideMode !== 'passenger') selectedRideMode = null;
   let ownRideIds = new Set();
   let activeConversationId = null;
   let activeConversationTerms = null;
@@ -536,7 +580,13 @@ permalink: /rides/index.html
       const data = await response.json().catch(() => ({}));
       if (response.status === 401) {
         accountState.textContent = 'Чтобы добавить поездку, войдите через Telegram.';
-        const link = document.createElement('a'); link.className='btn'; link.href='/api/auth/telegram/start'; link.textContent='Войти через Telegram'; accountState.append(' ',link);
+        const link = document.createElement('a');
+        link.className = 'btn';
+        link.href = selectedRideMode
+          ? '/api/auth/telegram/start?return_to=' + encodeURIComponent('/rides/?new=' + selectedRideMode)
+          : '/api/auth/telegram/start';
+        link.textContent = selectedRideMode ? 'Войти и продолжить' : 'Войти через Telegram';
+        accountState.append(' ', link);
         ownState.textContent = 'Войдите через Telegram, чтобы увидеть свои поездки.';
         return;
       }
@@ -547,8 +597,20 @@ permalink: /rides/index.html
       }
       if (!response.ok) throw new Error('Не удалось проверить авторизацию. Попробуйте позже.');
       signedIn = true;
-      accountState.textContent = 'Вы вошли как ' + data.user.display_name + '. После отправки поездка попадёт на проверку.';
-      form.hidden = false;
+      const requestedMode = new URLSearchParams(location.search).get('new');
+      form.hidden = requestedMode !== 'driver' && requestedMode !== 'passenger';
+      accountState.textContent = 'Вы вошли как ' + data.user.display_name + '. ' +
+        (form.hidden ? 'Выберите выше, едете ли вы за рулём или ищете машину.' : 'После отправки поездка попадёт на проверку.');
+      if (requestedMode === 'driver' || requestedMode === 'passenger') {
+        rideModeSelect.value = requestedMode;
+        rideModeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        rideChoiceButtons.forEach(choice => {
+          const selected = choice.dataset.rideMode === requestedMode;
+          choice.classList.toggle('is-selected', selected);
+          choice.setAttribute('aria-pressed', String(selected));
+        });
+        document.getElementById('ride-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
       await loadOwn();
       await loadRequests();
       await loadConversations();

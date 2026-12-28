@@ -1,0 +1,252 @@
+name: Проверка сборки портала
+
+on:
+  pull_request:
+    branches:
+      - main
+      - feature/mobile-navigation-accessibility
+    paths:
+      - "src/**"
+      - "functions/**"
+      - "assets/**"
+      - "docs/**"
+      - ".eleventy.js"
+      - "package.json"
+      - ".github/workflows/preview-check.yml"
+  push:
+    branches:
+      - feature/admin-vacancy-management
+    paths:
+      - "src/**"
+      - "functions/**"
+      - "assets/**"
+      - "docs/**"
+      - ".eleventy.js"
+      - "package.json"
+      - ".github/workflows/preview-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Eleventy production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v4
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Установить зависимости
+        run: npm install --no-audit --no-fund
+      - name: Собрать сайт
+        run: npm run build
+      - name: Проверить панель владельца и PWA
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for path in _site/owner/index.html _site/manifest.webmanifest _site/sw.js _site/assets/app-icon.svg _site/assets/apple-touch-icon.png; do
+            test -s "$path"
+          done
+          grep -q "Управление вакансиями" _site/owner/index.html
+          grep -Fq '>Добавить новость</a>' _site/account/index.html
+          grep -Fq '>Добавить новость</a>' _site/index.html
+          grep -Fq '<h1>Добавить новость</h1>' _site/community/index.html
+          grep -Fq '<h2>Добавить новость</h2>' _site/community/index.html
+          grep -Fq '<h3 id="submission-form-title">Добавить новость</h3>' _site/community/index.html
+          grep -Fq '>Добавить новость</a>' _site/community/index.html
+          grep -Fq '<a href="/community/">Добавить новость</a>' _site/index.html
+          ! grep -Fq 'Новости от жителей' _site/community/index.html
+          grep -Fq "Добавить первое объявление" _site/owner/index.html
+          grep -Fq "owner-jobs-summary" _site/owner/index.html
+          grep -Fq '["На модерации", totals.pending]' _site/owner/index.html
+          grep -Fq ".owner-jobs-summary" assets/site.css
+          test -s _site/assets/loshnica-landscape.svg
+          test -s _site/assets/icons/news.svg
+          test -s _site/assets/icons/history.svg
+          test -s _site/assets/icons/pin.svg
+          test -s _site/assets/icons/compass.svg
+          test -s _site/assets/icons/handshake.svg
+          test -s _site/assets/icons/car.svg
+          grep -Fq '/assets/icons/news.svg' _site/index.html
+          grep -Fq '/assets/icons/pin.svg' _site/directory/index.html
+          grep -Fq '/assets/icons/history.svg' _site/history/index.html
+          grep -Fq 'directory-card-links' src/directory.njk
+          grep -Fq 'history-card-more' src/history.njk
+          grep -Fq 'listing-card-more' src/jobs.njk
+          grep -Fq 'community-page' _site/community/index.html
+          grep -Fq '.directory-card:hover' assets/site.css
+          grep -Fq '.history-card-more' assets/site.css
+          grep -Fq 'prefers-reduced-motion:reduce' assets/site.css
+          grep -Fq 'account-profile-summary' src/account.njk
+          grep -Fq 'account-published-count' src/account.njk
+          grep -Fq 'account-profile-stats' assets/site.css
+          grep -Fq 'account-profile-links' src/account.njk
+          grep -Fq 'account-link-arrow' assets/site.css
+          grep -Fq 'font-family:"Nunito"' assets/site.css
+          grep -Fq "hero-home" _site/index.html
+          grep -Fq "Авторская иллюстрация сельского пейзажа Лошницы" _site/index.html
+          grep -Fq ".hero-home .hero-landscape" assets/site.css
+          grep -Fq "@media(max-width:600px){.hero.hero-home" assets/site.css
+          grep -Fq 'addLink.href = "#submit-form"' src/owner.njk
+          grep -q 'CACHE_NAME = CACHE_PREFIX + "v8"' _site/sw.js
+          grep -q 'window.confirm(message)' _site/owner/index.html
+          grep -Fq 'panel.hidden = true' src/owner.njk
+          grep -Fq 'addForm.hidden = true' src/owner.njk
+          grep -Fq 'Сеанс завершился. Войдите через Telegram' src/owner.njk
+          grep -q '"/owner"' _site/sw.js
+          grep -Fq 'if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)' functions/api/submissions.js
+          grep -Fq "getPublicOrigin(request, env)" functions/api/my-submissions.js
+          grep -Fq "getPublicOrigin(request, env)" functions/api/my-submissions/photos.js
+          node --check functions/api/my-submissions/photos.js
+          grep -Fq "getPublicOrigin(request, env)" 'functions/api/my-submissions/photos/[photoId].js'
+          ! grep -Fq 'request.headers.get("origin") !== env.PUBLIC_ORIGIN' 'functions/api/my-submissions/photos/[photoId].js'
+          grep -Fq "s.author_id = ?" 'functions/api/my-submissions/photos/[photoId].js'
+          grep -Fq "status IN (" 'functions/api/my-submissions/photos/[photoId].js'
+          grep -Fq "> 1" 'functions/api/my-submissions/photos/[photoId].js'
+          node --check 'functions/api/my-submissions/photos/[photoId].js'
+          grep -Fq ") < 5" functions/api/my-submissions/photos.js
+          grep -Fq "8 * 1024 * 1024" functions/_lib/images.js
+          grep -Fq "status IN (" functions/api/my-submissions.js
+          grep -Fq "moderator_note = NULL" functions/api/my-submissions.js
+          grep -Fq "INSERT INTO moderation_events" functions/api/my-submissions.js
+          grep -Fq "Замечание редакции" src/account.njk
+          grep -Fq 'function showLoginRequired' src/account.njk
+          grep -Fq 'profile.hidden = true' src/account.njk
+          grep -Fq "document.getElementById('materials-filters').hidden = true" src/account.njk
+          grep -Fq 'showLoginRequired();' src/account.njk
+          grep -Fq "['archived', 'rejected'].includes(item.status)" src/account.njk
+          grep -Fq "!['archived', 'rejected'].includes(item.status)" src/account.njk
+          grep -Fq "account-moderator-note" src/account.njk
+          grep -Fq ".account-moderator-note" assets/site.css
+          node --check functions/api/my-submissions.js
+          for path in functions/api/admin/jobs.js 'functions/api/admin/jobs/[id].js'; do
+            test -s "$path"
+          done
+          grep -Fq 'admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT' functions/api/admin/jobs.js
+          grep -Fq 'admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT' 'functions/api/admin/jobs/[id].js'
+          grep -Fq 'request.headers.get("origin") !== requestOrigin' 'functions/api/admin/jobs/[id].js'
+          grep -Fq "s.category = 'Работа или услуга'" functions/api/admin/jobs.js
+          grep -Fq "datetime(COALESCE(s.published_at, s.updated_at), '+3 months', 'floor') > datetime('now')" functions/api/community.js
+          node --check functions/api/admin/jobs.js
+          node --check 'functions/api/admin/jobs/[id].js'
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync } from "node:fs";
+          const manifest = JSON.parse(readFileSync("_site/manifest.webmanifest", "utf8"));
+          if (manifest.short_name !== "Моя Лошница") throw new Error("Неверное имя PWA");
+          for (const icon of manifest.icons ?? []) {
+            const path = "_site" + icon.src;
+            if (!existsSync(path)) throw new Error("Не найдена иконка: " + icon.src);
+          }
+          console.log("PWA manifest и все его иконки найдены.");
+          NODE
+
+          grep -Fq 'news-page' _site/news/index.html
+          grep -Fq '/assets/icons/news.svg' _site/news/index.html
+          grep -Fq 'news-card' src/news.njk
+          grep -Fq 'news-card-more' src/news.njk
+          grep -Fq 'community-feed' _site/community/index.html
+          grep -Fq "card.className = 'community-card'" src/community.njk
+          grep -Fq '.community-feed{display:grid' assets/site.css
+          grep -Fq '.community-card-meta>span' assets/site.css
+          grep -Fq '.news-card-image' assets/site.css
+          grep -Fq '@media(max-width:760px){.community-feed' assets/site.css
+
+          grep -Fq 'announcements-page' src/announcements.njk
+          grep -Fq '/assets/icons/pin.svg' src/announcements.njk
+          grep -Fq 'jobs-page' src/jobs.njk
+          grep -Fq '/assets/icons/handshake.svg' src/jobs.njk
+          grep -Fq 'feed.replaceChildren(make("p", "empty", emptyText))' src/jobs.njk
+          ! grep -Fq 'feed.append(make("p", "empty", emptyText))' src/jobs.njk
+          grep -Fq '.listing-page .listing-search:focus' assets/site.css
+          grep -Fq '.listing-page .community-card h3' assets/site.css
+          grep -Fq '@media(max-width:760px){.listing-page' assets/site.css
+          grep -Fq '/assets/icons/profile.svg' src/account.njk
+          test -s _site/assets/icons/profile.svg
+          grep -Fq 'account-profile-panel' _site/account/index.html
+          grep -Fq 'account-profile-identity' _site/account/index.html
+          grep -Fq 'account-materials-section' _site/account/index.html
+          grep -Fq '.account-materials{grid-template-columns:repeat(2' assets/site.css
+          grep -Fq '@media(max-width:760px){.account-materials' assets/site.css
+          grep -Fq 'До звания «Почётный житель» осталось опубликованных материалов' src/account.njk
+          grep -Fq '/api/my-submissions' src/account.njk
+
+          grep -Fq 'notifications-page' src/notifications.njk
+          grep -Fq 'notifications-actions' src/notifications.njk
+          grep -Fq '.notifications-page .notification-card.is-unread' assets/site.css
+          grep -Fq 'rides-page' src/rides.njk
+          grep -Fq '<strong>Еду за рулём</strong>' src/rides.njk
+          grep -Fq '<strong>Ищу попутчика</strong>' src/rides.njk
+          grep -Fq '.rides-page .ride-choice[aria-pressed=true]' assets/site.css
+          grep -Fq '.rides-page .rides-filters' assets/site.css
+          grep -Fq 'moderation-users-panel' src/moderation.njk
+          grep -Fq '.moderation-page .moderation-users-panel' assets/site.css
+
+          grep -Fq 'comments-heading' src/_includes/post.njk
+          grep -Fq 'comment-count' src/_includes/post.njk
+          grep -Fq 'updateCount' src/_includes/post.njk
+          grep -Fq 'aria-label="Опубликованные комментарии"' src/_includes/post.njk
+          grep -Fq 'comments-moderation-page' src/comments-moderation.njk
+          grep -Fq 'comment-moderation-note-label' src/comments-moderation.njk
+          grep -Fq '.comments-section{margin:clamp' assets/site.css
+          grep -Fq '.comment-form textarea:focus' assets/site.css
+          grep -Fq '.comment-moderation-actions' assets/site.css
+
+          # Threaded comments, reports and moderation API regression checks
+          for path in \
+            functions/api/comments.js \
+            'functions/api/comments/[id]/reports.js' \
+            functions/api/admin/comments.js \
+            'functions/api/admin/comments/[id].js' \
+            functions/api/admin/comment-reports.js \
+            'functions/api/admin/comment-reports/[id].js'; do
+            node --check "$path"
+          done
+          test -s migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'parent_id TEXT REFERENCES comments(id)' migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'CHECK (depth BETWEEN 0 AND 2)' migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'idx_comment_reports_one_pending' migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'comment_moderation_audit' migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'WITH RECURSIVE visible_comments' functions/api/comments.js
+          grep -Fq 'reply_depth_limit' functions/api/comments.js
+          grep -Fq 'cannot_report_own_comment' 'functions/api/comments/[id]/reports.js'
+          grep -Fq 'getCommunityModerator' functions/api/admin/comments.js
+          grep -Fq 'cannot_moderate_own_comment' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'hidden_at = NULL' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'comment_moderation_audit' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'getCommunityModerator' functions/api/admin/comment-reports.js
+          grep -Fq 'report_dismissed' 'functions/api/admin/comment-reports/[id].js'
+
+          node --check functions/api/admin/comment-reports.js
+          node --check 'functions/api/admin/comment-reports/[id].js'
+          grep -Fq 'data-comment-action' src/_includes/post.njk
+          grep -Fq '/reports' src/_includes/post.njk
+          grep -Fq 'comment-depth-' src/_includes/post.njk
+          grep -Fq 'comment-reports-list' src/comments-moderation.njk
+          grep -Fq 'published-comments-list' src/comments-moderation.njk
+          grep -Fq '/api/admin/comment-reports' src/comments-moderation.njk
+          grep -Fq '.comment-report-quote' assets/site.css
+
+          # Authorization, ownership and state-transition guards for comment workflows
+          grep -Fq "u.status = 'active'" functions/_lib/session.js
+          grep -Fq 'if (!isSameOrigin(request))' functions/api/comments.js
+          grep -Fq 'if (!user) return json({ error: "authentication_required" }, 401)' functions/api/comments.js
+          grep -Fq 'parent.depth) >= 2' functions/api/comments.js
+          grep -Fq "status = 'published' AND hidden_at IS NULL" functions/api/comments.js
+          grep -Fq 'report_already_pending' 'functions/api/comments/[id]/reports.js'
+          grep -Fq 'cannot_report_own_comment' 'functions/api/comments/[id]/reports.js'
+          grep -Fq 'ALLOWED_REASONS' 'functions/api/comments/[id]/reports.js'
+          grep -Fq 'community_moderator_revoked_at' functions/_lib/community-moderator.js
+          grep -Fq 'invalid_status_transition' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'cannot_moderate_own_comment' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'await env.DB.batch(statements)' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'cannot_review_own_comment_report' 'functions/api/admin/comment-reports/[id].js'
+          grep -Fq 'await env.DB.batch([' 'functions/api/admin/comment-reports/[id].js'
+          grep -Fq 'comment_moderation_audit' 'functions/api/admin/comment-reports/[id].js'
