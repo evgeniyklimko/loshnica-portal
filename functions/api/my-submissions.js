@@ -23,8 +23,6 @@ export async function onRequestGet({ request, env }) {
 }
 
 
-const WITHDRAWABLE_STATUSES = ["pending", "needs_info", "approved", "published"];
-
 export async function onRequestPatch({ request, env }) {
   if (!env.DB || !env.PUBLIC_ORIGIN) return json({ error: "service_not_ready" }, 503);
   if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) {
@@ -57,7 +55,7 @@ export async function onRequestPatch({ request, env }) {
         "INSERT INTO moderation_events (id, submission_id, actor_kind, actor_id, action, note) " +
         "SELECT ?, s.id, 'author', ?, 'archived', 'Автор снял материал' " +
         "FROM submissions s WHERE s.id = ? AND s.author_id = ? " +
-        "AND s.status = 'archived' AND s.updated_at = ?"
+        "AND s.status = 'archived' AND s.updated_at = ? AND changes() = 1"
       ).bind(crypto.randomUUID(), user.id, id, user.id, now)
     ]);
 
