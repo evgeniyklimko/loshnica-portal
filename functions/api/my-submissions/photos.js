@@ -58,7 +58,8 @@ export async function onRequestPost({ request, env }) {
         "SELECT ?, s.id, 'author', ?, 'edited', 'Автор добавил фотографию; материал отправлен на повторную модерацию' " +
         "FROM submissions s JOIN submission_photos p ON p.submission_id = s.id " +
         "WHERE s.id = ? AND s.author_id = ? AND p.id = ? AND changes() = 1"
-      ).bind(crypto.randomUUID(), user.id, submissionId, user.id, photoId)
+      ).bind(crypto.randomUUID(), user.id, submissionId, user.id, photoId),
+      env.DB.prepare("SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END")
     ]);
     if ((results?.[1]?.meta?.changes ?? 0) !== 1 || (results?.[2]?.meta?.changes ?? 0) !== 1) {
       await env.UPLOADS.delete(objectKey).catch(() => null);
