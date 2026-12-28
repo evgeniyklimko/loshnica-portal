@@ -101,11 +101,12 @@ export async function onRequestPost({ request, env }) {
       const photoId = crypto.randomUUID();
       const objectKey = "pending/" + id + "/" + photoId + "." + photo.extension;
       await env.UPLOADS.put(objectKey, photo.bytes, {
-        httpMetadata: {
+        metadata: {
+          submissionId: id,
+          photoId,
           contentType: photo.contentType,
-          cacheControl: "private, no-store"
-        },
-        customMetadata: { submissionId: id, photoId }
+          sizeBytes: photo.size
+        }
       });
       uploadedKeys.push(objectKey);
       photoRows.push({ id: photoId, objectKey, contentType: photo.contentType, size: photo.size, position: index });
