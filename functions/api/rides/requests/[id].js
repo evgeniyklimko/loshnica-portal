@@ -1,0 +1,96 @@
+import { json } from "../../../_lib/auth.js";
+import { getSessionUser } from "../../../_lib/session.js";
+import { isSameOrigin } from "../../../_lib/rides.js";
+
+export async function onRequestPatch({ request, env, params }) {
+  if (!env.DB) return json({ error: "service_not_ready" }, 503);
+  if (!isSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "authentication_required" }, 401);
+
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+  const action = typeof body?.action === "string" ? body.action : "";
+  if (!["accept", "decline", "cancel"].includes(action)) {
+    return json({ error: "invalid_action" }, 400);
+  }
+
+  try {
+    const row = await env.DB.prepare(
+      "SELECT rr.id, rr.ride_id, rr.requester_id, rr.status, r.author_id, r.mode, r.origin, " +
+      "r.destination, r.departure_at, r.fare, r.seats, r.expires_at, r.status AS ride_status " +
+      "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id WHERE rr.id = ? LIMIT 1"
+    ).bind(params.id).first();
+    if (!row) return json({ error: "not_found" }, 404);
+
+    if (action === "accept" || action === "decline") {
+      if (row.author_id !== user.id) return json({ error: "not_found" }, 404);
+      if (row.status !== "pending") return json({ error: "invalid_status_transition" }, 409);
+      if (action === "accept" &&
+          (row.ride_status !== "active" || new Date(row.expires_at).getTime() <= Date.now())) {
+        return json({ error: "ride_unavailable" }, 409);
+      }
+
+      if (action === "decline") {
+        const updated = await env.DB.prepare(
+          "UPDATE ride_requests SET status = 'declined', responded_at = CURRENT_TIMESTAMP, " +
+          "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending' AND EXISTS " +
+          "(SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ?)"
+        ).bind(row.id, user.id).run();
+        if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
+        return json({ ok: true, status: "declined" });
+      }
+
+      const conversationId = crypto.randomUUID();
+      const batch = await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE ride_requests SET status = 'accepted', responded_at = CURRENT_TIMESTAMP, " +
+          "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending' AND EXISTS " +
+          "(SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ? " +
+          "AND rides.status = 'active' AND rides.expires_at > CURRENT_TIMESTAMP)"
+        ).bind(row.id, user.id),
+        env.DB.prepare(
+          "INSERT INTO ride_conversations " +
+          "(id, request_id, ride_id, driver_id, passenger_id, terms_snapshot) " +
+          "SELECT ?, rr.id, r.id, CASE WHEN r.mode = 'driver' THEN r.author_id ELSE rr.requester_id END, " +
+          "CASE WHEN r.mode = 'driver' THEN rr.requester_id ELSE r.author_id END, " +
+          "json_object('origin', r.origin, 'destination', r.destination, 'departure_at', r.departure_at, " +
+          "'fare', r.fare, 'listing_seats', r.seats, 'requested_seats', rr.requested_seats) " +
+          "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
+          "WHERE rr.id = ? AND rr.status = 'accepted' AND r.author_id = ?"
+        ).bind(conversationId, row.id, user.id),
+        env.DB.prepare(
+          "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+        )
+      ]);
+      if ((batch?.[2]?.results?.[0]?.[Object.keys(batch[2].results[0] || {})[0]] ?? 1) !== 1) {
+        return json({ error: "acceptance_failed" }, 503);
+      }
+      return json({ ok: true, status: "accepted", conversation_id: conversationId });
+    }
+
+    if (row.requester_id !== user.id && row.author_id !== user.id) {
+      return json({ error: "not_found" }, 404);
+    }
+    if (!["pending", "accepted"].includes(row.status)) {
+      return json({ error: "invalid_status_transition" }, 409);
+    }
+    const batch = await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE ride_requests SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP " +
+        "WHERE id = ? AND status IN ('pending', 'accepted') AND " +
+        "(requester_id = ? OR EXISTS (SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ?))"
+      ).bind(row.id, user.id, user.id),
+      env.DB.prepare(
+        "UPDATE ride_conversations SET status = 'cancelled', closed_at = CURRENT_TIMESTAMP, " +
+        "updated_at = CURRENT_TIMESTAMP WHERE request_id = ? AND status IN ('active', 'confirmed')"
+      ).bind(row.id),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() >= 0 THEN 1 ELSE abs(-9223372036854775808) END"
+      )
+    ]);
+    return json({ ok: true, status: "cancelled" });
+  } catch {
+    return json({ error: "ride_request_update_failed" }, 503);
+  }
+}
