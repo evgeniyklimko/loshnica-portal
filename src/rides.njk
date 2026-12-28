@@ -19,11 +19,11 @@ permalink: /rides/index.html
     <div class="ride-choice-list" role="group" aria-label="Выберите свою роль">
       <button class="ride-choice" type="button" data-ride-mode="driver" aria-pressed="false">
         <span class="ride-choice-icon" aria-hidden="true">🚗</span>
-        <span><strong>Я водитель</strong><small>Предложить свободные места</small></span>
+        <span><strong>Еду за рулём</strong><small>Предложить свободные места</small></span>
       </button>
       <button class="ride-choice" type="button" data-ride-mode="passenger" aria-pressed="false">
         <span class="ride-choice-icon" aria-hidden="true">🙋</span>
-        <span><strong>Я пассажир</strong><small>Найти поездку с водителем</small></span>
+        <span><strong>Ищу попутчика</strong><small>Найти поездку с водителем</small></span>
       </button>
     </div>
   </section>
@@ -34,7 +34,7 @@ permalink: /rides/index.html
     <form id="ride-form" hidden>
       <div class="ride-form-grid">
         <select name="mode" class="ride-mode-value" aria-label="Тип поездки" tabindex="-1" required hidden>
-          <option value="" selected disabled>Сначала выберите свою роль</option><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option>
+          <option value="" selected disabled>Сначала выберите свою роль</option><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу попутчика</option>
         </select>
         <label class="field-label">Откуда
           <input name="origin" maxlength="120" placeholder="Например, Лошница" required>
