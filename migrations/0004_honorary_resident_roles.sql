@@ -23,3 +23,15 @@ CREATE INDEX IF NOT EXISTS idx_community_moderation_submission
   ON community_moderation_events(submission_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_community_moderation_actor
   ON community_moderation_events(actor_id, created_at DESC);
+
+-- Administrator-only audit trail for granting or revoking community moderation.
+CREATE TABLE IF NOT EXISTS community_moderator_admin_events (
+  id TEXT PRIMARY KEY,
+  target_user_id TEXT NOT NULL REFERENCES users(id),
+  actor_user_id TEXT NOT NULL REFERENCES users(id),
+  action TEXT NOT NULL CHECK (action IN ('revoked', 'restored')),
+  note TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_community_moderator_admin_events_target
+  ON community_moderator_admin_events(target_user_id, created_at DESC);
