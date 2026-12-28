@@ -123,17 +123,19 @@ permalink: /moderation/index.html
         const title = document.createElement('h3');
         title.textContent = user.display_name + (user.telegram_username ? ' · @' + user.telegram_username : '');
         const count = Number(user.published_count) || 0;
+        const honorary = Boolean(user.honorary_resident_awarded_at);
         const detail = document.createElement('p');
         detail.className = 'field-hint';
-        detail.textContent = 'Опубликовано: ' + count + ' из 5 для получения звания. ' +
-          (count >= 5 ? 'Почётный житель.' : 'Порог ещё не достигнут.');
+        detail.textContent = honorary
+          ? 'Почётный житель. Опубликовано сейчас: ' + count + '.'
+          : 'Опубликовано: ' + count + ' из 5 для получения звания. Порог ещё не достигнут.';
         const status = document.createElement('p');
         status.className = 'field-hint';
         status.textContent = user.community_moderator_revoked_at
           ? 'Общественная модерация отозвана.'
-          : count >= 5 ? 'Общественная модерация активна.' : 'Полномочия пока не открыты.';
+          : honorary ? 'Общественная модерация активна.' : 'Полномочия пока не открыты.';
         card.append(title, detail, status);
-        if (count >= 5) {
+        if (honorary) {
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'btn ' + (user.community_moderator_revoked_at ? '' : 'ghost');
