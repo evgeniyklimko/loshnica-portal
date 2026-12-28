@@ -85,7 +85,15 @@ permalink: /owner/index.html
     count.textContent = "Показано " + visible.length + " из " + items.length + " объявлений. " +
       "Срок публикации: три календарных месяца после публикации или продления.";
     if (!visible.length) {
-      list.append(make("p", "empty", "В этом разделе пока нет объявлений."));
+      const emptyMessage = items.length === 0
+        ? "Пока нет ни одного объявления о работе или услуге. Добавьте первое через форму ниже."
+        : "В выбранной категории пока нет объявлений.";
+      list.append(make("p", "empty", emptyMessage));
+      if (items.length === 0) {
+        const addLink = make("a", "btn", "Добавить первое объявление");
+        addLink.href = "#submit-form";
+        list.append(addLink);
+      }
       return;
     }
 
