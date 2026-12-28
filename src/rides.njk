@@ -149,7 +149,7 @@ permalink: /rides/index.html
       avatar.referrerPolicy = 'no-referrer';
       avatar.addEventListener('error', () => {
         const fallback = make('span','community-author-avatar community-author-fallback',
-          (item.author_name || 'У').trim().split(/\\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU') || 'У');
+          (item.author_name || 'У').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU') || 'У');
         avatar.replaceWith(fallback);
       }, { once: true });
       author.append(avatar);
