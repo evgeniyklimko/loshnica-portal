@@ -48,7 +48,8 @@ export function rideSelectSql(publicOnly = true) {
   return "SELECT r.id, r.mode, r.origin, r.destination, r.via, r.departure_at, r.time_flexible, " +
     "r.seats, r.fare, r.luggage, r.child_seat, r.pets, r.parcel, " +
     (publicOnly ? "CASE WHEN r.contact_public = 1 THEN r.contact ELSE NULL END AS contact, " : "r.contact, ") +
-    "r.contact_public, r.recurrence, r.expires_at, r.status, r.created_at, " +
+    "r.contact_public, r.recurrence, r.expires_at, " +
+    "CASE WHEN r.status IN ('active', 'full') AND r.expires_at <= CURRENT_TIMESTAMP THEN 'expired' ELSE r.status END AS status, r.created_at, " +
     "u.display_name AS author_name, " +
     "CASE WHEN u.honorary_resident_awarded_at IS NOT NULL THEN 'Почётный житель' ELSE u.participant_type END AS author_badge " +
     "FROM rides r JOIN users u ON u.id = r.author_id ";
