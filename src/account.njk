@@ -1,0 +1,145 @@
+---
+layout: layout.njk
+title: Личный кабинет
+description: Ваш профиль, отправленные материалы и их статус на портале Лошницы.
+permalink: /account/index.html
+---
+<div class="wrap page">
+  <p class="eyebrow">ВАШ ПРОФИЛЬ И МАТЕРИАЛЫ</p>
+  <h1>Личный кабинет</h1>
+  <p class="lead">Здесь собраны ваши предложения редакции и объявления. Статус показывает, на каком этапе находится каждый материал.</p>
+
+  <section class="account-panel" aria-live="polite">
+    <strong>Ваш профиль</strong>
+    <p id="account-state">Проверяем вход через Telegram…</p>
+    <div id="account-profile" hidden>
+      <p><b id="account-name"></b></p>
+      <p id="account-badge" class="field-hint"></p>
+      <p id="account-progress" class="field-hint"></p>
+      <div class="actions">
+        <a class="btn" href="/submit/">Предложить материал</a>
+        <a class="btn ghost" href="/rides/">Мои поездки</a>
+        <button class="btn ghost" type="button" id="account-logout">Выйти</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <div><p class="eyebrow">ИСТОРИЯ ОТПРАВЛЕНИЙ</p><h2>Мои материалы</h2></div>
+      <span id="materials-count" class="field-hint"></span>
+    </div>
+    <div id="materials-state" class="empty">Сначала войдите через Telegram.</div>
+    <div id="materials-list" class="cards"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const accountState = document.getElementById('account-state');
+  const profile = document.getElementById('account-profile');
+  const list = document.getElementById('materials-list');
+  const listState = document.getElementById('materials-state');
+  const count = document.getElementById('materials-count');
+
+  const statusLabels = {
+    draft: 'Черновик',
+    pending: 'Ожидает модерации',
+    needs_info: 'Нужны уточнения',
+    approved: 'Одобрено редакцией',
+    published: 'Опубликовано',
+    rejected: 'Отклонено',
+    archived: 'В архиве'
+  };
+
+  function formatDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('ru-RU', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    }).format(date);
+  }
+
+  async function load() {
+    try {
+      const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+      if (response.status === 401) {
+        accountState.innerHTML = 'Вы ещё не вошли. <a class="btn" href="/api/auth/telegram/start">Войти через Telegram</a>';
+        listState.textContent = 'После входа здесь появятся отправленные вами материалы.';
+        return;
+      }
+      if (!response.ok) throw new Error('Не удалось проверить авторизацию.');
+      const data = await response.json();
+      const user = data.user;
+      document.getElementById('account-name').textContent = user.display_name;
+      document.getElementById('account-badge').textContent = 'Статус: ' + user.badge;
+      const remaining = Math.max(0, 5 - (Number(user.published_count) || 0));
+      document.getElementById('account-progress').textContent = user.honorary_resident
+        ? 'Звание «Почётный житель» получено. Опубликовано материалов: ' + user.published_count + '.'
+        : 'До звания «Почётный житель» осталось опубликованных материалов: ' + remaining + '.';
+      profile.hidden = false;
+      accountState.textContent = 'Вы вошли через Telegram.';
+      await loadMaterials();
+    } catch (error) {
+      accountState.textContent = error.message || 'Личный кабинет временно недоступен.';
+      listState.textContent = 'Не удалось загрузить ваши материалы.';
+    }
+  }
+
+  async function loadMaterials() {
+    const response = await fetch('/api/my-submissions', { credentials: 'same-origin', cache: 'no-store' });
+    if (response.status === 401) throw new Error('Сеанс завершился. Войдите снова.');
+    if (!response.ok) throw new Error('Не удалось загрузить список материалов.');
+    const data = await response.json();
+    const items = data.items || [];
+    count.textContent = 'Всего: ' + items.length;
+    list.replaceChildren();
+    listState.textContent = items.length ? '' : 'Вы пока ничего не отправляли. Можно начать с первой новости или объявления.';
+    items.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'card card-content';
+      const heading = document.createElement('h3');
+      heading.textContent = item.title;
+      const category = document.createElement('p');
+      category.className = 'field-hint';
+      category.textContent = item.category;
+      const status = document.createElement('p');
+      status.className = 'field-hint';
+      status.textContent = 'Статус: ' + (statusLabels[item.status] || 'В обработке');
+      const date = document.createElement('p');
+      date.className = 'field-hint';
+      date.textContent = 'Отправлено: ' + formatDate(item.created_at);
+      const details = document.createElement('p');
+      details.className = 'field-hint';
+      const parts = [];
+      if (item.place) parts.push(item.place);
+      if (item.photo_count) parts.push(item.photo_count + ' фото');
+      details.textContent = parts.join(' · ');
+      card.append(heading, category, status, date);
+      if (details.textContent) card.append(details);
+      if (item.status === 'needs_info') {
+        const note = document.createElement('p');
+        note.className = 'field-hint';
+        note.textContent = 'Редакция запросила уточнения. Свяжитесь с редакцией через Telegram-канал.';
+        card.append(note);
+      }
+      list.append(card);
+    });
+  }
+
+  document.getElementById('account-logout').addEventListener('click', async () => {
+    const button = document.getElementById('account-logout');
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      if (!response.ok) throw new Error();
+      location.reload();
+    } catch {
+      button.disabled = false;
+      accountState.textContent = 'Не удалось завершить сеанс. Попробуйте ещё раз.';
+    }
+  });
+
+  load();
+})();
+</script>
