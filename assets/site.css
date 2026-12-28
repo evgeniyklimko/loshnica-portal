@@ -67,3 +67,7 @@
 
 /* Reader comments */
 .comments-section{margin:34px 0 12px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff}.comments-section h2{margin:0 0 8px}.comments-list{display:grid;gap:12px;margin:16px 0}.comment-card{padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:#fbfcf9}.comment-meta{margin:0 0 7px;color:var(--muted);font-size:.84rem}.comment-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.comment-form{display:grid;gap:10px;margin-top:18px}.comment-form textarea{width:100%;min-height:90px;padding:12px;border:1px solid #cbd8cd;border-radius:12px;font:inherit;font-size:16px;resize:vertical}.comment-form button{justify-self:start}
+
+
+/* Touch-first navigation for small screens */
+@media(max-width:760px){.head{gap:10px}.head nav{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;max-width:100%;width:100%;padding:2px 0 8px;scrollbar-width:thin}.head nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 3px;white-space:nowrap;flex:0 0 auto}}
