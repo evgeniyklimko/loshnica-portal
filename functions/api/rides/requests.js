@@ -74,7 +74,8 @@ export async function onRequestPost({ request, env }) {
       "AND ((r.mode = 'driver' AND (r.seats - COALESCE((SELECT SUM(rrc.requested_seats) " +
       "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
       "WHERE cc.ride_id = r.id AND cc.status = 'confirmed'), 0)) >= ?) " +
-      "OR (r.mode = 'passenger' AND ? >= r.seats))"
+      "OR (r.mode = 'passenger' AND ? >= r.seats AND NOT EXISTS (" +
+      "SELECT 1 FROM ride_conversations matched WHERE matched.ride_id = r.id AND matched.status = 'confirmed')))"
     ).bind(id, user.id, seats, message, rideId, user.id, seats, seats).run();
     if ((inserted.meta?.changes ?? 0) !== 1) {
       const ride = await env.DB.prepare(
