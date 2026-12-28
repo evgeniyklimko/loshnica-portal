@@ -101,9 +101,16 @@ permalink: /rides/index.html
   let allRides = [];
   let signedIn = false;
 
-  const dateText = value => {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ru-RU', {day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  const nextDeparture = item => {
+    const date = new Date(item.departure_at);
+    if (item.recurrence !== 'weekdays' || Number.isNaN(date.getTime())) return date;
+    const now = new Date();
+    while (date <= now || date.getDay() === 0 || date.getDay() === 6) date.setDate(date.getDate() + 1);
+    return date;
+  };
+  const dateText = item => {
+    const date = nextDeparture(item);
+    return Number.isNaN(date.getTime()) ? item.departure_at : date.toLocaleString('ru-RU', {day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   };
   const make = (tag, cls, value) => {
     const node = document.createElement(tag);
@@ -123,7 +130,7 @@ permalink: /rides/index.html
     card.append(meta);
     card.append(make('h3','',item.origin + ' → ' + item.destination));
     if (item.via) card.append(make('p','ride-via','Через: ' + item.via));
-    card.append(make('p','ride-date','🕒 ' + dateText(item.departure_at) + (item.time_flexible ? ' · время можно согласовать' : '')));
+    card.append(make('p','ride-date','🕒 ' + dateText(item) + (item.time_flexible ? ' · время можно согласовать' : '')));
     const details = [];
     if (item.mode === 'driver') details.push('Мест: ' + item.seats);
     details.push(item.fare || 'Договорная');
@@ -186,7 +193,7 @@ permalink: /rides/index.html
       const text = [item.origin,item.destination,item.via,item.author_name].join(' ').toLocaleLowerCase('ru-RU');
       if (query && !text.includes(query)) return false;
       if (mode && item.mode !== mode) return false;
-      const departure = new Date(item.departure_at);
+      const departure = nextDeparture(item);
       if (date === 'today' && (departure < day || departure >= next)) return false;
       if (date === 'tomorrow' && (departure < next || departure >= after)) return false;
       return true;
