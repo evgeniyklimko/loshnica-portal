@@ -1,0 +1,106 @@
+---
+layout: layout.njk
+title: Уведомления
+description: Личные уведомления о поездках, сообщениях и материалах на портале Лошницы.
+permalink: /notifications/index.html
+---
+<div class="wrap page">
+  <p class="eyebrow">ВАЖНОЕ ДЛЯ ВАС</p>
+  <h1>Уведомления</h1>
+  <p class="lead">Здесь собраны личные новости портала. Их видите только вы.</p>
+  <div class="actions">
+    <button class="btn ghost" type="button" id="notifications-refresh">Обновить</button>
+    <button class="btn" type="button" id="notifications-read-all">Прочитать всё</button>
+  </div>
+  <p id="notifications-state" class="empty" role="status">Проверяем вход через Telegram…</p>
+  <div id="notifications-list" class="notification-list" aria-live="polite"></div>
+</div>
+<script>
+(() => {
+  const state = document.getElementById('notifications-state');
+  const list = document.getElementById('notifications-list');
+  const refresh = document.getElementById('notifications-refresh');
+  const readAll = document.getElementById('notifications-read-all');
+  const links = {
+    ride: '/rides/',
+    ride_request: '/rides/',
+    ride_conversation: '/rides/#ride-interactions',
+    submission: '/account/'
+  };
+  function safeText(value) { return String(value || ''); }
+  function date(value) {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat('ru-RU', {dateStyle:'medium',timeStyle:'short'}).format(d);
+  }
+  async function load() {
+    state.textContent = 'Загружаем уведомления…';
+    try {
+      const me = await fetch('/api/auth/me', {credentials:'same-origin',cache:'no-store'});
+      if (me.status === 401) {
+        state.innerHTML = 'Войдите через <a href="/api/auth/telegram/start">Telegram</a>, чтобы видеть личные уведомления.';
+        list.replaceChildren();
+        return;
+      }
+      if (!me.ok) throw new Error();
+      const response = await fetch('/api/notifications?limit=50', {credentials:'same-origin',cache:'no-store'});
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      list.replaceChildren();
+      if (!data.items.length) {
+        state.textContent = 'Пока уведомлений нет. Когда появятся отклики, сообщения или изменения по вашим материалам, они будут здесь.';
+        return;
+      }
+      state.textContent = data.unread ? 'Непрочитанных: ' + data.unread : 'Все уведомления прочитаны.';
+      for (const item of data.items) {
+        const card = document.createElement('article');
+        card.className = 'notification-card' + (item.read_at ? '' : ' is-unread');
+        const title = document.createElement('strong');
+        title.textContent = safeText(item.title);
+        const body = document.createElement('p');
+        body.textContent = safeText(item.body);
+        const time = document.createElement('time');
+        time.dateTime = item.created_at;
+        time.textContent = date(item.created_at);
+        const open = document.createElement('a');
+        open.className = 'btn ghost';
+        open.href = links[item.resource_type] || '/account/';
+        open.textContent = 'Открыть';
+        if (!item.read_at) {
+          const mark = document.createElement('button');
+          mark.className = 'btn';
+          mark.type = 'button';
+          mark.textContent = 'Прочитано';
+          mark.addEventListener('click', async () => {
+            mark.disabled = true;
+            const result = await fetch('/api/notifications', {method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'read',id:item.id})});
+            if (result.ok) load(); else mark.disabled = false;
+          });
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+          actions.append(open, mark);
+          card.append(title, body, time, actions);
+        } else {
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+          actions.append(open);
+          card.append(title, body, time, actions);
+        }
+        list.append(card);
+      }
+    } catch {
+      state.textContent = 'Не удалось загрузить уведомления. Попробуйте обновить страницу.';
+    }
+  }
+  refresh.addEventListener('click', load);
+  readAll.addEventListener('click', async () => {
+    readAll.disabled = true;
+    try {
+      const response = await fetch('/api/notifications', {method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'read_all'})});
+      if (response.ok) await load();
+      else state.textContent = 'Не удалось обновить статусы уведомлений.';
+    } catch { state.textContent = 'Не удалось обновить статусы уведомлений.'; }
+    finally { readAll.disabled = false; }
+  });
+  load();
+})();
+</script>
