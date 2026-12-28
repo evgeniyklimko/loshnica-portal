@@ -182,9 +182,15 @@ permalink: /rides/index.html
   const nextDeparture = item => {
     const date = new Date(item.departure_at);
     if (item.recurrence !== 'weekdays' || Number.isNaN(date.getTime())) return date;
-    const now = new Date();
-    while (date <= now || date.getDay() === 0 || date.getDay() === 6) date.setDate(date.getDate() + 1);
-    return date;
+    const offset = Number(item.timezone_offset_minutes || 0);
+    let localMs = date.getTime() + offset * 60000;
+    const nowLocalMs = Date.now() + offset * 60000;
+    const localDate = new Date(localMs);
+    while (localMs <= nowLocalMs || localDate.getUTCDay() === 0 || localDate.getUTCDay() === 6) {
+      localDate.setUTCDate(localDate.getUTCDate() + 1);
+      localMs = localDate.getTime();
+    }
+    return new Date(localMs - offset * 60000);
   };
   const dateText = item => {
     const date = nextDeparture(item);
