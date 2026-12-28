@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const result = await env.DB.prepare(
       "SELECT s.id, s.category, s.title, s.place, s.event_date, s.status, " +
-      "s.created_at, s.updated_at, s.published_at, " +
+      "s.created_at, s.updated_at, s.published_at, s.moderator_note, " +
       "(SELECT COUNT(*) FROM submission_photos p WHERE p.submission_id = s.id) AS photo_count " +
       "FROM submissions s WHERE s.author_id = ? " +
       "ORDER BY s.created_at DESC LIMIT 100"
