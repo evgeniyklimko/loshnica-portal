@@ -13,7 +13,7 @@ permalink: /account/index.html
     <strong>Ваш профиль</strong>
     <p id="account-state">Проверяем вход через Telegram…</p>
     <div id="account-profile" hidden>
-      <p><b id="account-name"></b></p>
+      <div class="account-identity"><div class="profile-avatar-wrap"><img id="account-avatar" class="profile-avatar" alt="" referrerpolicy="no-referrer" hidden><span id="account-avatar-fallback" class="profile-avatar-fallback" aria-hidden="true">Л</span></div><div class="account-identity-text"><p><b id="account-name"></b></p><p id="account-username" class="field-hint"></p></div></div>
       <p id="account-badge" class="field-hint"></p>
       <p id="account-progress" class="field-hint"></p>
       <div id="account-role-actions" class="actions"></div>
@@ -73,6 +73,17 @@ permalink: /account/index.html
       const data = await response.json();
       const user = data.user;
       document.getElementById('account-name').textContent = user.display_name;
+      const avatar = document.getElementById('account-avatar');
+      const avatarFallback = document.getElementById('account-avatar-fallback');
+      const initials = (user.display_name || 'Лошница').trim().split(/\\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU');
+      avatarFallback.textContent = initials || 'Л';
+      const username = document.getElementById('account-username');
+      username.textContent = user.telegram_username ? '@' + user.telegram_username : 'Профиль Telegram';
+      if (user.avatar_url) {
+        avatar.onload = () => { avatar.hidden = false; avatarFallback.hidden = true; };
+        avatar.onerror = () => { avatar.hidden = true; avatarFallback.hidden = false; };
+        avatar.src = user.avatar_url;
+      }
       document.getElementById('account-badge').textContent = 'Статус: ' + user.badge;
       const remaining = Math.max(0, 5 - (Number(user.published_count) || 0));
       document.getElementById('account-progress').textContent = user.honorary_resident
