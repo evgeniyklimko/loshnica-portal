@@ -1,4 +1,5 @@
 import { getCookie, json, sha256Hex } from "../../_lib/auth.js";
+import { getPublicOrigin } from "../../_lib/public-origin.js";
 
 const PARTICIPANT_TYPES = new Set(["Гость", "Житель Лошницы"]);
 
@@ -57,7 +58,13 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPatch({ request, env }) {
   if (!env.DB || !env.PUBLIC_ORIGIN) return json({ error: "service_not_ready" }, 503);
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) return json({ error: "origin_not_allowed" }, 403);
+  let publicOrigin;
+  try {
+    publicOrigin = getPublicOrigin(request, env);
+  } catch {
+    return json({ error: "service_not_ready" }, 503);
+  }
+  if (request.headers.get("origin") !== publicOrigin) return json({ error: "origin_not_allowed" }, 403);
 
   const token = getCookie(request, "loshnica_session");
   if (!token) return json({ error: "authentication_required" }, 401);
