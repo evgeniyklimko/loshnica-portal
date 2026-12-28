@@ -335,7 +335,8 @@ permalink: /rides/index.html
     if (!item) throw new Error('Диалог не найден.');
     chatTitle.textContent = item.origin + ' → ' + item.destination + ' · ' + item.other_name;
     chatPanel.hidden = false;
-    chatStatus.textContent = '';
+    chatForm.hidden = !['active','confirmed'].includes(item.status);
+    chatStatus.textContent = chatForm.hidden ? 'Диалог закрыт. История переписки доступна для просмотра.' : '';
     await loadMessages();
     chatPanel.scrollIntoView({behavior:'smooth',block:'start'});
   }
