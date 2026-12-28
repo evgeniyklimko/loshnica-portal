@@ -67,6 +67,25 @@ permalink: /rides/index.html
     <div id="rides-own-list" class="rides-list"></div>
   </section>
 
+  <section class="section rides-interactions" id="ride-interactions">
+    <div class="section-title"><h2>Отклики и переписка</h2><span class="field-hint">Договоритесь внутри Лошницы</span></div>
+    <p id="ride-requests-state" class="empty">Войдите через Telegram, чтобы видеть отклики и сообщения.</p>
+    <div id="ride-requests-list" class="rides-list"></div>
+    <h3 class="rides-subheading">Мои диалоги</h3>
+    <div id="ride-conversations-state" class="field-hint"></div>
+    <div id="ride-conversations-list" class="rides-list"></div>
+    <section id="ride-chat-panel" class="ride-chat-panel" hidden aria-label="Переписка по поездке">
+      <div class="section-title"><h3 id="ride-chat-title">Переписка</h3><button type="button" class="btn ghost" id="ride-chat-close">Закрыть чат</button></div>
+      <div id="ride-chat-messages" class="ride-chat-messages" aria-live="polite"></div>
+      <form id="ride-chat-form" class="ride-chat-form">
+        <label class="field-label" for="ride-chat-input">Сообщение</label>
+        <textarea id="ride-chat-input" name="message" rows="3" maxlength="2000" placeholder="Уточните место встречи, время и условия поездки" required></textarea>
+        <button class="btn" type="submit">Отправить</button>
+        <p id="ride-chat-status" class="field-hint" role="status"></p>
+      </form>
+    </section>
+  </section>
+
   <section class="section">
     <div class="section-title"><h2>Поездки жителей</h2><span id="rides-count" class="field-hint"></span></div>
     <div class="rides-filters">
@@ -95,11 +114,23 @@ permalink: /rides/index.html
   const publicState = document.getElementById('rides-state');
   const ownState = document.getElementById('rides-own-state');
   const count = document.getElementById('rides-count');
+  const requestsList = document.getElementById('ride-requests-list');
+  const requestsState = document.getElementById('ride-requests-state');
+  const conversationsList = document.getElementById('ride-conversations-list');
+  const conversationsState = document.getElementById('ride-conversations-state');
+  const chatPanel = document.getElementById('ride-chat-panel');
+  const chatTitle = document.getElementById('ride-chat-title');
+  const chatMessages = document.getElementById('ride-chat-messages');
+  const chatForm = document.getElementById('ride-chat-form');
+  const chatInput = document.getElementById('ride-chat-input');
+  const chatStatus = document.getElementById('ride-chat-status');
   const search = document.getElementById('rides-search');
   const modeFilter = document.getElementById('rides-mode');
   const dateFilter = document.getElementById('rides-date');
   let allRides = [];
   let signedIn = false;
+  let ownRideIds = new Set();
+  let activeConversationId = null;
 
   const nextDeparture = item => {
     const date = new Date(item.departure_at);
@@ -168,6 +199,27 @@ permalink: /rides/index.html
     } else {
       card.append(make('p','field-hint','Контакт скрыт автором'));
     }
+    if (!owner && signedIn && !ownRideIds.has(item.id) && item.status === 'active') {
+      const toggle = make('button','btn ghost','Откликнуться');
+      toggle.type = 'button';
+      toggle.dataset.requestToggle = item.id;
+      const requestForm = document.createElement('div');
+      requestForm.className = 'ride-request-form';
+      requestForm.hidden = true;
+      const seatsLabel = make('label','field-label','Сколько мест вам нужно?');
+      const seats = document.createElement('input');
+      seats.type = 'number'; seats.min = '1'; seats.max = '8'; seats.value = '1'; seats.required = true;
+      seatsLabel.append(seats);
+      const noteLabel = make('label','field-label','Короткое сообщение (необязательно)');
+      const note = document.createElement('textarea');
+      note.rows = 2; note.maxLength = 500; note.placeholder = 'Например, буду с небольшим багажом';
+      noteLabel.append(note);
+      const send = make('button','btn','Отправить отклик');
+      send.type = 'button'; send.dataset.requestSend = item.id;
+      const feedback = make('p','field-hint','');
+      requestForm.append(seatsLabel,noteLabel,send,feedback);
+      card.append(toggle,requestForm);
+    }
     if (!owner) {
       const reportToggle = make('button','btn ghost','Пожаловаться');
       reportToggle.type = 'button';
@@ -198,6 +250,111 @@ permalink: /rides/index.html
       card.append(actions);
     }
     return card;
+  }
+
+  function renderRequest(item) {
+    const card = document.createElement('article');
+    card.className = 'ride-card ride-request-card';
+    card.append(make('div','ride-card-meta',item.direction === 'incoming' ? 'Входящий отклик' : 'Мой отклик'));
+    card.append(make('h3','',item.origin + ' → ' + item.destination));
+    card.append(make('p','ride-date',dateText({departure_at:item.departure_at,recurrence:'none'})));
+    card.append(make('p','ride-details',item.direction === 'incoming' ? 'От: ' + item.requester_name : 'Автор объявления: ' + item.owner_name));
+    if (item.message) card.append(make('p','ride-request-note','«' + item.message + '»'));
+    card.append(make('span','ride-status ride-status-' + item.status,
+      ({pending:'Ожидает ответа',accepted:'Принят, можно переписываться',declined:'Отклонён',cancelled:'Отменён',completed:'Завершён'})[item.status] || item.status));
+    const actions = document.createElement('div');
+    actions.className = 'ride-actions';
+    if (item.can_respond) {
+      for (const [action,label] of [['accept','Принять и открыть чат'],['decline','Отклонить']]) {
+        const button = make('button','btn' + (action === 'decline' ? ' ghost' : ''),label);
+        button.type = 'button'; button.dataset.requestAction = action; button.dataset.id = item.id;
+        actions.append(button);
+      }
+    }
+    if (item.can_cancel) {
+      const cancel = make('button','btn ghost','Отменить отклик');
+      cancel.type = 'button'; cancel.dataset.requestAction = 'cancel'; cancel.dataset.id = item.id;
+      actions.append(cancel);
+    }
+    if (item.conversation_id && ['accepted','confirmed'].includes(item.conversation_status)) {
+      const open = make('button','btn','Открыть переписку');
+      open.type = 'button'; open.dataset.openConversation = item.conversation_id;
+      actions.append(open);
+    }
+    if (actions.childElementCount) card.append(actions);
+    return card;
+  }
+
+  async function loadRequests() {
+    if (!signedIn) return;
+    try {
+      const response = await fetch('/api/rides/requests',{credentials:'same-origin'});
+      if (!response.ok) throw new Error('Не удалось загрузить отклики.');
+      const data = await response.json();
+      const items = data.items || [];
+      requestsList.replaceChildren();
+      items.forEach(item => requestsList.append(renderRequest(item)));
+      requestsState.hidden = items.length > 0;
+      requestsState.textContent = items.length ? '' : 'Пока нет входящих или исходящих откликов.';
+    } catch (error) { requestsState.hidden = false; requestsState.textContent = error.message; }
+  }
+
+  async function loadConversations() {
+    if (!signedIn) return;
+    try {
+      const response = await fetch('/api/rides/conversations',{credentials:'same-origin'});
+      if (!response.ok) throw new Error('Не удалось загрузить диалоги.');
+      const data = await response.json();
+      const items = data.items || [];
+      conversationsList.replaceChildren();
+      items.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'ride-card ride-conversation-card';
+        card.append(make('div','ride-card-meta',item.status === 'confirmed' ? 'Договорённость подтверждена' : item.status === 'active' ? 'Переписка открыта' : 'Диалог закрыт'));
+        card.append(make('h3','',item.origin + ' → ' + item.destination));
+        card.append(make('p','ride-details','Собеседник: ' + item.other_name));
+        card.append(make('p','ride-conversation-preview',item.last_message || 'Пока нет сообщений'));
+        if (item.unread_count) card.append(make('span','ride-unread', 'Новых сообщений: ' + item.unread_count));
+        const button = make('button','btn','Открыть чат');
+        button.type = 'button'; button.dataset.openConversation = item.id;
+        card.append(button);
+        conversationsList.append(card);
+      });
+      conversationsState.textContent = items.length ? '' : 'Принятые отклики появятся здесь.';
+    } catch (error) { conversationsState.textContent = error.message; }
+  }
+
+  async function openConversation(id) {
+    activeConversationId = id;
+    const item = (await (async () => {
+      const response = await fetch('/api/rides/conversations',{credentials:'same-origin'});
+      if (!response.ok) throw new Error('Не удалось открыть диалог.');
+      const data = await response.json();
+      return (data.items || []).find(entry => entry.id === id);
+    })());
+    if (!item) throw new Error('Диалог не найден.');
+    chatTitle.textContent = item.origin + ' → ' + item.destination + ' · ' + item.other_name;
+    chatPanel.hidden = false;
+    chatStatus.textContent = '';
+    await loadMessages();
+    chatPanel.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  async function loadMessages() {
+    if (!activeConversationId) return;
+    const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId) + '/messages',{credentials:'same-origin'});
+    if (!response.ok) throw new Error('Не удалось загрузить сообщения.');
+    const data = await response.json();
+    chatMessages.replaceChildren();
+    (data.items || []).forEach(item => {
+      const bubble = document.createElement('article');
+      bubble.className = 'ride-message' + (item.is_mine ? ' ride-message-mine' : '');
+      bubble.append(make('p','',item.body));
+      bubble.append(make('time','',new Date(item.created_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));
+      chatMessages.append(bubble);
+    });
+    if (!data.items?.length) chatMessages.append(make('p','field-hint','Начните разговор. Уточните место встречи, время и условия.'));
+    chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
   function renderPublic() {
@@ -244,8 +401,10 @@ permalink: /rides/index.html
       const data = await response.json();
       ownList.replaceChildren();
       const items = data.items || [];
+      ownRideIds = new Set(items.map(item => item.id));
       ownState.textContent = items.length ? 'Ваших поездок: ' + items.length : 'Вы ещё не добавляли поездки.';
       items.forEach(item => ownList.append(rideCard(item,true)));
+      renderPublic();
     } catch (error) { ownState.textContent = error.message; }
   }
 
@@ -269,6 +428,8 @@ permalink: /rides/index.html
       accountState.textContent = 'Вы вошли как ' + data.user.display_name + '. После отправки поездка попадёт на проверку.';
       form.hidden = false;
       await loadOwn();
+      await loadRequests();
+      await loadConversations();
     } catch (error) { accountState.textContent = error.message; }
   }
 
@@ -302,6 +463,31 @@ permalink: /rides/index.html
   });
 
   publicList.addEventListener('click',async event => {
+    const requestToggle = event.target.closest('button[data-request-toggle]');
+    if (requestToggle) {
+      const box = requestToggle.parentElement.querySelector('.ride-request-form');
+      box.hidden = !box.hidden;
+      return;
+    }
+    const requestSend = event.target.closest('button[data-request-send]');
+    if (requestSend) {
+      const card = requestSend.closest('.ride-card');
+      const box = card.querySelector('.ride-request-form');
+      const seats = Number(box.querySelector('input[type="number"]').value);
+      const message = box.querySelector('textarea').value.trim();
+      const feedback = box.querySelector('.field-hint');
+      if (!signedIn) { feedback.textContent = 'Чтобы откликнуться, войдите через Telegram.'; return; }
+      requestSend.disabled = true; feedback.textContent = 'Отправляем отклик…';
+      try {
+        const response = await fetch('/api/rides/requests',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({ride_id:requestSend.dataset.requestSend,requested_seats:seats,message})});
+        const result = await response.json().catch(()=>({}));
+        if (!response.ok) throw new Error(result.message || (result.error === 'duplicate_active_request' ? 'У вас уже есть активный отклик.' : 'Не удалось отправить отклик.'));
+        feedback.textContent = 'Отклик отправлен. Автор объявления увидит его в личном кабинете.';
+        requestSend.hidden = true;
+        await loadRequests();
+      } catch(error) { feedback.textContent = error.message; requestSend.disabled = false; }
+      return;
+    }
     const toggle=event.target.closest('button[data-report-toggle]');
     if(toggle){
       const box=toggle.parentElement.querySelector('.ride-report-form');
@@ -339,6 +525,55 @@ permalink: /rides/index.html
       if (!response.ok) throw new Error(result.error || 'Не удалось обновить поездку.');
       await loadOwn(); await loadPublic();
     } catch(error) { button.disabled=false; ownState.textContent=error.message; }
+  });
+
+  requestsList.addEventListener('click',async event => {
+    const button = event.target.closest('button[data-request-action]');
+    if (button) {
+      button.disabled = true;
+      try {
+        const response = await fetch('/api/rides/requests/' + encodeURIComponent(button.dataset.id),{method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:button.dataset.requestAction})});
+        const result = await response.json().catch(()=>({}));
+        if (!response.ok) throw new Error(result.error === 'invalid_status_transition' ? 'Отклик уже изменился. Обновите список.' : 'Не удалось изменить отклик.');
+        await loadRequests(); await loadConversations();
+      } catch(error) { button.disabled = false; requestsState.hidden = false; requestsState.textContent = error.message; }
+      return;
+    }
+    const open = event.target.closest('button[data-open-conversation]');
+    if (open) {
+      try { await openConversation(open.dataset.openConversation); }
+      catch(error) { chatStatus.textContent = error.message; }
+    }
+  });
+
+  conversationsList.addEventListener('click',async event => {
+    const button = event.target.closest('button[data-open-conversation]');
+    if (!button) return;
+    button.disabled = true;
+    try { await openConversation(button.dataset.openConversation); }
+    catch(error) { conversationsState.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+
+  document.getElementById('ride-chat-close').addEventListener('click',() => {
+    chatPanel.hidden = true; activeConversationId = null;
+  });
+
+  chatForm.addEventListener('submit',async event => {
+    event.preventDefault();
+    if (!activeConversationId) return;
+    const message = chatInput.value.trim();
+    if (!message) return;
+    const submit = chatForm.querySelector('button[type="submit"]');
+    submit.disabled = true; chatStatus.textContent = 'Отправляем…';
+    try {
+      const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId) + '/messages',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({message})});
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.error === 'conversation_closed' ? 'Этот диалог закрыт.' : 'Не удалось отправить сообщение.');
+      chatInput.value = ''; chatStatus.textContent = '';
+      await loadMessages(); await loadConversations();
+    } catch(error) { chatStatus.textContent = error.message; }
+    finally { submit.disabled = false; }
   });
 
   [search,modeFilter,dateFilter].forEach(input=>input.addEventListener('input',renderPublic));
