@@ -17,7 +17,7 @@ Use Telegram Login with the current OpenID Connect flow as the preferred sign-in
 - Store only hashed session tokens in D1; use Secure, HttpOnly, SameSite cookies.
 - Keep the Client Secret in Cloudflare Secrets, never in the browser or repository.
 
-Telegram requires a bot and registered Allowed URLs in @BotFather. For the current Preview branch, register the origin https://feature-community-submission.loshnica.pages.dev and callback https://feature-community-submission.loshnica.pages.dev/api/auth/telegram/callback. For Production, register https://loshnica.pages.dev and https://loshnica.pages.dev/api/auth/telegram/callback. The owner must configure the bot's Login Widget, add TELEGRAM_CLIENT_ID as a Pages variable and TELEGRAM_CLIENT_SECRET as an encrypted Pages secret in both Preview and Production. Do not paste the secret into chat or commit it to Git. Keep Telegram's default RS256 signing algorithm. Do not request phone-number scope unless the owner later explicitly chooses it.
+Telegram requires a bot and registered Allowed URLs in @BotFather. For the current Preview branch, register the origin https://feature-community-submission.loshnica.pages.dev and callback https://feature-community-submission.loshnica.pages.dev/api/auth/telegram/callback. For Production, register https://loshnica.pages.dev and https://loshnica.pages.dev/api/auth/telegram/callback. The bot's Login Widget and Allowed URLs must be configured. Production already contains TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET. Preview still needs the matching Client ID variable and encrypted Client Secret in Pages settings. Never paste the secret into chat or commit it to Git. Do not paste the secret into chat or commit it to Git. Keep Telegram's default RS256 signing algorithm. Do not request phone-number scope unless the owner later explicitly chooses it.
 
 Official docs: https://core.telegram.org/bots/telegram-login
 
@@ -46,7 +46,7 @@ The Pages Wrangler config uses separate D1 bindings:
 - local/default and Preview: loshnica-portal-preview;
 - Production: loshnica-portal.
 
-The health endpoint is GET /api/health. It reveals only readiness flags and a table count, never identifiers or user data. Telegram OIDC routes are implemented at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. They require TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET in Pages Preview and Production. These credentials have not yet been configured, so login has not been tested end-to-end.
+The health endpoint is GET /api/health. It reveals only readiness flags and a table count, never identifiers or user data. Telegram OIDC routes are implemented at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. They require TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET in Pages Preview and Production. Production has these values; Preview does not yet have them, so Preview login has not been tested end-to-end.
 
 ## Photo storage: Workers KV
 
@@ -79,15 +79,15 @@ Official docs:
 ## What is not enabled yet
 
 - R2 is intentionally not used. The Preview Workers KV namespace is provisioned and bound; Production has no photo-storage binding.
-- Telegram OIDC Client ID/Secret are not configured. The owner must configure the bot's Allowed URLs and add the credentials to Cloudflare Pages.
+- Telegram OIDC credentials are present in Production but still need to be added to Preview. The bot's Allowed URLs must include both Preview and Production origins and callback URLs.
 - The submission POST endpoint is enabled in Preview when the private Workers KV binding, Telegram credentials and Turnstile secret are present.
 - The moderation queue is at /moderation/; admin API requires ADMIN_TELEGRAM_SUBJECT, which must be set after the owner completes Telegram login.
 - Public approved materials are served through /community/ and the /api/community endpoint; private photos are served only after publication.
 - No user data has been collected and no user material is published automatically.
 - Comments and rides remain future stages.
 
-The /submit/ form is wired to authentication, Turnstile and multipart photo submission, but it cannot accept submissions until Telegram credentials and R2 are configured. JPEG, PNG and WebP files are validated and stripped of metadata server-side; HEIC is converted to JPEG in the browser when supported.
+The /submit/ form is wired to authentication, Turnstile and multipart photo submission. Preview submissions remain blocked until Preview Telegram credentials and the Turnstile secret are present and login is tested. The moderation queue additionally requires ADMIN_TELEGRAM_SUBJECT to be set after the owner confirms their Telegram identity. JPEG, PNG and WebP files are validated and stripped of metadata server-side; HEIC is converted to JPEG in the browser when supported.
 
 ## Release boundary
 
-This work is in a draft pull request. Production main and the live site have not been changed. Keep Preview and Production databases separate. Do not merge the PR until the owner has reviewed the preview and the remaining R2/authentication setup is ready.
+This work is in a draft pull request. Production main and the live site have not been changed. Keep Preview and Production databases separate. Do not merge the PR until the owner has reviewed the preview and the remaining Preview authentication/admin setup is ready.
