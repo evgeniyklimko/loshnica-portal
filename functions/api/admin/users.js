@@ -9,7 +9,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const result = await env.DB.prepare(
       "SELECT u.id, u.display_name, u.telegram_username, u.participant_type, " +
-      "u.community_moderator_revoked_at, u.community_moderator_revoke_note, " +
+      "u.community_moderator_revoked_at, u.community_moderator_revoke_note, u.honorary_resident_awarded_at, " +
       "(SELECT COUNT(*) FROM submissions s WHERE s.author_id = u.id AND s.status = 'published') AS published_count " +
       "FROM users u WHERE u.status = 'active' ORDER BY published_count DESC, u.created_at DESC LIMIT 200"
     ).all();
