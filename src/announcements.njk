@@ -1,6 +1,115 @@
 ---
 layout: layout.njk
 title: Объявления
+description: Полезные сообщения, предложения и информация для жителей Лошницы.
 permalink: /announcements/index.html
 ---
-<div class="wrap page"><p class="eyebrow">ДОСКА ОБЪЯВЛЕНИЙ</p><h1>Объявления</h1><p class="lead">Полезные сообщения, предложения и информация для жителей Лошницы.</p>{% if collections.announcements.length %}<div class="cards">{% for item in collections.announcements %}<a class="card" href="{{ item.url }}"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></a>{% endfor %}</div>{% else %}<div class="empty">Пока объявлений нет. Новые сообщения появятся здесь после добавления редакцией.</div>{% endif %}</div>
+<div class="wrap page">
+  <p class="eyebrow">ДОСКА ОБЪЯВЛЕНИЙ</p>
+  <h1>Объявления</h1>
+  <p class="lead">Полезные сообщения, предложения и информация для жителей Лошницы. Здесь соседствуют редакционные объявления и материалы, которыми делятся жители.</p>
+  {% if collections.announcements.length %}
+  <section class="listing-section" aria-labelledby="editor-announcements-title">
+    <h2 id="editor-announcements-title">Объявления редакции</h2>
+    <div class="cards">
+      {% for item in collections.announcements %}
+      <a class="card" href="{{ item.url }}"><div class="card-content"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div></a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <section class="listing-section" aria-labelledby="resident-announcements-title">
+    <h2 id="resident-announcements-title">Объявления жителей</h2>
+    <p class="field-hint">Публикуются только материалы, прошедшие модерацию. Контакт, указанный автором только для редакции, здесь не показывается.</p>
+    <label class="listing-search-label" for="resident-announcements-search">Найти по названию, тексту или месту</label>
+    <input class="listing-search" id="resident-announcements-search" type="search" placeholder="Что ищем?" autocomplete="off">
+    <div class="community-feed" id="resident-announcements-feed" aria-live="polite"><p class="empty">Загружаем объявления жителей…</p></div>
+  </section>
+  <p class="section"><a class="btn" href="/submit/">Разместить объявление</a></p>
+</div>
+<script>
+(() => {
+  const feed = document.getElementById("resident-announcements-feed");
+  const search = document.getElementById("resident-announcements-search");
+  const emptyText = "Пока нет опубликованных объявлений жителей.";
+  const formatDate = value => {
+    if (!value) return "";
+    const date = new Date(value.replace(" ", "T") + (value.endsWith("Z") ? "" : "Z"));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+  };
+  const make = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  };
+  let cards = [];
+
+  function applySearch() {
+    const query = search.value.trim().toLocaleLowerCase("ru");
+    let visible = 0;
+    for (const card of cards) {
+      const match = !query || card.dataset.search.includes(query);
+      card.hidden = !match;
+      if (match) visible++;
+    }
+    const empty = document.getElementById("resident-announcements-feed-empty");
+    if (empty) empty.hidden = visible !== 0;
+  }
+
+  async function load() {
+    try {
+      const response = await fetch("/api/community?category=" + encodeURIComponent("Объявление"), {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("Пока не удалось загрузить объявления.");
+      const data = await response.json();
+      const items = data.items || [];
+      if (!items.length) {
+        feed.append(make("p", "empty", emptyText));
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const item of items) {
+        const card = make("article", "community-card resident-listing");
+        card.dataset.search = [item.title, item.body, item.place, item.author_name].filter(Boolean).join(" ").toLocaleLowerCase("ru");
+        const meta = make("div", "community-card-meta");
+        meta.append(make("span", "", item.category || "Материал"), make("time", "", formatDate(item.published_at)));
+        const title = make("h3", "", item.title || "");
+        const author = make("p", "community-card-author", (item.author_name || "Участник") + (item.author_badge ? " · " + item.author_badge : ""));
+        card.append(meta, title, author);
+
+        const photoIds = String(item.photo_ids || "").split(",").filter(Boolean);
+        if (photoIds.length) {
+          const photos = make("div", "community-card-photos");
+          for (const photoId of photoIds) {
+            const image = make("img");
+            image.src = "/api/community/photos/" + encodeURIComponent(photoId);
+            image.alt = "Фотография к объявлению";
+            image.loading = "lazy";
+            photos.append(image);
+          }
+          card.append(photos);
+        }
+        card.append(make("p", "community-card-body", item.body || ""));
+        if (item.place) card.append(make("p", "community-card-place", "Место: " + item.place));
+        fragment.append(card);
+        cards.push(card);
+      }
+      feed.replaceChildren(fragment);
+      const empty = make("p", "empty", "По вашему запросу ничего не найдено.");
+      empty.id = "resident-announcements-feed-empty";
+      empty.hidden = true;
+      feed.append(empty);
+      applySearch();
+    } catch (error) {
+      feed.replaceChildren(make("p", "empty", error.message || "Публикации временно недоступны."));
+    }
+  }
+
+  search.addEventListener("input", applySearch);
+  load();
+})();
+</script>
