@@ -65,6 +65,16 @@ jobs:
           grep -q 'window.confirm(message)' _site/owner/index.html
           grep -q '"/owner"' _site/sw.js
           grep -Fq 'if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)' functions/api/submissions.js
+          for path in functions/api/admin/jobs.js 'functions/api/admin/jobs/[id].js'; do
+            test -s "$path"
+          done
+          grep -Fq 'admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT' functions/api/admin/jobs.js
+          grep -Fq 'admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT' 'functions/api/admin/jobs/[id].js'
+          grep -Fq 'request.headers.get("origin") !== requestOrigin' 'functions/api/admin/jobs/[id].js'
+          grep -Fq "s.category = 'Работа или услуга'" functions/api/admin/jobs.js
+          grep -Fq "datetime(COALESCE(s.published_at, s.updated_at), '+3 months', 'floor') > datetime('now')" functions/api/community.js
+          node --check functions/api/admin/jobs.js
+          node --check 'functions/api/admin/jobs/[id].js'
           node --input-type=module <<'NODE'
           import { readFileSync, existsSync } from "node:fs";
           const manifest = JSON.parse(readFileSync("_site/manifest.webmanifest", "utf8"));
