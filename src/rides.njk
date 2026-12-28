@@ -76,6 +76,27 @@ permalink: /rides/index.html
     <div id="ride-conversations-list" class="rides-list"></div>
     <section id="ride-chat-panel" class="ride-chat-panel" hidden aria-label="Переписка по поездке">
       <div class="section-title"><h3 id="ride-chat-title">Переписка</h3><button type="button" class="btn ghost" id="ride-chat-close">Закрыть чат</button></div>
+      <section class="ride-agreement" aria-label="Условия поездки">
+        <h4>Условия поездки</h4>
+        <p id="ride-agreement-summary" class="field-hint"></p>
+        <p id="ride-agreement-state" class="ride-agreement-state" role="status"></p>
+        <div class="ride-actions">
+          <button type="button" class="btn" id="ride-confirm-button">Подтвердить договорённость</button>
+          <button type="button" class="btn ghost" id="ride-edit-terms-button">Изменить условия</button>
+        </div>
+        <form id="ride-terms-form" class="ride-terms-form" hidden>
+          <div class="ride-form-grid">
+            <label class="field-label">Откуда<input name="origin" maxlength="120" required></label>
+            <label class="field-label">Куда<input name="destination" maxlength="120" required></label>
+            <label class="field-label">Дата и время<input name="departure_at" type="datetime-local" required></label>
+            <label class="field-label">Стоимость<input name="fare" maxlength="80" required></label>
+            <label class="field-label">Количество мест<input name="seats" type="number" min="1" max="8" required></label>
+          </div>
+          <button class="btn" type="submit">Сохранить новые условия</button>
+          <button class="btn ghost" type="button" id="ride-edit-terms-cancel">Отмена</button>
+          <p id="ride-terms-status" class="field-hint" role="status"></p>
+        </form>
+      </section>
       <div id="ride-chat-messages" class="ride-chat-messages" aria-live="polite"></div>
       <form id="ride-chat-form" class="ride-chat-form">
         <label class="field-label" for="ride-chat-input">Сообщение</label>
@@ -124,6 +145,12 @@ permalink: /rides/index.html
   const chatForm = document.getElementById('ride-chat-form');
   const chatInput = document.getElementById('ride-chat-input');
   const chatStatus = document.getElementById('ride-chat-status');
+  const agreementSummary = document.getElementById('ride-agreement-summary');
+  const agreementState = document.getElementById('ride-agreement-state');
+  const confirmButton = document.getElementById('ride-confirm-button');
+  const editTermsButton = document.getElementById('ride-edit-terms-button');
+  const termsForm = document.getElementById('ride-terms-form');
+  const termsStatus = document.getElementById('ride-terms-status');
   const search = document.getElementById('rides-search');
   const modeFilter = document.getElementById('rides-mode');
   const dateFilter = document.getElementById('rides-date');
@@ -333,10 +360,28 @@ permalink: /rides/index.html
       return (data.items || []).find(entry => entry.id === id);
     })());
     if (!item) throw new Error('Диалог не найден.');
-    chatTitle.textContent = item.origin + ' → ' + item.destination + ' · ' + item.other_name;
+    chatTitle.textContent = (item.terms_origin || item.origin) + ' → ' + (item.terms_destination || item.destination) + ' · ' + item.other_name;
     chatPanel.hidden = false;
     chatForm.hidden = !['active','confirmed'].includes(item.status);
     chatStatus.textContent = chatForm.hidden ? 'Диалог закрыт. История переписки доступна для просмотра.' : '';
+    const agreedDate = item.terms_departure_at || item.departure_at;
+    const agreedFare = item.terms_fare || item.fare;
+    agreementSummary.textContent = (item.terms_origin || item.origin) + ' → ' + (item.terms_destination || item.destination) +
+      ' · ' + new Date(agreedDate).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) +
+      ' · ' + agreedFare + ' · мест: ' + (item.terms_seats || 1) + ' · версия условий: ' + item.terms_version;
+    agreementState.textContent = item.status === 'confirmed'
+      ? 'Обе стороны подтвердили договорённость.'
+      : item.my_confirmed_at
+        ? 'Вы подтвердили условия. Ожидаем вторую сторону.'
+        : item.other_confirmed_at
+          ? 'Вторая сторона подтвердила условия. Осталось ваше подтверждение.'
+          : 'Проверьте маршрут, время и стоимость. Договорённость считается подтверждённой только после двух подтверждений.';
+    confirmButton.textContent = item.my_confirmed_at ? 'Снять своё подтверждение' : 'Подтвердить договорённость';
+    confirmButton.dataset.action = item.my_confirmed_at ? 'withdraw_confirmation' : 'confirm';
+    confirmButton.hidden = !['active','confirmed'].includes(item.status);
+    editTermsButton.hidden = !['active','confirmed'].includes(item.status);
+    termsForm.hidden = true;
+    termsStatus.textContent = '';
     await loadMessages();
     chatPanel.scrollIntoView({behavior:'smooth',block:'start'});
   }
@@ -558,6 +603,63 @@ permalink: /rides/index.html
 
   document.getElementById('ride-chat-close').addEventListener('click',() => {
     chatPanel.hidden = true; activeConversationId = null;
+  });
+
+  confirmButton.addEventListener('click',async () => {
+    if (!activeConversationId) return;
+    confirmButton.disabled = true;
+    try {
+      const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId),{
+        method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({action:confirmButton.dataset.action})
+      });
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error('Не удалось изменить подтверждение. Обновите страницу и попробуйте снова.');
+      await loadConversations();
+      await openConversation(activeConversationId);
+    } catch(error) { agreementState.textContent = error.message; }
+    finally { confirmButton.disabled = false; }
+  });
+
+  editTermsButton.addEventListener('click',() => {
+    const current = agreementSummary.textContent;
+    termsForm.hidden = !termsForm.hidden;
+    if (!termsForm.hidden) {
+      termsForm.elements.origin.value = activeConversationTerms?.origin || '';
+      termsForm.elements.destination.value = activeConversationTerms?.destination || '';
+      termsForm.elements.departure_at.value = activeConversationTerms?.departure_at || '';
+      termsForm.elements.fare.value = activeConversationTerms?.fare || '';
+      termsForm.elements.seats.value = activeConversationTerms?.seats || 1;
+    }
+  });
+
+  document.getElementById('ride-edit-terms-cancel').addEventListener('click',() => {
+    termsForm.hidden = true; termsStatus.textContent = '';
+  });
+
+  termsForm.addEventListener('submit',async event => {
+    event.preventDefault();
+    if (!activeConversationId) return;
+    const values = new FormData(termsForm);
+    const submit = termsForm.querySelector('button[type="submit"]');
+    const departure = values.get('departure_at');
+    if (!departure) { termsStatus.textContent = 'Укажите дату и время.'; return; }
+    submit.disabled = true; termsStatus.textContent = 'Сохраняем условия…';
+    try {
+      const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId),{
+        method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({
+          action:'update_terms',origin:values.get('origin'),destination:values.get('destination'),
+          departure_at:new Date(departure).toISOString(),fare:values.get('fare'),seats:Number(values.get('seats'))
+        })
+      });
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.message || 'Не удалось сохранить новые условия.');
+      termsForm.hidden = true;
+      await loadConversations();
+      await openConversation(activeConversationId);
+    } catch(error) { termsStatus.textContent = error.message; }
+    finally { submit.disabled = false; }
   });
 
   chatForm.addEventListener('submit',async event => {
