@@ -140,6 +140,10 @@ export async function onRequestPatch({ request, env, params }) {
     }
 
     if (action === "withdraw_confirmation") {
+      if (!row.agreed_departure_at || new Date(row.agreed_departure_at).getTime() <= Date.now() ||
+          row.driver_outcome || row.passenger_outcome) {
+        return json({ error: "trip_already_due", message: "После согласованного времени поездки подтверждение уже нельзя отозвать. Отметьте результат поездки." }, 409);
+      }
       const updated = await env.DB.prepare(
         "UPDATE ride_conversations SET " +
         "driver_confirmed_at = CASE WHEN driver_id = ? THEN NULL ELSE driver_confirmed_at END, " +
