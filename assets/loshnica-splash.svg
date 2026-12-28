@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 900" role="img" aria-labelledby="title desc">
+<title id="title">Лошница, мой дом</title><desc id="desc">Тёплый летний рассвет над уютным белорусским агрогородком.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6f9fc0"/><stop offset=".48" stop-color="#f2c58a"/><stop offset="1" stop-color="#f5d6a0"/></linearGradient>
+ <linearGradient id="field" x2="0" y2="1"><stop stop-color="#a9bd79"/><stop offset="1" stop-color="#456c48"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#b6a58b"/><stop offset="1" stop-color="#5d6250"/></linearGradient>
+ <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#102d25" stop-opacity="0"/><stop offset="1" stop-color="#102d25" stop-opacity=".55"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff3c8"/><stop offset=".4" stop-color="#ffe2a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="480" height="900" fill="url(#sky)"/>
+ <circle cx="92" cy="275" r="155" fill="url(#sun)"/><circle cx="92" cy="275" r="35" fill="#ffe5a7"/>
+ <path d="M0 430Q95 360 180 414T360 398T480 420V900H0Z" fill="#9bb77d"/>
+ <path d="M0 490Q100 414 195 468T380 448T480 475V900H0Z" fill="#6f9566"/>
+ <path d="M0 520Q130 460 260 500T480 490V900H0Z" fill="url(#field)"/>
+ <g fill="#365b42"><circle cx="18" cy="430" r="70"/><circle cx="55" cy="390" r="55"/><circle cx="420" cy="420" r="80"/><circle cx="470" cy="380" r="60"/><circle cx="310" cy="445" r="45"/></g>
+ <g fill="#47714b"><circle cx="25" cy="470" r="55"/><circle cx="440" cy="470" r="65"/><circle cx="350" cy="465" r="38"/></g>
+ <!-- village homes -->
+ <g stroke="#725746" stroke-width="4" stroke-linejoin="round">
+  <path d="M18 555L75 500l63 55v105H18Z" fill="#e9dfc8"/><path d="M8 557l67-75 72 75" fill="#a75e45"/>
+  <path d="M150 575l60-58 66 58v90H150Z" fill="#f3e8d1"/><path d="M140 577l70-72 76 72" fill="#81594b"/>
+  <path d="M300 562l66-65 76 65v105H300Z" fill="#e9d8bd"/><path d="M289 564l77-82 86 82" fill="#a75e45"/>
+ </g>
+ <g fill="#638b91" stroke="#f8f0db" stroke-width="5"><rect x="44" y="575" width="27" height="37"/><rect x="96" y="575" width="27" height="37"/><rect x="181" y="590" width="27" height="32"/><rect x="235" y="590" width="27" height="32"/><rect x="330" y="580" width="30" height="40"/><rect x="390" y="580" width="30" height="40"/></g>
+ <!-- church -->
+ <g stroke="#eee7d7" stroke-width="5" stroke-linejoin="round">
+  <path d="M322 478V368l33-52 33 52v110Z" fill="#f3ead9"/>
+  <path d="M313 371l42-72 42 72Z" fill="#354a50"/>
+  <path d="M344 305v-38h22v38" fill="#f4ead8"/>
+  <path d="M355 267v-34m-12 11h24" stroke="#d7bd85" stroke-width="5" fill="none"/>
+  <rect x="345" y="407" width="20" height="42" rx="10" fill="#65848a"/>
+  <path d="M310 478h90v14h-90Z" fill="#eee7d7"/>
+ </g>
+ <!-- winding village road -->
+ <path d="M215 900Q210 790 265 710Q310 650 254 608Q224 585 210 565" fill="none" stroke="#e0d2b7" stroke-width="120"/>
+ <path d="M215 900Q210 790 265 710Q310 650 254 608Q224 585 210 565" fill="none" stroke="url(#road)" stroke-width="102"/>
+ <path d="M215 900Q210 790 265 710Q310 650 254 608Q224 585 210 565" fill="none" stroke="#d2c3a5" stroke-width="3" stroke-dasharray="22 24" opacity=".6"/>
+ <!-- birch trunk and leafy canopy -->
+ <path d="M-18 0Q35 180 8 350Q-6 470 22 610" fill="none" stroke="#f0eadb" stroke-width="28"/>
+ <path d="M-18 130l24 8m-19 48 26-8m-23 74 28 7m-19 74 26-6m-15 80 28 4" stroke="#5b5949" stroke-width="6" fill="none"/>
+ <g fill="#345b3e"><circle cx="12" cy="55" r="68"/><circle cx="90" cy="32" r="75"/><circle cx="166" cy="40" r="58"/><circle cx="225" cy="0" r="68"/></g>
+ <g fill="#52784b"><circle cx="38" cy="115" r="45"/><circle cx="118" cy="90" r="56"/><circle cx="193" cy="90" r="43"/></g>
+ <!-- flowers and foreground -->
+ <path d="M0 780Q120 730 225 780T480 760V900H0Z" fill="#345a3b" opacity=".72"/>
+ <g fill="#f5e6c6"><circle cx="40" cy="770" r="8"/><circle cx="57" cy="790" r="7"/><circle cx="92" cy="750" r="8"/><circle cx="425" cy="785" r="8"/><circle cx="390" cy="760" r="7"/></g>
+ <g fill="#c77c73"><circle cx="26" cy="820" r="8"/><circle cx="75" cy="840" r="7"/><circle cx="445" cy="835" r="8"/></g>
+ <rect width="480" height="900" fill="url(#shade)"/>
+</svg>
