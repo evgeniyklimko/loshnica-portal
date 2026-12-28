@@ -49,6 +49,21 @@ permalink: /account/index.html
   const listState = document.getElementById('materials-state');
   const count = document.getElementById('materials-count');
 
+  function showLoginRequired(message = 'Сеанс завершился. Войдите через Telegram.') {
+    profile.hidden = true;
+    document.getElementById('materials-filters').hidden = true;
+    allMaterials = [];
+    list.replaceChildren();
+    count.textContent = '';
+    listState.textContent = 'После входа здесь появятся отправленные вами материалы.';
+    accountState.replaceChildren(document.createTextNode(message + ' '));
+    const login = document.createElement('a');
+    login.className = 'btn';
+    login.href = '/api/auth/telegram/start';
+    login.textContent = 'Войти через Telegram';
+    accountState.append(login);
+  }
+
   const statusLabels = {
     draft: 'Черновик',
     pending: 'Ожидает модерации',
@@ -71,8 +86,7 @@ permalink: /account/index.html
     try {
       const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
       if (response.status === 401) {
-        accountState.innerHTML = 'Вы ещё не вошли. <a class="btn" href="/api/auth/telegram/start">Войти через Telegram</a>';
-        listState.textContent = 'После входа здесь появятся отправленные вами материалы.';
+        showLoginRequired('Вы ещё не вошли.');
         return;
       }
       if (!response.ok) throw new Error('Не удалось проверить авторизацию.');
@@ -307,7 +321,10 @@ permalink: /account/index.html
 
   async function loadMaterials() {
     const response = await fetch('/api/my-submissions', { credentials: 'same-origin', cache: 'no-store' });
-    if (response.status === 401) throw new Error('Сеанс завершился. Войдите снова.');
+    if (response.status === 401) {
+      showLoginRequired();
+      throw new Error('Сеанс завершился. Войдите снова.');
+    }
     if (!response.ok) throw new Error('Не удалось загрузить список материалов.');
     const data = await response.json();
     allMaterials = data.items || [];
