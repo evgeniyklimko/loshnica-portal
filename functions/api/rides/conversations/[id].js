@@ -46,7 +46,7 @@ export async function onRequestPatch({ request, env, params }) {
       "SELECT c.id, c.ride_id, c.driver_id, c.passenger_id, c.status, c.terms_version, " +
       "c.driver_confirmed_at, c.passenger_confirmed_at, " +
       "r.mode, r.seats AS listing_seats, rr.requested_seats AS requested_seats, " +
-      "r.status AS ride_status, r.expires_at "
+      "r.status AS ride_status, r.expires_at " +
       "FROM ride_conversations c JOIN ride_requests rr ON rr.id = c.request_id " +
       "JOIN rides r ON r.id = c.ride_id WHERE c.id = ? " +
       "AND (c.driver_id = ? OR c.passenger_id = ?) LIMIT 1"
