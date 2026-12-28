@@ -30,9 +30,25 @@ export async function onRequestPatch({ request, env, params }) {
         "published_at = CASE WHEN ? = 'active' THEN ? ELSE published_at END WHERE id = ?"
       ).bind(status, note || null, now, status, now, params.id),
       env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      ),
+      env.DB.prepare(
         "INSERT INTO ride_moderation_events (id, ride_id, actor_id, actor_kind, action, note) " +
         "VALUES (?, ?, ?, 'admin', ?, ?)"
-      ).bind(crypto.randomUUID(), params.id, admin.id, status === "active" ? "published" : status, note || null)
+      ).bind(crypto.randomUUID(), params.id, admin.id, status === "active" ? "published" : status, note || null),
+      env.DB.prepare(
+        "UPDATE ride_requests SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP " +
+        "WHERE ride_id = ? AND status = 'pending' AND ? = 'archived'"
+      ).bind(params.id, status),
+      env.DB.prepare(
+        "UPDATE ride_conversations SET status = 'cancelled', closed_at = CURRENT_TIMESTAMP, " +
+        "updated_at = CURRENT_TIMESTAMP WHERE ride_id = ? AND status = 'active' AND ? = 'archived'"
+      ).bind(params.id, status),
+      env.DB.prepare(
+        "UPDATE ride_requests SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP " +
+        "WHERE ride_id = ? AND status = 'accepted' AND ? = 'archived' AND EXISTS (" +
+        "SELECT 1 FROM ride_conversations c WHERE c.request_id = ride_requests.id AND c.status = 'cancelled')"
+      ).bind(params.id, status)
     ]);
     return json({ ok: true, id: params.id, status });
   } catch {
