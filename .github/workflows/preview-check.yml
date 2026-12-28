@@ -154,3 +154,12 @@ jobs:
           grep -Fq '.listing-page .listing-search:focus' assets/site.css
           grep -Fq '.listing-page .community-card h3' assets/site.css
           grep -Fq '@media(max-width:760px){.listing-page' assets/site.css
+          grep -Fq '/assets/icons/profile.svg' src/account.njk
+          test -s _site/assets/icons/profile.svg
+          grep -Fq 'account-profile-panel' _site/account/index.html
+          grep -Fq 'account-profile-identity' _site/account/index.html
+          grep -Fq 'account-materials-section' _site/account/index.html
+          grep -Fq '.account-materials{grid-template-columns:repeat(2' assets/site.css
+          grep -Fq '@media(max-width:760px){.account-materials' assets/site.css
+          grep -Fq 'До звания «Почётный житель» осталось опубликованных материалов' src/account.njk
+          grep -Fq '/api/my-submissions' src/account.njk
