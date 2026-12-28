@@ -155,8 +155,9 @@ layout: layout.njk
     const card = action.closest('.comment-card');
     const existing = card.querySelector('.comment-inline-form');
     if (existing) {
+      const sameAction = existing.dataset.kind === action.dataset.commentAction;
       existing.remove();
-      if (action.dataset.commentAction === 'reply' || action.dataset.commentAction === 'report') return;
+      if (sameAction) return;
     }
     const kind = action.dataset.commentAction;
     const inline = make('form', 'comment-inline-form');
