@@ -82,12 +82,12 @@ export async function onRequestPatch({ request, env, params }) {
         "(requester_id = ? OR EXISTS (SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ?))"
       ).bind(row.id, user.id, user.id),
       env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      ),
+      env.DB.prepare(
         "UPDATE ride_conversations SET status = 'cancelled', closed_at = CURRENT_TIMESTAMP, " +
         "updated_at = CURRENT_TIMESTAMP WHERE request_id = ? AND status IN ('active', 'confirmed')"
-      ).bind(row.id),
-      env.DB.prepare(
-        "SELECT CASE WHEN changes() >= 0 THEN 1 ELSE abs(-9223372036854775808) END"
-      )
+      ).bind(row.id)
     ]);
     return json({ ok: true, status: "cancelled" });
   } catch {
