@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env, params }) {
 
   try {
     const ride = await env.DB.prepare(
-      "SELECT id, author_id, status FROM rides WHERE id = ? LIMIT 1"
+      "SELECT id, author_id, status FROM rides WHERE id = ? AND datetime(expires_at) > CURRENT_TIMESTAMP LIMIT 1"
     ).bind(params.id).first();
     if (!ride || !["active", "full"].includes(ride.status)) return json({ error: "not_found" }, 404);
     if (ride.author_id === user.id) return json({ error: "cannot_report_own_ride" }, 403);
