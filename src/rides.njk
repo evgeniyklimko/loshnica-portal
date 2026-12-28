@@ -553,7 +553,8 @@ permalink: /rides/index.html
       seats: Number(values.get('seats')), fare: values.get('fare'), contact: values.get('contact'),
       time_flexible: values.has('time_flexible'), luggage: values.has('luggage'),
       child_seat: values.has('child_seat'), pets: values.has('pets'), parcel: values.has('parcel'),
-      contact_public: values.has('contact_public'), recurrence: values.get('recurrence'),\n      timezone_offset_minutes: -new Date(dateValue).getTimezoneOffset(),
+      contact_public: values.has('contact_public'), recurrence: values.get('recurrence'),
+      timezone_offset_minutes: -new Date(dateValue).getTimezoneOffset(),
       consent: values.has('consent'), turnstile_token: token
     };
     submit.disabled = true; formStatus.textContent='Отправляем на проверку…';
