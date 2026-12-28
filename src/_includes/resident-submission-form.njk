@@ -1,0 +1,275 @@
+<section class="section resident-submission-section" id="submit-form">
+  <p class="eyebrow">ВАШ ГОЛОС ВАЖЕН</p>
+  <h2>Предложить новость</h2>
+  <p class="lead">Поделитесь новостью, фотографиями, объявлением или историей из жизни Лошницы. Материал сначала попадёт в редакционную очередь, а на сайте появится только после ручной публикации.</p>
+
+  <section class="account-panel" id="account-panel" aria-live="polite">
+    <strong>Отправка от вашего имени</strong>
+    <p id="account-message">Проверяем вход через Telegram…</p>
+  </section>
+
+  <div class="submission-notice" id="submission-readiness" role="status" aria-live="polite">
+    <strong>Все материалы проходят модерацию</strong>
+    <p>Проверяем готовность авторизации и защищённой загрузки фотографий…</p>
+    <p>Ни один пользовательский материал не публикуется автоматически.</p>
+  </div>
+
+  <section class="submission-layout" aria-labelledby="submission-form-title">
+    <form class="submission-form" id="submission-form">
+      <h3 id="submission-form-title">Расскажите, что произошло</h3>
+      <div class="form-trap" aria-hidden="true"><label for="submission-website">Не заполняйте это поле</label><input id="submission-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+      <label class="field-label" for="submission-category">Что хотите предложить?</label>
+      <select id="submission-category" name="category" required>
+        <option value="">Выберите раздел</option>
+        <option>Новость</option><option>Событие</option><option>Объявление</option><option>Отдам бесплатно</option>
+        <option>Работа или услуга</option><option>История и воспоминание</option>
+        <option>Полезная информация</option><option>Другое</option>
+      </select>
+
+      <label class="field-label" for="submission-title">Заголовок</label>
+      <input id="submission-title" name="title" type="text" minlength="5" maxlength="120" placeholder="Коротко: о чём ваш материал" required>
+
+      <label class="field-label" for="submission-body">Расскажите подробнее</label>
+      <textarea id="submission-body" name="body" rows="7" minlength="20" maxlength="5000" placeholder="Что произошло? Где и когда? Кого или чего касается эта информация?" required></textarea>
+      <p class="field-hint">Пишите своими словами. Если точная дата неизвестна, так и укажите.</p>
+
+      <label class="field-label" for="submission-place">Место</label>
+      <input id="submission-place" name="place" type="text" maxlength="120" placeholder="Например, Лошница, улица Молодёжная">
+
+      <label class="field-label" for="submission-date">Дата события (если известна)</label>
+      <input id="submission-date" name="eventDate" type="date">
+
+      <div class="upload-box">
+        <label class="field-label" for="submission-photos">Фотографии</label>
+        <input id="submission-photos" name="photos" type="file" accept="image/*" multiple required>
+        <p class="field-hint">От 1 до 5 фотографий, до 8 МБ каждая. EXIF и геометки удаляются перед хранением. Фото HEIC браузер попробует преобразовать в JPEG.</p>
+        <div id="photo-preview" class="photo-preview" aria-live="polite"></div>
+      </div>
+
+      <h2 class="form-subheading">Дополнительно</h2>
+      <p class="field-hint">Имя автора и бейдж берутся из вашего личного кабинета. Контакт для редакции можно указать по желанию.</p>
+      <label class="field-label" for="submission-contact">Дополнительный контакт (необязательно)</label>
+      <input id="submission-contact" name="contact" type="text" maxlength="120" placeholder="Telegram или email, если хотите">
+
+      <label class="consent-row"><input type="checkbox" id="submission-consent" required><span>Я согласен(на) с правилами отправки материалов и подтверждаю, что имею право передавать эти фотографии редакции.</span></label>
+
+      <div class="turnstile-wrap">
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEfNnoga1kZlh9k" data-theme="light" data-action="submit_material"></div>
+      </div>
+
+      <button class="btn submission-submit" type="submit">Отправить на модерацию</button>
+      <p id="submission-status" class="submission-status" role="status" aria-live="polite">После отправки материал появится в редакционной очереди. Публичным он станет только после ручной публикации.</p>
+    </form>
+
+    <aside class="submission-side">
+      <div class="card card-content"><h2>Что можно прислать?</h2><ul><li>Новости и события Лошницы.</li><li>Фотографии местной жизни.</li><li>Обычные объявления, предложения о работе и вещи, которые вы готовы отдать бесплатно.</li><li>Воспоминания и старые снимки.</li><li>Сообщения о проблемах, которые стоит осветить.</li></ul></div>
+      <div class="card card-content"><h2>Перед отправкой</h2><p>Не публикуйте чужие номера телефонов, адреса проживания и личные сведения без согласия. Не присылайте материалы с угрозами, травлей или незаконным содержанием.</p><p><strong>Решение о публикации всегда остаётся за редакцией Лошницы.</strong></p></div>
+    </aside>
+  </section>
+</section>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+(() => {
+  const accountMessage = document.getElementById('account-message');
+  const readiness = document.getElementById('submission-readiness');
+  const form = document.getElementById('submission-form');
+  const categorySelect = document.getElementById('submission-category');
+  const requestedCategory = new URLSearchParams(location.search).get('category');
+  if (requestedCategory && Array.from(categorySelect.options).some(option => option.value === requestedCategory || option.textContent === requestedCategory)) {
+    categorySelect.value = requestedCategory;
+  }
+  const filesInput = document.getElementById('submission-photos');
+  const preview = document.getElementById('photo-preview');
+  const status = document.getElementById('submission-status');
+  const maxFiles = 5, maxBytes = 8 * 1024 * 1024;
+  let accountUser = null;
+  let selectedFiles = [];
+  let objectUrls = [];
+
+  async function loadAccount() {
+    try {
+      const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+      if (response.status === 401) {
+        accountMessage.innerHTML = 'Чтобы отправить новость, войдите через Telegram. <a class="btn" href="/api/auth/telegram/start">Войти через Telegram</a>';
+        return;
+      }
+      if (!response.ok) {
+        accountMessage.textContent = response.status === 503
+          ? 'Вход через Telegram пока не настроен. Отправка временно недоступна.'
+          : 'Не удалось проверить вход. Попробуйте обновить страницу.';
+        return;
+      }
+      const data = await response.json();
+      accountUser = data.user;
+      accountMessage.textContent = 'Вы вошли как ' + accountUser.display_name + ' · ' + accountUser.badge + '. ';
+      const accountLink = document.createElement('a');
+      accountLink.href = '/account/';
+      accountLink.textContent = 'Настройки профиля и мои материалы';
+      accountMessage.append(accountLink);
+    } catch {
+      accountMessage.textContent = 'Не удалось проверить вход. Попробуйте обновить страницу.';
+    }
+  }
+
+  async function loadReadiness() {
+    try {
+      const response = await fetch('/api/health', { credentials: 'same-origin', cache: 'no-store' });
+      const data = await response.json();
+      const missing = [];
+      if (!data.auth_ready) missing.push('вход через Telegram');
+      if (!data.uploads_ready) missing.push('хранилище фотографий');
+      if (!data.turnstile_ready) missing.push('защита от спама');
+      if (missing.length) {
+        readiness.innerHTML = '<strong>Форма пока подключается</strong><p>Ожидает настройки: ' + missing.join(', ') + '.</p><p>Поля и предпросмотр доступны, но отправка станет возможна после подключения всех компонентов.</p><p>Ни один материал не будет опубликован без ручного решения редактора.</p>';
+      } else {
+        readiness.innerHTML = '<strong>Форма готова к отправке</strong><p>Заявка поступит в закрытую редакционную очередь. На сайте она появится только после ручной публикации.</p>';
+      }
+    } catch {
+      readiness.textContent = 'Не удалось проверить готовность формы. Попробуйте обновить страницу.';
+    }
+  }
+
+  function clearPreview() {
+    objectUrls.forEach(url => URL.revokeObjectURL(url));
+    objectUrls = [];
+    preview.replaceChildren();
+  }
+
+  async function convertHeic(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const blob = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          const context = canvas.getContext('2d');
+          if (!context) return reject(new Error('Не удалось обработать фото.'));
+          context.drawImage(image, 0, 0);
+          canvas.toBlob(result => result ? resolve(result) : reject(new Error('Не удалось преобразовать HEIC в JPEG.')), 'image/jpeg', 0.9);
+        };
+        image.onerror = () => reject(new Error('Этот браузер не смог открыть HEIC. Сохраните фото в формате JPEG и попробуйте снова.'));
+        image.src = url;
+      });
+      const name = file.name.replace(/\.(heic|heif)$/i, '') + '.jpg';
+      return new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() });
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  filesInput.addEventListener('change', async () => {
+    clearPreview();
+    selectedFiles = [];
+    const files = Array.from(filesInput.files || []);
+    if (files.length > maxFiles || files.some(file => file.size > maxBytes)) {
+      filesInput.value = '';
+      status.textContent = 'Допускается от 1 до 5 фотографий, каждая до 8 МБ.';
+      status.classList.add('is-warning');
+      return;
+    }
+
+    status.textContent = 'Подготавливаем фотографии…';
+    status.classList.remove('is-warning');
+    try {
+      selectedFiles = await Promise.all(files.map(file => {
+        const heic = /\.(heic|heif)$/i.test(file.name) || ['image/heic', 'image/heif'].includes(file.type);
+        if (heic) return convertHeic(file);
+        if (['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return file;
+        throw new Error('Поддерживаются JPEG, PNG, WebP и HEIC (с преобразованием в JPEG).');
+      }));
+      if (selectedFiles.some(file => file.size > maxBytes)) throw new Error('После преобразования фото превышает 8 МБ.');
+      selectedFiles.forEach(file => {
+        const url = URL.createObjectURL(file);
+        objectUrls.push(url);
+        const item = document.createElement('figure');
+        const img = document.createElement('img');
+        const caption = document.createElement('figcaption');
+        img.src = url;
+        img.alt = 'Предпросмотр выбранной фотографии';
+        caption.textContent = file.name;
+        item.append(img, caption);
+        preview.append(item);
+      });
+      status.textContent = 'Подготовлено фотографий: ' + selectedFiles.length + '. Геометки и EXIF будут удалены на сервере.';
+    } catch (error) {
+      selectedFiles = [];
+      filesInput.value = '';
+      clearPreview();
+      status.textContent = error.message || 'Не удалось подготовить фотографии.';
+      status.classList.add('is-warning');
+    }
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    if (!accountUser) {
+      status.textContent = 'Сначала войдите через Telegram, чтобы отправить материал.';
+      status.classList.add('is-warning');
+      return;
+    }
+    if (!selectedFiles.length) {
+      status.textContent = 'Добавьте хотя бы одну фотографию.';
+      status.classList.add('is-warning');
+      return;
+    }
+
+    const payload = new FormData();
+    payload.set('category', document.getElementById('submission-category').value);
+    payload.set('title', document.getElementById('submission-title').value);
+    payload.set('body', document.getElementById('submission-body').value);
+    payload.set('place', document.getElementById('submission-place').value);
+    payload.set('eventDate', document.getElementById('submission-date').value);
+    payload.set('contact', document.getElementById('submission-contact').value);
+    payload.set('consent', document.getElementById('submission-consent').checked ? '1' : '');
+    payload.set('website', document.getElementById('submission-website').value);
+    const challenge = form.querySelector('[name="cf-turnstile-response"]');
+    payload.set('cf-turnstile-response', challenge?.value || '');
+    selectedFiles.forEach(file => payload.append('photos', file, file.name));
+
+    const submitButton = form.querySelector('[type="submit"]');
+    submitButton.disabled = true;
+    status.textContent = 'Отправляем материал в редакцию…';
+    status.classList.remove('is-warning');
+    try {
+      const response = await fetch('/api/submissions', {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: payload
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const messages = {
+          authentication_required: 'Войдите через Telegram, чтобы отправить материал.',
+          photo_storage_not_ready: 'Защищённое хранилище фотографий ещё не подключено. Отправка пока недоступна.',
+          challenge_required: 'Проверка Cloudflare не пройдена. Повторите проверку и попробуйте снова.',
+          rate_limit: result.message || 'Лимит отправки: не более трёх материалов в час.',
+          unsupported_image_type: result.message || 'Используйте JPEG, PNG или WebP.',
+          invalid_image: result.message || 'Одна из фотографий повреждена или имеет неподдерживаемый формат.',
+          photo_too_large: 'Каждая фотография должна быть не больше 8 МБ.',
+          photo_count: result.message || 'Добавьте от одной до пяти фотографий.'
+        };
+        throw new Error(messages[result.error] || 'Не удалось отправить материал. Попробуйте позже.');
+      }
+      form.reset();
+      selectedFiles = [];
+      clearPreview();
+      if (window.turnstile) window.turnstile.reset();
+      status.textContent = 'Готово! Материал отправлен на модерацию. Он появится на сайте только после ручной публикации редактором.';
+    } catch (error) {
+      status.textContent = error.message || 'Не удалось отправить материал.';
+      status.classList.add('is-warning');
+      if (window.turnstile) window.turnstile.reset();
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+
+  loadAccount();
+  loadReadiness();
+})();
+</script>
