@@ -13,25 +13,23 @@ permalink: /rides/index.html
       <span class="rides-intro-emoji" aria-hidden="true">🚗 🤝 🙋</span>
       <div>
         <h2 id="rides-intro-title">По пути нам по дороге!</h2>
-        <p>«Попутчики» помогают жителям Лошницы находить водителей и пассажиров для совместных поездок. Выберите свою роль, укажите маршрут и договоритесь напрямую. Вместе ехать удобнее!</p>
+        <p>«Попутчики» помогают жителям Лошницы находить водителей и пассажиров для совместных поездок. Выберите, кем вы будете в поездке: водителем или пассажиром. Укажите маршрут, время и условия, а затем договоритесь напрямую. Вместе ехать удобнее!</p>
       </div>
     </div>
-    <div class="ride-choice-list" aria-label="Выберите, что хотите сделать">
+    <div class="ride-choice-list" role="group" aria-label="Выберите свою роль">
       <button class="ride-choice" type="button" data-ride-mode="driver" aria-pressed="false">
-        <span class="ride-choice-icon" aria-hidden="true">🚘</span>
-        <span><strong>Еду за рулём</strong><small>Есть свободные места. Найду попутчиков.</small></span>
-        <span class="ride-choice-arrow" aria-hidden="true">›</span>
+        <span class="ride-choice-icon" aria-hidden="true">🚗</span>
+        <span><strong>Я водитель</strong><small>Предложить свободные места</small></span>
       </button>
       <button class="ride-choice" type="button" data-ride-mode="passenger" aria-pressed="false">
         <span class="ride-choice-icon" aria-hidden="true">🙋</span>
-        <span><strong>Ищу машину</strong><small>Нужна поездка. Найду водителя.</small></span>
-        <span class="ride-choice-arrow" aria-hidden="true">›</span>
+        <span><strong>Я пассажир</strong><small>Найти поездку с водителем</small></span>
       </button>
     </div>
   </section>
 
   <section class="rides-form-panel" id="ride-form-panel">
-    <h2>Добавить поездку</h2>
+    <h2 id="ride-form-title">Добавить поездку</h2>
     <p id="ride-account-state" class="field-hint">Проверяем вход через Telegram…</p>
     <form id="ride-form" hidden>
       <div class="ride-form-grid">
@@ -161,7 +159,9 @@ permalink: /rides/index.html
   const rideModeSelect = form.querySelector('[name="mode"]');
   const rideSeatsLabel = document.getElementById('ride-seats-label');
   function updateRideFormLabels() {
-    rideSeatsLabel.textContent = rideModeSelect.value === 'driver' ? 'Свободных мест в машине' : 'Количество пассажиров';
+    const isDriver = rideModeSelect.value === 'driver';
+    rideSeatsLabel.textContent = isDriver ? 'Свободных мест в машине' : 'Количество пассажиров';
+    document.getElementById('ride-form-title').textContent = isDriver ? '🚗 Предложить поездку' : '🙋 Найти поездку';
   }
   rideModeSelect.addEventListener('change', updateRideFormLabels);
   const rideChoiceButtons = [...document.querySelectorAll('[data-ride-mode]')];
