@@ -19,7 +19,8 @@ export async function onRequestPatch({ request, env, params }) {
     const row = await env.DB.prepare(
       "SELECT rr.id, rr.ride_id, rr.requester_id, rr.status, r.author_id, r.mode, r.origin, " +
       "r.destination, r.departure_at, r.fare, r.seats, r.expires_at, r.status AS ride_status, " +
-      "c.status AS conversation_status, " +
+      "c.status AS conversation_status, c.driver_outcome, c.passenger_outcome, " +
+      "json_extract(c.terms_snapshot, '$.departure_at') AS agreed_departure_at, " +
       "(datetime(r.expires_at) > CURRENT_TIMESTAMP) AS ride_not_expired " +
       "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
       "LEFT JOIN ride_conversations c ON c.request_id = rr.id WHERE rr.id = ? LIMIT 1"
@@ -76,6 +77,11 @@ export async function onRequestPatch({ request, env, params }) {
 
     if (row.requester_id !== user.id && row.author_id !== user.id) {
       return json({ error: "not_found" }, 404);
+    }
+    if (row.status === "accepted" &&
+        (row.driver_outcome || row.passenger_outcome ||
+         (row.agreed_departure_at && new Date(row.agreed_departure_at).getTime() <= Date.now()))) {
+      return json({ error: "trip_already_due", message: "После согласованного времени поездки отменить договорённость через отклик нельзя. Укажите результат поездки." }, 409);
     }
     if (!["pending", "accepted"].includes(row.status) ||
         ["completed", "no_show"].includes(row.conversation_status)) {
