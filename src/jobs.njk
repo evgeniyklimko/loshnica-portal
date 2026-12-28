@@ -13,7 +13,7 @@ permalink: /jobs/index.html
     <h2 id="editor-jobs-title">Подборка редакции</h2>
     <div class="cards">
       {% for item in collections.jobs %}
-      <a class="card" href="{{ item.url }}"><div class="card-content"><small>{{ item.data.kind or "Предложение" }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div></a>
+      <a class="card listing-card" href="{{ item.url }}"><div class="card-content"><small>{{ item.data.kind or "Предложение" }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p><span class="listing-card-more">Подробнее <span aria-hidden="true">→</span></span></div></a>
       {% endfor %}
     </div>
   </section>
