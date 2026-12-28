@@ -184,3 +184,28 @@ jobs:
           grep -Fq '.comments-section{margin:clamp' assets/site.css
           grep -Fq '.comment-form textarea:focus' assets/site.css
           grep -Fq '.comment-moderation-actions' assets/site.css
+
+          # Threaded comments, reports and moderation API regression checks
+          for path in \
+            functions/api/comments.js \
+            'functions/api/comments/[id]/reports.js' \
+            functions/api/admin/comments.js \
+            'functions/api/admin/comments/[id].js' \
+            functions/api/admin/comment-reports.js \
+            'functions/api/admin/comment-reports/[id].js'; do
+            node --check "$path"
+          done
+          test -s migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'parent_id TEXT REFERENCES comments(id)' migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'CHECK (depth BETWEEN 0 AND 2)' migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'idx_comment_reports_one_pending' migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'comment_moderation_audit' migrations/0017_threaded_comments_reports.sql
+          grep -Fq 'WITH RECURSIVE visible_comments' functions/api/comments.js
+          grep -Fq 'reply_depth_limit' functions/api/comments.js
+          grep -Fq 'cannot_report_own_comment' 'functions/api/comments/[id]/reports.js'
+          grep -Fq 'getCommunityModerator' functions/api/admin/comments.js
+          grep -Fq 'cannot_moderate_own_comment' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'hidden_at = NULL' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'comment_moderation_audit' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'getCommunityModerator' functions/api/admin/comment-reports.js
+          grep -Fq 'report_dismissed' 'functions/api/admin/comment-reports/[id].js'
