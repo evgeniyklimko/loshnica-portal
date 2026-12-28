@@ -5,7 +5,7 @@ const PARTICIPANT_TYPES = new Set(["Гость", "Житель Лошницы"])
 async function getProfile(env, userId) {
   return env.DB.prepare(
     "SELECT u.id, u.display_name, u.telegram_username, u.participant_type, " +
-    "u.community_moderator_revoked_at, " +
+    "u.community_moderator_revoked_at, u.honorary_resident_awarded_at, " +
     "(SELECT COUNT(*) FROM submissions s WHERE s.author_id = u.id AND s.status = 'published') AS published_count " +
     "FROM users u WHERE u.id = ? AND u.status = 'active' LIMIT 1"
   ).bind(userId).first();
@@ -13,7 +13,7 @@ async function getProfile(env, userId) {
 
 function publicProfile(user) {
   const publishedCount = Number(user.published_count) || 0;
-  const honorary = publishedCount >= 5;
+  const honorary = Boolean(user.honorary_resident_awarded_at);
   return {
     id: user.id,
     display_name: user.display_name,
