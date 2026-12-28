@@ -82,3 +82,10 @@
 .resident-listing h3{margin:12px 0 4px;font-size:1.35rem;line-height:1.25}
 .resident-listing[hidden]{display:none}
 @media(max-width:600px){.listing-search{max-width:none;min-height:52px}}
+
+
+/* Free giveaway subsection */
+.giveaway-section{padding:22px;border:1px solid #d7e5d7;border-radius:18px;background:linear-gradient(145deg,#f5faf4,#fff)}
+.giveaway-section>.eyebrow{margin-bottom:8px;color:var(--green)}
+.giveaway-section h2{margin-top:0}
+@media(max-width:600px){.giveaway-section{padding:16px;margin-left:-4px;margin-right:-4px}}
