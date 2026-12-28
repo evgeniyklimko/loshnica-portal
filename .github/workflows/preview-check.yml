@@ -56,7 +56,7 @@ jobs:
             test -s "$path"
           done
           grep -q "Управление вакансиями" _site/owner/index.html
-          grep -q 'loshnica-public-v8' _site/sw.js
+          grep -q 'CACHE_NAME = CACHE_PREFIX + "v8"' _site/sw.js
           grep -q '"/owner"' _site/sw.js
           node --input-type=module <<'NODE'
           import { readFileSync, existsSync } from "node:fs";
