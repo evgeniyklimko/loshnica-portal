@@ -398,6 +398,8 @@ permalink: /rides/index.html
     chatStatus.textContent = chatForm.hidden ? 'Диалог закрыт. История переписки доступна для просмотра.' : '';
     const agreedDate = item.terms_departure_at || item.departure_at;
     const agreedFare = item.terms_fare || item.fare;
+    const tripDue = new Date(agreedDate).getTime() <= Date.now();
+    const outcomeStarted = Boolean(item.my_outcome || item.other_outcome);
     activeConversationTerms = {
       origin: item.terms_origin || item.origin,
       destination: item.terms_destination || item.destination,
@@ -417,14 +419,13 @@ permalink: /rides/index.html
           : 'Проверьте маршрут, время и стоимость. Договорённость считается подтверждённой только после двух подтверждений.';
     confirmButton.textContent = item.my_confirmed_at ? 'Снять своё подтверждение' : 'Подтвердить договорённость';
     confirmButton.dataset.action = item.my_confirmed_at ? 'withdraw_confirmation' : 'confirm';
-    confirmButton.hidden = !['active','confirmed'].includes(item.status);
-    editTermsButton.hidden = !['active','confirmed'].includes(item.status);
+    confirmButton.hidden = !['active','confirmed'].includes(item.status) || tripDue || outcomeStarted;
+    editTermsButton.hidden = !['active','confirmed'].includes(item.status) || tripDue || outcomeStarted;
     termsForm.hidden = true;
     termsStatus.textContent = '';
     const outcomePanel = document.getElementById('ride-outcome-panel');
     const outcomeState = document.getElementById('ride-outcome-state');
     outcomePanel.hidden = !['confirmed','completed','no_show'].includes(item.status);
-    const tripDue = new Date(agreedDate).getTime() <= Date.now();
     const outcomeLabel = value => value === 'completed' ? 'Поездка состоялась' : value === 'not_completed' ? 'Поездка не состоялась' : 'Ожидается';
     if (item.status === 'completed') outcomeState.textContent = 'Обе стороны подтвердили, что поездка состоялась.';
     else if (item.status === 'no_show') outcomeState.textContent = 'Обе стороны подтвердили, что поездка не состоялась.';
