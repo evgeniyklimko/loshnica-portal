@@ -69,6 +69,14 @@ jobs:
           grep -Fq '["На модерации", totals.pending]' _site/owner/index.html
           grep -Fq ".owner-jobs-summary" assets/site.css
           test -s _site/assets/loshnica-landscape.svg
+          test -s _site/assets/icons/news.svg
+          test -s _site/assets/icons/history.svg
+          test -s _site/assets/icons/pin.svg
+          test -s _site/assets/icons/compass.svg
+          test -s _site/assets/icons/handshake.svg
+          test -s _site/assets/icons/car.svg
+          grep -Fq '/assets/icons/news.svg' _site/index.html
+          grep -Fq 'font-family:"Nunito"' assets/site.css
           grep -Fq "hero-home" _site/index.html
           grep -Fq "Авторская иллюстрация сельского пейзажа Лошницы" _site/index.html
           grep -Fq ".hero-home .hero-landscape" assets/site.css
