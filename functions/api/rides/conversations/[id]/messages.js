@@ -78,6 +78,7 @@ export async function onRequestPost({ request, env, params }) {
         "FROM ride_conversations c WHERE c.id = ? AND (c.driver_id = ? OR c.passenger_id = ?) " +
         "AND c.status IN ('active', 'confirmed') AND changes() = 1"
       ).bind(crypto.randomUUID(), user.id, user.id, id, params.id, user.id, user.id),
+      env.DB.prepare("SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"),
       env.DB.prepare("UPDATE ride_conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(params.id)
     ]);
     if ((inserted?.[0]?.meta?.changes ?? 0) !== 1) {
