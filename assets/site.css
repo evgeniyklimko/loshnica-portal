@@ -510,3 +510,9 @@ footer{background:#edf0e5;border-color:#dce3d6}
   .ride-choice strong{font-size:.92rem}
   .ride-choice small{font-size:.75rem}
 }
+
+/* Owner dashboard status summary */
+.owner-jobs-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.owner-jobs-summary-item{display:flex;flex-direction:column;gap:5px;padding:13px 15px;border:1px solid #d9e0d1;border-radius:16px;background:#fffef5}
+.owner-jobs-summary-item strong{font-size:1.55rem;line-height:1.1;color:#294c3c;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.owner-jobs-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-jobs-summary-item:first-child{grid-column:span 2}}
