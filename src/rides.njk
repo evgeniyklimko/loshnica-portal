@@ -200,13 +200,13 @@ permalink: /rides/index.html
       card.append(make('p','field-hint','Контакт скрыт автором'));
     }
     if (!owner && signedIn && !ownRideIds.has(item.id) && item.status === 'active') {
-      const toggle = make('button','btn ghost','Откликнуться');
+      const toggle = make('button','btn ghost',item.mode === 'passenger' ? 'Предложить поездку' : 'Откликнуться');
       toggle.type = 'button';
       toggle.dataset.requestToggle = item.id;
       const requestForm = document.createElement('div');
       requestForm.className = 'ride-request-form';
       requestForm.hidden = true;
-      const seatsLabel = make('label','field-label','Сколько мест вам нужно?');
+      const seatsLabel = make('label','field-label',item.mode === 'passenger' ? 'Сколько мест вы предлагаете?' : 'Сколько мест вам нужно?');
       const seats = document.createElement('input');
       seats.type = 'number'; seats.min = '1'; seats.max = '8'; seats.value = '1'; seats.required = true;
       seatsLabel.append(seats);
