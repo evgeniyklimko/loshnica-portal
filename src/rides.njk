@@ -158,6 +158,7 @@ permalink: /rides/index.html
   let signedIn = false;
   let ownRideIds = new Set();
   let activeConversationId = null;
+  let activeConversationTerms = null;
 
   const nextDeparture = item => {
     const date = new Date(item.departure_at);
@@ -169,6 +170,11 @@ permalink: /rides/index.html
   const dateText = item => {
     const date = nextDeparture(item);
     return Number.isNaN(date.getTime()) ? item.departure_at : date.toLocaleString('ru-RU', {day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  };
+  const toLocalDateTime = value => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' :
+      new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16);
   };
   const make = (tag, cls, value) => {
     const node = document.createElement(tag);
@@ -366,6 +372,13 @@ permalink: /rides/index.html
     chatStatus.textContent = chatForm.hidden ? 'Диалог закрыт. История переписки доступна для просмотра.' : '';
     const agreedDate = item.terms_departure_at || item.departure_at;
     const agreedFare = item.terms_fare || item.fare;
+    activeConversationTerms = {
+      origin: item.terms_origin || item.origin,
+      destination: item.terms_destination || item.destination,
+      departure_at: toLocalDateTime(agreedDate),
+      fare: agreedFare,
+      seats: item.terms_seats || 1
+    };
     agreementSummary.textContent = (item.terms_origin || item.origin) + ' → ' + (item.terms_destination || item.destination) +
       ' · ' + new Date(agreedDate).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) +
       ' · ' + agreedFare + ' · мест: ' + (item.terms_seats || 1) + ' · версия условий: ' + item.terms_version;
@@ -622,14 +635,13 @@ permalink: /rides/index.html
   });
 
   editTermsButton.addEventListener('click',() => {
-    const current = agreementSummary.textContent;
     termsForm.hidden = !termsForm.hidden;
     if (!termsForm.hidden) {
-      termsForm.elements.origin.value = activeConversationTerms?.origin || '';
-      termsForm.elements.destination.value = activeConversationTerms?.destination || '';
-      termsForm.elements.departure_at.value = activeConversationTerms?.departure_at || '';
-      termsForm.elements.fare.value = activeConversationTerms?.fare || '';
-      termsForm.elements.seats.value = activeConversationTerms?.seats || 1;
+      termsForm.querySelector('[name="origin"]').value = activeConversationTerms?.origin || '';
+      termsForm.querySelector('[name="destination"]').value = activeConversationTerms?.destination || '';
+      termsForm.querySelector('[name="departure_at"]').value = activeConversationTerms?.departure_at || '';
+      termsForm.querySelector('[name="fare"]').value = activeConversationTerms?.fare || '';
+      termsForm.querySelector('[name="seats"]').value = activeConversationTerms?.seats || 1;
     }
   });
 
