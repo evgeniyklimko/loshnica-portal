@@ -1,0 +1,55 @@
+const CACHE_PREFIX = "loshnica-public-";
+const CACHE_NAME = CACHE_PREFIX + "v1";
+const OFFLINE_URL = "/offline/";
+const SHELL_URLS = [OFFLINE_URL, "/assets/site.css", "/assets/app-icon.svg", "/manifest.webmanifest"];
+
+function isPrivatePath(pathname) {
+  return ["/api/", "/admin", "/moderation", "/moderator", "/submit", "/rides", "/account", "/profile", "/auth"]
+    .some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
+}
+function mayCache(response) {
+  if (!response || !response.ok || response.type !== "basic" || response.redirected) return false;
+  const control = response.headers.get("Cache-Control") || "";
+  return !/private|no-store|no-cache/i.test(control);
+}
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_URLS)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+    .map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || isPrivatePath(url.pathname)) return;
+  if (request.mode === "navigate") {
+    if (url.search) return;
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (mayCache(response)) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch {
+        return await caches.match(request) || await caches.match(OFFLINE_URL) || Response.error();
+      }
+    })());
+    return;
+  }
+  if (url.pathname.startsWith("/assets/") || url.pathname === "/manifest.webmanifest") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      const network = fetch(request).then(response => {
+        if (mayCache(response)) cache.put(request, response.clone());
+        return response;
+      }).catch(() => null);
+      return cached || await network || Response.error();
+    })());
+  }
+});
