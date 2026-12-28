@@ -31,7 +31,7 @@ export async function onRequestPatch({ request, env, params }) {
       ).bind(status, note || null, now, status, now, params.id),
       env.DB.prepare(
         "INSERT INTO ride_moderation_events (id, ride_id, actor_id, actor_kind, action, note) " +
-        "VALUES (?, ?, 'admin', ?, ?, ?)"
+        "VALUES (?, ?, ?, 'admin', ?, ?)"
       ).bind(crypto.randomUUID(), params.id, admin.id, status === "active" ? "published" : status, note || null)
     ]);
     return json({ ok: true, id: params.id, status });
