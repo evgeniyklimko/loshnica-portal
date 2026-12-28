@@ -118,3 +118,5 @@
 @keyframes splash-progress{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
 @keyframes splash-arrive{from{transform:scale(1.035)}to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.app-splash,.app-splash-image{transition:none;animation:none}.app-splash-progress i{animation:none;width:100%}}
+
+.account-photo-tools{margin:12px 0 18px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--pale)}.account-photo-tools .field-label{display:block}.account-photo-gallery figure{display:flex;flex-direction:column;gap:6px}.account-photo-gallery .btn{width:100%;padding:8px 10px;font-size:.82rem}
