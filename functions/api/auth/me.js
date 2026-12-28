@@ -4,7 +4,7 @@ const PARTICIPANT_TYPES = new Set(["Гость", "Житель Лошницы"])
 
 async function getProfile(env, userId) {
   return env.DB.prepare(
-    "SELECT u.id, u.display_name, u.telegram_username, u.participant_type, " +
+    "SELECT u.id, u.display_name, u.telegram_username, u.telegram_picture_url, u.participant_type, " +
     "u.community_moderator_revoked_at, u.honorary_resident_awarded_at, " +
     "(SELECT COUNT(*) FROM submissions s WHERE s.author_id = u.id AND s.status = 'published') AS published_count " +
     "FROM users u WHERE u.id = ? AND u.status = 'active' LIMIT 1"
@@ -22,7 +22,8 @@ function publicProfile(user) {
     published_count: publishedCount,
     honorary_resident: honorary,
     community_moderator: honorary && !user.community_moderator_revoked_at,
-    telegram_username: user.telegram_username
+    telegram_username: user.telegram_username,
+    avatar_url: user.telegram_picture_url
   };
 }
 

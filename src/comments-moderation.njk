@@ -1,0 +1,102 @@
+---
+layout: layout.njk
+title: Модерация комментариев
+description: Очередь комментариев читателей к публикациям Лошницы.
+permalink: /moderation/comments/index.html
+---
+<div class="wrap page">
+  <p class="eyebrow">РЕДАКЦИЯ ЛОШНИЦЫ</p>
+  <h1>Комментарии читателей</h1>
+  <p class="lead">Новые комментарии появляются под публикациями только после вашего решения.</p>
+  <p><a class="btn ghost" href="/moderation/">Вернуться в редакционную панель</a></p>
+  <div id="comments-moderation-state" class="submission-notice" role="status" aria-live="polite">Проверяем доступ…</div>
+  <div id="comments-moderation-list" class="moderation-list"></div>
+</div>
+<script>
+(() => {
+  const state = document.getElementById('comments-moderation-state');
+  const list = document.getElementById('comments-moderation-list');
+  const make = (tag, cls, value) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    node.textContent = value == null ? '' : String(value);
+    return node;
+  };
+  const dateText = value => {
+    const normalized = typeof value === 'string' && value.includes(' ') && !value.endsWith('Z')
+      ? value.replace(' ', 'T') + 'Z' : value;
+    const date = new Date(normalized);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ru-RU');
+  };
+
+  async function load() {
+    try {
+      const response = await fetch('/api/admin/comments', { credentials: 'same-origin' });
+      if (response.status === 401 || response.status === 403) {
+        state.innerHTML = 'Доступ закрыт. Войдите в редакционный аккаунт Telegram. <a class="btn" href="/api/auth/telegram/start">Войти через Telegram</a>';
+        return;
+      }
+      if (!response.ok) throw new Error('Очередь комментариев временно недоступна.');
+      const data = await response.json();
+      const items = data.items || [];
+      list.replaceChildren();
+      state.textContent = items.length ? 'Ожидают решения: ' + items.length : 'Новых комментариев нет.';
+      items.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'moderation-card';
+        card.dataset.id = item.id;
+        card.append(make('p', 'moderation-meta', dateText(item.created_at) + ' · ' + item.author_name + ' · ' + (item.author_badge || 'Гость')));
+        card.append(make('p', 'moderation-body', item.body));
+        const link = document.createElement('a');
+        link.href = item.post_path;
+        link.textContent = 'Открыть публикацию';
+        card.append(link);
+        const note = document.createElement('textarea');
+        note.rows = 2;
+        note.maxLength = 1000;
+        note.placeholder = 'Заметка редакции (необязательно)';
+        card.append(note);
+        const actions = document.createElement('div');
+        actions.className = 'moderation-actions';
+        const publish = make('button', 'btn', 'Показать');
+        publish.type = 'button';
+        publish.dataset.status = 'published';
+        const reject = make('button', 'btn ghost', 'Отклонить');
+        reject.type = 'button';
+        reject.dataset.status = 'rejected';
+        actions.append(publish, reject);
+        card.append(actions, make('p', 'moderation-feedback', ''));
+        list.append(card);
+      });
+    } catch (error) {
+      state.textContent = error.message || 'Не удалось загрузить комментарии.';
+    }
+  }
+
+  list.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-status]');
+    if (!button) return;
+    const card = button.closest('[data-id]');
+    const feedback = card.querySelector('.moderation-feedback');
+    button.disabled = true;
+    feedback.textContent = 'Сохраняем решение…';
+    try {
+      const response = await fetch('/api/admin/comments/' + encodeURIComponent(card.dataset.id), {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ status: button.dataset.status, note: card.querySelector('textarea').value })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Не удалось сохранить решение.');
+      card.remove();
+      state.textContent = list.children.length ? 'Решение сохранено.' : 'Очередь комментариев пуста.';
+    } catch (error) {
+      feedback.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+
+  load();
+})();
+</script>

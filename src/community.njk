@@ -46,9 +46,31 @@ permalink: /community/index.html
 
         const title = document.createElement('h2');
         title.textContent = item.title || '';
-        const author = document.createElement('p');
-        author.className = 'community-card-author';
-        author.textContent = (item.author_name || 'Читатель') + (item.author_badge ? ' · ' + item.author_badge : '');
+        const author = document.createElement('div');
+        author.className = 'community-card-author community-author';
+        if (item.author_avatar) {
+          const avatar = document.createElement('img');
+          avatar.className = 'community-author-avatar';
+          avatar.src = item.author_avatar;
+          avatar.alt = '';
+          avatar.loading = 'lazy';
+          avatar.referrerPolicy = 'no-referrer';
+          avatar.addEventListener('error', () => {
+            const fallback = document.createElement('span');
+            fallback.className = 'community-author-avatar community-author-fallback';
+            fallback.textContent = (item.author_name || 'Ч').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU') || 'Ч';
+            avatar.replaceWith(fallback);
+          }, { once: true });
+          author.append(avatar);
+        } else {
+          const fallback = document.createElement('span');
+          fallback.className = 'community-author-avatar community-author-fallback';
+          fallback.textContent = (item.author_name || 'Ч').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU') || 'Ч';
+          author.append(fallback);
+        }
+        const authorName = document.createElement('span');
+        authorName.textContent = (item.author_name || 'Читатель') + (item.author_badge ? ' · ' + item.author_badge : '');
+        author.append(authorName);
 
         const photos = document.createElement('div');
         photos.className = 'community-card-photos';

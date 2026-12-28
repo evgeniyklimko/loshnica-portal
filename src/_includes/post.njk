@@ -1,4 +1,113 @@
 ---
 layout: layout.njk
 ---
-<article class="wrap article"><p class="eyebrow">{{ category or "МАТЕРИАЛ" }} · {{ page.date | date("dd.LL.yyyy", "Europe/Minsk") }}</p><h1>{{ title }}</h1>{% if description %}<p class="lead">{{ description }}</p>{% endif %}{% if image %}<img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}">{% endif %}<div class="prose">{{ content | safe }}</div><p><a href="/news/">← Все материалы</a></p></article>
+<article class="wrap article"><p class="eyebrow">{{ category or "МАТЕРИАЛ" }} · {{ page.date | date("dd.LL.yyyy", "Europe/Minsk") }}</p><h1>{{ title }}</h1>{% if description %}<p class="lead">{{ description }}</p>{% endif %}{% if image %}<img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}">{% endif %}<div class="prose">{{ content | safe }}</div><p><a href="/news/">← Все материалы</a></p><section class="comments-section" id="comments" data-post-path="{{ page.url }}">
+  <h2>Комментарии</h2>
+  <p class="field-hint">Комментарии появляются после проверки редакцией.</p>
+  <div id="comments-state" class="submission-notice" role="status" aria-live="polite">Загружаем комментарии…</div>
+  <div id="comments-list" class="comments-list"></div>
+  <div id="comments-account" class="field-hint"></div>
+  <form id="comment-form" class="comment-form" hidden>
+    <label class="field-label" for="comment-body">Ваш комментарий</label>
+    <textarea id="comment-body" name="body" rows="3" maxlength="1000" minlength="2" placeholder="Напишите по теме публикации…" required></textarea>
+    <button class="btn" type="submit">Отправить комментарий</button>
+    <p class="field-hint">Не более трёх комментариев в час. Текст до 1 000 символов.</p>
+  </form>
+</section>
+<script>
+(() => {
+  const section = document.getElementById('comments');
+  if (!section) return;
+  const postPath = section.dataset.postPath;
+  const state = document.getElementById('comments-state');
+  const list = document.getElementById('comments-list');
+  const account = document.getElementById('comments-account');
+  const form = document.getElementById('comment-form');
+  const body = document.getElementById('comment-body');
+  const make = (tag, cls, value) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    node.textContent = value == null ? '' : String(value);
+    return node;
+  };
+  const dateText = value => {
+    const normalized = typeof value === 'string' && value.includes(' ') && !value.endsWith('Z')
+      ? value.replace(' ', 'T') + 'Z' : value;
+    const date = new Date(normalized);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ru-RU');
+  };
+
+  async function loadComments() {
+    try {
+      const response = await fetch('/api/comments?post=' + encodeURIComponent(postPath));
+      if (!response.ok) throw new Error('Комментарии временно недоступны.');
+      const data = await response.json();
+      const items = data.items || [];
+      list.replaceChildren();
+      items.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'comment-card';
+        card.append(make('p', 'comment-meta', item.author_name + ' · ' + (item.author_badge || 'Гость') + ' · ' + dateText(item.published_at || item.created_at)));
+        card.append(make('p', 'comment-body', item.body));
+        list.append(card);
+      });
+      state.textContent = items.length ? 'Комментариев: ' + items.length : 'Пока никто не оставил комментарий. Будьте первым!';
+    } catch (error) {
+      state.textContent = error.message || 'Не удалось загрузить комментарии.';
+    }
+  }
+
+  async function loadAccount() {
+    try {
+      const response = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.authenticated) {
+        account.textContent = 'Вы вошли как ' + data.user.display_name + '.';
+        form.hidden = false;
+      } else {
+        const link = document.createElement('a');
+        link.className = 'btn ghost';
+        link.href = '/api/auth/telegram/start';
+        link.textContent = 'Войти через Telegram, чтобы комментировать';
+        account.replaceChildren(link);
+      }
+    } catch {
+      account.textContent = 'Не удалось проверить вход через Telegram. Обновите страницу.';
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const text = body.value.trim();
+    if (text.length < 2) {
+      state.textContent = 'Комментарий слишком короткий.';
+      return;
+    }
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    state.textContent = 'Отправляем на модерацию…';
+    try {
+      const response = await fetch('/api/comments', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ post_path: postPath, body: text })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || (result.error === 'rate_limit'
+        ? 'Лимит комментариев на этот час исчерпан.'
+        : 'Не удалось отправить комментарий.'));
+      body.value = '';
+      state.textContent = 'Спасибо! Комментарий отправлен редакции и появится после одобрения.';
+    } catch (error) {
+      state.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  loadComments();
+  loadAccount();
+})();
+</script>
+</article>

@@ -1,0 +1,55 @@
+---
+layout: layout.njk
+title: Жалобы на поездки
+description: Очередь жалоб пользователей на объявления о совместных поездках.
+permalink: /moderation/rides/reports/index.html
+---
+<div class="wrap page">
+  <p class="eyebrow">РЕДАКЦИЯ ЛОШНИЦЫ</p>
+  <h1>Жалобы на поездки</h1>
+  <p class="lead">Просматривайте сообщения участников о проблемных объявлениях. Решение по жалобе не меняет статус поездки автоматически.</p>
+  <p><a class="btn ghost" href="/moderation/rides/">Вернуться к поездкам</a></p>
+  <div id="ride-reports-state" class="submission-notice" role="status" aria-live="polite">Загружаем жалобы…</div>
+  <div id="ride-reports-list" class="moderation-list"></div>
+</div>
+<script>
+(() => {
+  const state=document.getElementById('ride-reports-state');
+  const list=document.getElementById('ride-reports-list');
+  const make=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=value??'';return n;};
+  async function load(){
+    try{
+      const response=await fetch('/api/admin/ride-reports',{credentials:'same-origin'});
+      if(response.status===401||response.status===403){state.textContent='Доступ закрыт. Войдите в редакционный аккаунт Telegram.';return;}
+      if(!response.ok)throw new Error('Очередь жалоб временно недоступна.');
+      const data=await response.json();const items=data.items||[];
+      list.replaceChildren();state.textContent=items.length?'Жалоб ожидает рассмотрения: '+items.length:'Новых жалоб нет.';
+      items.forEach(item=>{
+        const card=document.createElement('article');card.className='moderation-card';card.dataset.id=item.id;
+        card.append(make('p','moderation-meta','От '+item.reporter_name+' · '+new Date(item.created_at).toLocaleString('ru-RU')));
+        card.append(make('h2','',item.origin+' → '+item.destination));
+        card.append(make('p','field-hint','Автор поездки: '+item.author_name+' · Статус: '+item.ride_status));
+        card.append(make('p','moderation-body',item.reason));
+        const actions=document.createElement('div');actions.className='moderation-actions';
+        const reviewed=make('button','btn','Рассмотрена');reviewed.type='button';reviewed.dataset.status='reviewed';actions.append(reviewed);
+        const dismissed=make('button','btn ghost','Отклонить жалобу');dismissed.type='button';dismissed.dataset.status='dismissed';actions.append(dismissed);
+        card.append(actions,make('p','moderation-feedback',''));list.append(card);
+      });
+    }catch(error){state.textContent=error.message||'Не удалось загрузить жалобы.';}
+  }
+  list.addEventListener('click',async event=>{
+    const button=event.target.closest('button[data-status]');if(!button)return;
+    const card=button.closest('[data-id]');const feedback=card.querySelector('.moderation-feedback');
+    button.disabled=true;feedback.textContent='Сохраняем решение…';
+    try{
+      const response=await fetch('/api/admin/ride-reports/'+encodeURIComponent(card.dataset.id),{
+        method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({status:button.dataset.status})
+      });
+      if(!response.ok)throw new Error('Не удалось сохранить решение.');
+      card.remove();state.textContent=list.children.length?'Решение сохранено.':'Очередь жалоб пуста.';
+    }catch(error){feedback.textContent=error.message;button.disabled=false;}
+  });
+  load();
+})();
+</script>

@@ -39,7 +39,7 @@ permalink: /submit/index.html
       <label class="field-label" for="submission-category">Что хотите предложить?</label>
       <select id="submission-category" name="category" required>
         <option value="">Выберите раздел</option>
-        <option>Новость</option><option>Событие</option><option>Объявление</option>
+        <option>Новость</option><option>Событие</option><option>Объявление</option><option>Отдам бесплатно</option>
         <option>Работа или услуга</option><option>История и воспоминание</option>
         <option>Полезная информация</option><option>Другое</option>
       </select>
@@ -80,7 +80,7 @@ permalink: /submit/index.html
     </form>
 
     <aside class="submission-side">
-      <div class="card card-content"><h2>Что можно прислать?</h2><ul><li>Новости и события Лошницы.</li><li>Фотографии местной жизни.</li><li>Объявления и предложения о работе.</li><li>Воспоминания и старые снимки.</li><li>Сообщения о проблемах, которые стоит осветить.</li></ul></div>
+      <div class="card card-content"><h2>Что можно прислать?</h2><ul><li>Новости и события Лошницы.</li><li>Фотографии местной жизни.</li><li>Обычные объявления, предложения о работе и вещи, которые вы готовы отдать бесплатно.</li><li>Воспоминания и старые снимки.</li><li>Сообщения о проблемах, которые стоит осветить.</li></ul></div>
       <div class="card card-content"><h2>Перед отправкой</h2><p>Не публикуйте чужие номера телефонов, адреса проживания и личные сведения без согласия. Не присылайте материалы с угрозами, травлей или незаконным содержанием.</p><p><strong>Решение о публикации всегда остаётся за редакцией Лошницы.</strong></p></div>
     </aside>
   </section>
@@ -96,6 +96,11 @@ permalink: /submit/index.html
   const accountFeedback = document.getElementById('account-feedback');
   const readiness = document.getElementById('submission-readiness');
   const form = document.getElementById('submission-form');
+  const categorySelect = document.getElementById('submission-category');
+  const requestedCategory = new URLSearchParams(location.search).get('category');
+  if (requestedCategory && Array.from(categorySelect.options).some(option => option.value === requestedCategory || option.textContent === requestedCategory)) {
+    categorySelect.value = requestedCategory;
+  }
   const filesInput = document.getElementById('submission-photos');
   const preview = document.getElementById('photo-preview');
   const status = document.getElementById('submission-status');

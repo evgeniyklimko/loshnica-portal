@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Лошница · Жизнь рядом",
+  "short_name": "Лошница",
+  "description": "Новости, объявления, работа, попутчики и истории Лошницы.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#fbfaf6",
+  "theme_color": "#315d4a",
+  "icons": [
+    {
+      "src": "/assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
