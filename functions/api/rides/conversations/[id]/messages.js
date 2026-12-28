@@ -55,26 +55,31 @@ export async function onRequestPost({ request, env, params }) {
     return json({ error: "message_too_long" }, 400);
   }
   try {
-    const limit = await env.DB.prepare(
-      "SELECT COUNT(*) AS count FROM ride_messages WHERE sender_id = ? " +
-      "AND created_at >= datetime('now', '-1 minute')"
-    ).bind(user.id).first();
-    if ((limit?.count || 0) >= 20) {
-      return json({ error: "rate_limit", message: "Слишком много сообщений. Попробуйте чуть позже." }, 429);
-    }
     const id = crypto.randomUUID();
     const inserted = await env.DB.prepare(
       "INSERT INTO ride_messages (id, conversation_id, sender_id, body) " +
       "SELECT ?, c.id, ?, ? FROM ride_conversations c " +
-      "WHERE c.id = ? AND (c.driver_id = ? OR c.passenger_id = ?) AND c.status IN ('active', 'confirmed')"
-    ).bind(id, user.id, message, params.id, user.id, user.id).run();
+      "WHERE c.id = ? AND (c.driver_id = ? OR c.passenger_id = ?) " +
+      "AND c.status IN ('active', 'confirmed') " +
+      "AND (SELECT COUNT(*) FROM ride_messages WHERE sender_id = ? " +
+      "AND created_at >= datetime('now', '-1 minute')) < 20"
+    ).bind(id, user.id, message, params.id, user.id, user.id, user.id).run();
     if ((inserted.meta?.changes ?? 0) !== 1) {
       const exists = await env.DB.prepare(
-        "SELECT id FROM ride_conversations WHERE id = ? AND (driver_id = ? OR passenger_id = ?) LIMIT 1"
+        "SELECT status FROM ride_conversations WHERE id = ? AND (driver_id = ? OR passenger_id = ?) LIMIT 1"
       ).bind(params.id, user.id, user.id).first();
-      return exists
-        ? json({ error: "conversation_closed" }, 409)
-        : json({ error: "not_found" }, 404);
+      if (!exists) return json({ error: "not_found" }, 404);
+      if (!["active", "confirmed"].includes(exists.status)) {
+        return json({ error: "conversation_closed" }, 409);
+      }
+      const limit = await env.DB.prepare(
+        "SELECT COUNT(*) AS count FROM ride_messages WHERE sender_id = ? " +
+        "AND created_at >= datetime('now', '-1 minute')"
+      ).bind(user.id).first();
+      if ((limit?.count || 0) >= 20) {
+        return json({ error: "rate_limit", message: "Слишком много сообщений. Попробуйте чуть позже." }, 429);
+      }
+      return json({ error: "message_send_conflict" }, 409);
     }
     await env.DB.prepare(
       "UPDATE ride_conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ?"
