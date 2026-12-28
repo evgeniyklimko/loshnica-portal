@@ -58,6 +58,8 @@ jobs:
           grep -q "Управление вакансиями" _site/owner/index.html
           grep -Fq '>Добавить новость</a>' _site/index.html
           grep -Fq '<h1>Добавить новость</h1>' _site/community/index.html
+          grep -Fq '<h2>Добавить новость</h2>' _site/community/index.html
+          grep -Fq '<h3 id="submission-form-title">Добавить новость</h3>' _site/community/index.html
           grep -Fq '>Добавить новость</a>' _site/community/index.html
           grep -Fq '<a href="/community/">Добавить новость</a>' _site/index.html
           ! grep -Fq 'Новости от жителей' _site/community/index.html
