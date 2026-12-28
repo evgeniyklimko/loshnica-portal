@@ -20,13 +20,16 @@ export async function onRequestGet({ request, env }) {
       "WHERE rr.requester_id = ? OR r.author_id = ? " +
       "ORDER BY rr.updated_at DESC LIMIT 100"
     ).bind(user.id, user.id).all();
-    const items = (result.results || []).map(item => ({
-      ...item,
-      direction: item.requester_id === user.id ? "outgoing" : "incoming",
-      can_respond: item.author_id === user.id && item.status === "pending",
-      can_cancel: (item.requester_id === user.id || item.author_id === user.id) &&
-        ["pending", "accepted"].includes(item.status)
-    }));
+    const items = (result.results || []).map(item => {
+      const { requester_id, author_id, ...visible } = item;
+      return {
+        ...visible,
+        direction: requester_id === user.id ? "outgoing" : "incoming",
+        can_respond: author_id === user.id && item.status === "pending",
+        can_cancel: (requester_id === user.id || author_id === user.id) &&
+          ["pending", "accepted"].includes(item.status)
+      };
+    });
     return json({ items });
   } catch {
     return json({ error: "ride_requests_unavailable" }, 503);
