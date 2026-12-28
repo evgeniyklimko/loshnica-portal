@@ -64,7 +64,7 @@ export async function onRequestPost({ request, env }) {
   if (place.length > 120 || editorContact.length > 120) return json({ error: "field_too_long" }, 400);
   if (eventDate) {
     const parsedDate = new Date(eventDate + "T00:00:00Z");
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== eventDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== eventDate) {
       return json({ error: "invalid_event_date" }, 400);
     }
   }
