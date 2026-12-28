@@ -4,8 +4,9 @@ import { cleanText, isSameOrigin } from "../_lib/rides.js";
 
 function validPostPath(value) {
   return typeof value === "string" &&
-    value.length >= 2 && value.length <= 200 &&
-    /^\/[\p{L}\p{N}_/-]+\/$/u.test(value) &&
+    value.startsWith("/news/") &&
+    value.length >= 7 && value.length <= 200 &&
+    /^\/news\/[\p{L}\p{N}_/-]+\/$/u.test(value) &&
     !value.includes("//") && !value.includes("..");
 }
 
