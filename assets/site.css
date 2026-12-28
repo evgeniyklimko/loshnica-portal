@@ -120,3 +120,29 @@
 @media(prefers-reduced-motion:reduce){.app-splash,.app-splash-image{transition:none;animation:none}.app-splash-progress i{animation:none;width:100%}}
 
 .account-photo-tools{margin:12px 0 18px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--pale)}.account-photo-tools .field-label{display:block}.account-photo-gallery figure{display:flex;flex-direction:column;gap:6px}.account-photo-gallery .btn{width:100%;padding:8px 10px;font-size:.82rem}
+
+
+/* Account: comfortable reading and touch-first editing */
+.account-filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
+.account-filters .btn{min-height:46px;min-width:104px}
+.account-materials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.account-material-card{min-width:0;padding:clamp(16px,2.4vw,24px);display:flex;flex-direction:column;align-items:stretch}
+.account-material-card h3{margin:0 0 8px;font-size:clamp(1.12rem,2vw,1.35rem);line-height:1.28;overflow-wrap:anywhere}
+.account-material-category{margin:0 0 8px;color:var(--green);font-size:.84rem;font-weight:800}
+.account-material-status{display:inline-flex;align-self:flex-start;max-width:100%;margin:0 0 8px;padding:7px 11px;border-radius:999px;background:#edf3eb;color:#315d4a;font-size:.86rem;font-weight:750;overflow-wrap:anywhere}
+.account-material-date{margin:0 0 8px;color:var(--muted);font-size:.86rem}
+.account-material-card .account-photo-gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,125px),1fr));gap:10px}
+.account-material-card .account-photo-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.account-material-card .account-edit,.account-material-card .account-photo-tools{width:100%}
+.account-material-card .account-edit-form{display:grid;gap:12px}
+.account-material-card .account-edit-form[hidden]{display:none}
+.account-material-card .account-edit-form input,.account-material-card .account-edit-form select,.account-material-card .account-edit-form textarea,.account-photo-tools input[type=file]{width:100%;max-width:100%;min-height:48px;padding:11px 12px;border:1px solid #cbd8cd;border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+.account-material-card .account-edit-form textarea{min-height:150px;resize:vertical}
+.account-material-card .btn{min-height:46px}
+.account-material-card .actions{gap:9px}
+.account-material-card .actions .btn{flex:1 1 180px}
+.account-photo-tools{display:grid;gap:8px}
+.account-photo-tools .field-hint{margin:0}
+.account-photo-tools .btn{width:100%;min-height:48px;font-size:.92rem}
+@media(max-width:760px){.account-materials{grid-template-columns:1fr}.account-material-card{padding:18px}.account-material-card .actions{display:grid;grid-template-columns:1fr}.account-material-card .actions .btn{width:100%}}
+@media(max-width:420px){.account-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.account-filters .btn{min-width:0;width:100%;padding-inline:8px}.account-photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
