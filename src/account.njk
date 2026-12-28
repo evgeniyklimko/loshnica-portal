@@ -155,6 +155,76 @@ permalink: /account/index.html
         note.textContent = item.moderator_note || 'Редакция запросила уточнения. Если в сообщении нет подробностей, свяжитесь с редакцией через Telegram-канал.';
         card.append(note);
       }
+      if (['pending', 'needs_info'].includes(item.status)) {
+        const editWrap = document.createElement('div');
+        editWrap.className = 'account-edit';
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'btn ghost';
+        editButton.textContent = 'Редактировать';
+        editButton.dataset.editId = item.id;
+        const editForm = document.createElement('form');
+        editForm.hidden = true;
+        editForm.className = 'submission-form account-edit-form';
+        editForm.dataset.editFormId = item.id;
+        const categoryField = document.createElement('select');
+        categoryField.name = 'category';
+        ['Новость', 'Событие', 'Объявление', 'Отдам бесплатно', 'Работа или услуга', 'История и воспоминание', 'Полезная информация', 'Другое'].forEach(value => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = value;
+          categoryField.append(option);
+        });
+        categoryField.value = item.category;
+        const titleField = document.createElement('input');
+        titleField.name = 'title';
+        titleField.required = true;
+        titleField.minLength = 5;
+        titleField.maxLength = 120;
+        titleField.value = item.title || '';
+        const bodyField = document.createElement('textarea');
+        bodyField.name = 'body';
+        bodyField.required = true;
+        bodyField.minLength = 20;
+        bodyField.maxLength = 5000;
+        bodyField.rows = 6;
+        bodyField.value = item.body || '';
+        const placeField = document.createElement('input');
+        placeField.name = 'place';
+        placeField.maxLength = 120;
+        placeField.value = item.place || '';
+        const dateField = document.createElement('input');
+        dateField.name = 'event_date';
+        dateField.type = 'date';
+        dateField.value = item.event_date || '';
+        const addField = (labelText, field) => {
+          const label = document.createElement('label');
+          label.className = 'field-label';
+          label.textContent = labelText;
+          label.append(field);
+          editForm.append(label);
+        };
+        addField('Раздел', categoryField);
+        addField('Заголовок', titleField);
+        addField('Текст материала', bodyField);
+        addField('Место', placeField);
+        addField('Дата события', dateField);
+        const hint = document.createElement('p');
+        hint.className = 'field-hint';
+        hint.textContent = 'После сохранения материал снова отправится на модерацию. Фотографии пока остаются прежними.';
+        const save = document.createElement('button');
+        save.type = 'submit';
+        save.className = 'btn';
+        save.textContent = 'Сохранить и отправить на проверку';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'btn ghost';
+        cancel.textContent = 'Отмена';
+        cancel.addEventListener('click', () => { editForm.hidden = true; editButton.hidden = false; });
+        editForm.append(hint, save, cancel);
+        editWrap.append(editButton, editForm);
+        card.append(editWrap);
+      }
       if (['pending', 'needs_info', 'approved', 'published'].includes(item.status)) {
         const actions = document.createElement('div');
         actions.className = 'actions';
@@ -192,6 +262,12 @@ permalink: /account/index.html
   });
 
   list.addEventListener('click', async event => {
+    const editButton = event.target.closest('button[data-edit-id]');
+    if (editButton) {
+      const form = list.querySelector('form[data-edit-form-id="' + CSS.escape(editButton.dataset.editId) + '"]');
+      if (form) { form.hidden = false; editButton.hidden = true; }
+      return;
+    }
     const button = event.target.closest('button[data-withdraw-id]');
     if (!button) return;
     const published = button.textContent === 'Снять с публикации';
@@ -220,6 +296,41 @@ permalink: /account/index.html
     } catch (error) {
       button.disabled = false;
       button.textContent = published ? 'Снять с публикации' : 'Отозвать материал';
+      window.alert(error.message);
+    }
+  });
+
+  list.addEventListener('submit', async event => {
+    const form = event.target.closest('form[data-edit-form-id]');
+    if (!form) return;
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const save = form.querySelector('button[type="submit"]');
+    save.disabled = true;
+    save.textContent = 'Сохраняем…';
+    const values = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch('/api/my-submissions?id=' + encodeURIComponent(form.dataset.editFormId), {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'edit', ...values })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const messages = {
+          edit_not_available: 'Статус материала уже изменился. Обновите список.',
+          invalid_title: 'Заголовок должен содержать от 5 до 120 символов.',
+          invalid_body: 'Текст должен содержать от 20 до 5000 символов.',
+          invalid_event_date: 'Проверьте дату события.'
+        };
+        throw new Error(messages[result.error] || 'Не удалось сохранить изменения.');
+      }
+      await loadMaterials();
+      window.alert('Изменения сохранены. Материал снова ожидает проверки редакции.');
+    } catch (error) {
+      save.disabled = false;
+      save.textContent = 'Сохранить и отправить на проверку';
       window.alert(error.message);
     }
   });
