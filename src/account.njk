@@ -5,17 +5,17 @@ description: Ваш профиль, отправленные материалы 
 permalink: /account/index.html
 ---
 <div class="wrap page">
-  <p class="eyebrow">ВАШ ПРОФИЛЬ И МАТЕРИАЛЫ</p>
+  <p class="eyebrow page-eyebrow"><img src="/assets/icons/profile.svg" alt="" aria-hidden="true">ВАШ ПРОФИЛЬ И МАТЕРИАЛЫ</p>
   <h1>Личный кабинет</h1>
   <p class="lead">Здесь собраны ваши предложения редакции и объявления. Статус показывает, на каком этапе находится каждый материал.</p>
 
-  <section class="account-panel" aria-live="polite">
+  <section class="account-panel account-profile-panel" aria-live="polite">
     <strong>Ваш профиль</strong>
     <p id="account-state">Проверяем вход через Telegram…</p>
     <div id="account-profile" hidden>
-      <div class="account-identity"><div class="profile-avatar-wrap"><img id="account-avatar" class="profile-avatar" alt="" referrerpolicy="no-referrer" hidden><span id="account-avatar-fallback" class="profile-avatar-fallback" aria-hidden="true">Л</span></div><div class="account-identity-text"><p><b id="account-name"></b></p><p id="account-username" class="field-hint"></p></div></div>
-      <p id="account-badge" class="field-hint"></p>
-      <p id="account-progress" class="field-hint"></p>
+      <div class="account-identity account-profile-identity"><div class="profile-avatar-wrap"><img id="account-avatar" class="profile-avatar" alt="" referrerpolicy="no-referrer" hidden><span id="account-avatar-fallback" class="profile-avatar-fallback" aria-hidden="true">Л</span></div><div class="account-identity-text"><p><b id="account-name"></b></p><p id="account-username" class="field-hint"></p></div></div>
+      <p id="account-badge" class="field-hint account-member-badge"></p>
+      <p id="account-progress" class="field-hint account-member-progress"></p>
       <div id="account-role-actions" class="actions"></div>
       <div class="actions">
         <a class="btn" href="/community/#submit-form">Добавить новость</a>
@@ -25,7 +25,7 @@ permalink: /account/index.html
     </div>
   </section>
 
-  <section class="section">
+  <section class="section account-materials-section">
     <div class="section-title">
       <div><p class="eyebrow">ИСТОРИЯ ОТПРАВЛЕНИЙ</p><h2>Мои материалы</h2></div>
       <span id="materials-count" class="field-hint"></span>
