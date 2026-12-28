@@ -56,6 +56,8 @@ export function rideSelectSql(publicOnly = true) {
     "WHEN r.mode = 'driver' AND (r.seats - COALESCE((SELECT SUM(rrc.requested_seats) " +
     "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
     "WHERE cc.ride_id = r.id AND cc.status = 'confirmed'), 0)) <= 0 THEN 'full' " +
+    "WHEN r.mode = 'passenger' AND EXISTS (SELECT 1 FROM ride_conversations cc " +
+    "WHERE cc.ride_id = r.id AND cc.status = 'confirmed') THEN 'matched' " +
     "ELSE r.status END AS status, r.created_at, " +
     "u.display_name AS author_name, u.telegram_picture_url AS author_avatar, " +
     "CASE WHEN u.honorary_resident_awarded_at IS NOT NULL THEN 'Почётный житель' ELSE u.participant_type END AS author_badge " +
