@@ -124,8 +124,8 @@ permalink: /account/index.html
 
   function renderMaterials() {
     const items = allMaterials.filter(item => {
-      if (activeFilter === 'archived') return item.status === 'archived';
-      if (activeFilter === 'active') return item.status !== 'archived';
+      if (activeFilter === 'archived') return ['archived', 'rejected'].includes(item.status);
+      if (activeFilter === 'active') return !['archived', 'rejected'].includes(item.status);
       return true;
     });
     count.textContent = items.length + ' из ' + allMaterials.length;
