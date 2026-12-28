@@ -2,6 +2,12 @@
 -- Legacy users.badge remains untouched for a safe, non-destructive transition.
 ALTER TABLE users ADD COLUMN participant_type TEXT NOT NULL DEFAULT 'Гость'
   CHECK (participant_type IN ('Гость', 'Житель Лошницы'));
+-- Preserve the intent of the old self-selected "Житель" label; retire
+-- obsolete labels "Дачник" and "Водитель" into the neutral "Гость" choice.
+UPDATE users SET participant_type = CASE
+  WHEN badge = 'Житель' THEN 'Житель Лошницы'
+  ELSE 'Гость'
+END;
 ALTER TABLE users ADD COLUMN honorary_resident_awarded_at TEXT;
 -- Backfill only participants who already meet the published-material threshold.
 UPDATE users SET honorary_resident_awarded_at = CURRENT_TIMESTAMP
