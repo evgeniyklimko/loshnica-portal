@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ride_reports_ride_reporter ON ride_reports(ride_id, reporter_id);
