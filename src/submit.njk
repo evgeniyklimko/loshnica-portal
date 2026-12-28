@@ -114,9 +114,22 @@ permalink: /submit/index.html
       if (!response.ok) throw new Error('Вход временно недоступен.');
       const data = await response.json();
       accountUser = data.user;
-      accountMessage.textContent = 'Вы вошли как ' + accountUser.display_name + '. Номер телефона сайту не передаётся.';
+      accountMessage.textContent = 'Вы вошли как ' + accountUser.display_name + '. Ваше обозначение: ' + accountUser.badge + '.';
       accountName.value = accountUser.display_name;
       accountBadge.value = accountUser.participant_type || 'Гость';
+      const progress = document.createElement('p');
+      progress.className = 'field-hint';
+      progress.textContent = accountUser.honorary_resident
+        ? 'Почётный житель. Опубликовано материалов: ' + accountUser.published_count + '.'
+        : 'До звания «Почётный житель» осталось опубликованных материалов: ' + Math.max(0, 5 - (accountUser.published_count || 0)) + '.';
+      accountControls.append(progress);
+      if (accountUser.community_moderator) {
+        const moderatorLink = document.createElement('a');
+        moderatorLink.href = '/moderator/';
+        moderatorLink.className = 'btn';
+        moderatorLink.textContent = 'Модерация материалов';
+        accountControls.append(moderatorLink);
+      }
       accountControls.hidden = false;
     } catch (error) {
       accountMessage.textContent = error.message || 'Не удалось проверить вход.';
