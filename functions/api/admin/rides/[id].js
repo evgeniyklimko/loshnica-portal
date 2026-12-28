@@ -51,7 +51,10 @@ export async function onRequestPatch({ request, env, params }) {
       ).bind(params.id, status)
     ]);
     return json({ ok: true, id: params.id, status });
-  } catch {
+  } catch (error) {
+    if (String(error?.message || "").toLowerCase().includes("integer overflow")) {
+      return json({ error: "invalid_status_transition" }, 409);
+    }
     return json({ error: "ride_moderation_failed" }, 503);
   }
 }
