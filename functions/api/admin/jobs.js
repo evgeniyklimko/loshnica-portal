@@ -4,7 +4,8 @@ import { getSessionUser } from "../../_lib/session.js";
 export async function onRequestGet({ request, env }) {
   if (!env.DB || !env.ADMIN_TELEGRAM_SUBJECT) return json({ error: "admin_not_configured" }, 503);
   const admin = await getSessionUser(request, env);
-  if (!admin || admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT) {
+  if (!admin) return json({ error: "authentication_required" }, 401);
+  if (admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT) {
     return json({ error: "forbidden" }, 403);
   }
 
