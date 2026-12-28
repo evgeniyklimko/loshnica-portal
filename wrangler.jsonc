@@ -21,6 +21,7 @@
         "PUBLIC_ORIGIN": "https://feature-rides-v1.loshnica.pages.dev",
         "TELEGRAM_CLIENT_ID": "9208740805",
         "ADMIN_TELEGRAM_SUBJECT": "15856676670246174946",
+        "ALLOW_PREVIEW_TEST_SUBMISSIONS": "true",
         "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1k"
       },
       "d1_databases": [
@@ -41,7 +42,7 @@
       "vars": {
         "PUBLIC_ORIGIN": "https://loshnica.pages.dev",
         "TELEGRAM_CLIENT_ID": "9208740805",
-        "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1k"
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1kZlh9k"
       },
       "d1_databases": [
         {
