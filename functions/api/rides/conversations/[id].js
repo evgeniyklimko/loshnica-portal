@@ -83,6 +83,17 @@ export async function onRequestPatch({ request, env, params }) {
           "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
         ),
         env.DB.prepare(
+          "INSERT OR IGNORE INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
+          "SELECT ?, CASE WHEN driver_id = ? THEN passenger_id ELSE driver_id END, ?, " +
+          "'ride_outcome', 'ride_conversation', id, 'Участник отметил результат поездки', " +
+          "'Откройте диалог, чтобы посмотреть отметку второго участника.', 'ride_outcome:' || id || ':' || ? " +
+          "FROM ride_conversations WHERE id = ? AND (driver_id = ? OR passenger_id = ?) AND changes() = 1"
+        ).bind(crypto.randomUUID(), user.id, user.id, user.id, params.id, user.id, user.id),
+        env.DB.prepare(
+          "SELECT CASE WHEN changes() = 1 OR EXISTS (SELECT 1 FROM notifications WHERE dedupe_key = 'ride_outcome:' || ? || ':' || ?) " +
+          "THEN 1 ELSE abs(-9223372036854775808) END"
+        ).bind(params.id, user.id),
+        env.DB.prepare(
           "UPDATE ride_conversations SET status = CASE " +
           "WHEN driver_outcome = 'completed' AND passenger_outcome = 'completed' THEN 'completed' " +
           "WHEN driver_outcome = 'not_completed' AND passenger_outcome = 'not_completed' THEN 'no_show' " +
