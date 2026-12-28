@@ -61,15 +61,27 @@ export async function onRequestPost({ request, env, params }) {
   }
   try {
     const id = crypto.randomUUID();
-    const inserted = await env.DB.prepare(
-      "INSERT INTO ride_messages (id, conversation_id, sender_id, body) " +
-      "SELECT ?, c.id, ?, ? FROM ride_conversations c " +
-      "WHERE c.id = ? AND (c.driver_id = ? OR c.passenger_id = ?) " +
-      "AND c.status IN ('active', 'confirmed') " +
-      "AND (SELECT COUNT(*) FROM ride_messages WHERE sender_id = ? " +
-      "AND created_at >= datetime('now', '-1 minute')) < 20"
-    ).bind(id, user.id, message, params.id, user.id, user.id, user.id).run();
-    if ((inserted.meta?.changes ?? 0) !== 1) {
+    const inserted = await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO ride_messages (id, conversation_id, sender_id, body) " +
+        "SELECT ?, c.id, ?, ? FROM ride_conversations c " +
+        "WHERE c.id = ? AND (c.driver_id = ? OR c.passenger_id = ?) " +
+        "AND c.status IN ('active', 'confirmed') " +
+        "AND (SELECT COUNT(*) FROM ride_messages WHERE sender_id = ? " +
+        "AND created_at >= datetime('now', '-1 minute')) < 20"
+      ).bind(id, user.id, message, params.id, user.id, user.id, user.id),
+      env.DB.prepare(
+        "INSERT INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
+        "SELECT ?, CASE WHEN c.driver_id = ? THEN c.passenger_id ELSE c.driver_id END, ?, " +
+        "'ride_message', 'ride_conversation', c.id, 'Новое сообщение по поездке', " +
+        "substr(?, 1, 180), 'ride_message:' || ? " +
+        "FROM ride_conversations c WHERE c.id = ? AND (c.driver_id = ? OR c.passenger_id = ?) " +
+        "AND c.status IN ('active', 'confirmed') AND changes() = 1"
+      ).bind(crypto.randomUUID(), user.id, user.id, message, id, params.id, user.id, user.id),
+      env.DB.prepare("SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"),
+      env.DB.prepare("UPDATE ride_conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(params.id)
+    ]);
+    if ((inserted?.[0]?.meta?.changes ?? 0) !== 1) {
       const exists = await env.DB.prepare(
         "SELECT status FROM ride_conversations WHERE id = ? AND (driver_id = ? OR passenger_id = ?) LIMIT 1"
       ).bind(params.id, user.id, user.id).first();
@@ -86,9 +98,6 @@ export async function onRequestPost({ request, env, params }) {
       }
       return json({ error: "message_send_conflict" }, 409);
     }
-    await env.DB.prepare(
-      "UPDATE ride_conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-    ).bind(params.id).run();
     return json({ ok: true, id, created_at: new Date().toISOString() }, 201);
   } catch {
     return json({ error: "message_send_failed" }, 503);
