@@ -577,3 +577,15 @@ footer a{color:#c6e6ea}
 @media(max-width:900px){.hero.hero-home{grid-template-columns:1fr;min-height:0}.hero-home .hero-landscape{min-height:300px}}
 @media(max-width:600px){.hero.hero-home{margin:16px auto 38px;padding:25px 20px;gap:22px;border-radius:25px}.hero-home h1{font-size:clamp(2.7rem,13vw,4rem)}.hero-home .hero-landscape{min-height:230px;border-width:5px;border-radius:20px}.hero-note{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){.category-card{transition:none}}
+
+
+/* Consistent outline iconography and typography */
+body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+.category-card .symbol{width:50px;height:50px;border-radius:17px;background:#e8edda;color:#163a2e}
+.category-card .symbol img{display:block;width:25px;height:25px;object-fit:contain}
+.category-card b{display:block;margin-top:13px;font-size:1.08rem;line-height:1.35;color:#163a2e}
+.category-card p{margin:.55rem 0 0;color:#526b56;line-height:1.55}
+.card,.account-panel,.community-card,.owner-panel,.form-card{border-radius:var(--radius-card)}
+.btn,.field input,.field textarea,.field select{font-family:inherit}
+:focus-visible{outline:3px solid #426a4f;outline-offset:3px}
+@media(max-width:600px){.category-card{padding:21px}.category-card .symbol{width:46px;height:46px}}
