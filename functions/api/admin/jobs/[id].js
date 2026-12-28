@@ -103,11 +103,6 @@ export async function onRequestPatch({ request, env, params }) {
     ];
 
     if (status === "published") {
-      statements.push(env.DB.prepare(
-        "UPDATE users SET honorary_resident_awarded_at = COALESCE(honorary_resident_awarded_at, ?) " +
-        "WHERE id = (SELECT author_id FROM submissions WHERE id = ? AND status = 'published') " +
-        "AND (SELECT COUNT(*) FROM submissions s WHERE s.author_id = users.id AND s.status = 'published') >= 5"
-      ).bind(now, params.id));
       const wasAlreadyPublished = existing.status === "published";
       statements.push(env.DB.prepare(
         "INSERT INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
