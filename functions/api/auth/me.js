@@ -74,7 +74,7 @@ export async function onRequestPatch({ request, env }) {
   try {
     const tokenHash = await sha256Hex(token);
     const session = await env.DB.prepare(
-      "SELECT u.id FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
+      "SELECT u.id, u.telegram_sub FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
       "WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'active' LIMIT 1"
     ).bind(tokenHash, new Date().toISOString()).first();
     if (!session) return json({ error: "authentication_required" }, 401);
@@ -84,7 +84,7 @@ export async function onRequestPatch({ request, env }) {
     ).bind(displayName, participantType, session.id).run();
 
     const user = await getProfile(env, session.id);
-    return json({ ok: true, user: publicProfile(user) });
+    return json({ ok: true, user: publicProfile(user, Boolean(env.ADMIN_TELEGRAM_SUBJECT && session.telegram_sub === env.ADMIN_TELEGRAM_SUBJECT)) });
   } catch {
     return json({ error: "profile_update_failed" }, 503);
   }
