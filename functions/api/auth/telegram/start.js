@@ -15,6 +15,17 @@ export async function onRequestGet({ request, env }) {
     return htmlError("Для входа требуется защищённое HTTPS-соединение.");
   }
 
+  // Pin OAuth initiation to the configured Preview/Production origin. Pages deployment-specific
+  // URLs are temporary and cannot reliably share the state cookie with the canonical callback.
+  const requestUrl = new URL(request.url);
+  if (requestUrl.origin !== publicOrigin) {
+    const canonicalUrl = new URL(requestUrl.pathname + requestUrl.search, publicOrigin);
+    return new Response(null, {
+      status: 302,
+      headers: { "location": canonicalUrl.toString(), "cache-control": "no-store" }
+    });
+  }
+
   const state = randomToken(32);
   const nonce = randomToken(32);
   const codeVerifier = randomToken(48);

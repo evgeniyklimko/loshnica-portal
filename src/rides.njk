@@ -1,0 +1,817 @@
+---
+layout: layout.njk
+title: Попутчики
+description: Найдите попутчика или предложите место в машине из Лошницы, Борисова и Минска.
+permalink: /rides/index.html
+---
+<div class="wrap page rides-page">
+  <p class="eyebrow">ДОРОГА НАЧИНАЕТСЯ С СОСЕДЕЙ</p>
+  <h1>Попутчики</h1>
+  <p class="lead">Едете из Лошницы в Борисов или Минск? Ищете машину домой? Здесь жители могут найти друг друга и договориться напрямую.</p>
+  <div class="rides-intro">
+    <div><strong>🚗 Еду за рулём</strong><span>Предложите свободные места в машине.</span></div>
+    <div><strong>🙋 Ищу машину</strong><span>Оставьте запрос на поездку.</span></div>
+  </div>
+
+  <section class="rides-form-panel" id="ride-form-panel">
+    <h2>Добавить поездку</h2>
+    <p id="ride-account-state" class="field-hint">Проверяем вход через Telegram…</p>
+    <form id="ride-form" hidden>
+      <div class="ride-form-grid">
+        <label class="field-label">Что вам нужно?
+          <select name="mode" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
+        </label>
+        <label class="field-label">Откуда
+          <input name="origin" maxlength="120" placeholder="Например, Лошница" required>
+        </label>
+        <label class="field-label">Куда
+          <input name="destination" maxlength="120" placeholder="Например, Борисов" required>
+        </label>
+        <label class="field-label">Через что / остановки
+          <input name="via" maxlength="300" placeholder="Необязательно">
+        </label>
+        <label class="field-label">Дата и время
+          <input name="departure" type="datetime-local" required>
+        </label>
+        <label class="field-label"><span id="ride-seats-label">Свободных мест в машине</span>
+          <input name="seats" type="number" min="1" max="8" value="1" required>
+        </label>
+        <label class="field-label">Оплата
+          <input name="fare" maxlength="80" value="Договорная" placeholder="Бесплатно, 5 BYN, договорная">
+        </label>
+        <label class="field-label">Ваш контакт
+          <input name="contact" maxlength="120" placeholder="@username или телефон" required>
+        </label>
+        <p class="field-hint">Контакт скрыт от посетителей, пока вы не включите публичный показ. Для общения также доступен приватный чат.</p>
+      </div>
+      <div class="ride-options">
+        <label><input type="checkbox" name="time_flexible"> Время можно согласовать</label>
+        <label><input type="checkbox" name="luggage"> Можно с багажом</label>
+        <label><input type="checkbox" name="child_seat"> Есть детское кресло</label>
+        <label><input type="checkbox" name="pets"> Можно с животными</label>
+        <label><input type="checkbox" name="parcel"> Можно передать посылку</label>
+        <label><input type="checkbox" name="contact_public"> Показывать мой контакт всем посетителям</label>
+      </div>
+      <label class="field-label">Повторяемость
+        <select name="recurrence"><option value="none">Одна поездка</option><option value="weekdays">По будням</option></select>
+      </label>
+      <p class="field-hint">Повторяющееся объявление действует 30 дней. При отклике система предложит ближайший будущий будний день по вашему местному времени.</p>
+      <label class="consent-row"><input type="checkbox" name="consent" required><span>Я согласен(на) с правилами сервиса. Понимаю, что сайт помогает найти попутчиков, но не является перевозчиком и не гарантирует безопасность поездки.</span></label>
+      {% if runtime.turnstileEnabled %}<div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="{{ runtime.turnstileSiteKey }}" data-theme="light" data-action="submit_ride"></div></div>{% else %}<p class="field-hint">Тестовый режим Preview: проверка Turnstile отключена, вход через Telegram и ограничения отправки остаются обязательными.</p>{% endif %}
+      <button class="btn" type="submit">Отправить на проверку</button>
+      <p id="ride-form-status" class="submission-status" role="status" aria-live="polite">Объявление появится в общем списке только после модерации.</p>
+    </form>
+  </section>
+
+  <section class="section rides-own-section">
+    <div class="section-title"><h2>Мои поездки</h2><span class="field-hint">Управляйте своими объявлениями</span></div>
+    <div id="rides-own-state" class="empty">Войдите через Telegram, чтобы увидеть свои поездки.</div>
+    <div id="rides-own-list" class="rides-list"></div>
+  </section>
+
+  <section class="section rides-interactions" id="ride-interactions">
+    <div class="section-title"><h2>Отклики и переписка</h2><span class="field-hint">Договоритесь внутри Лошницы</span></div>
+    <div id="ride-alert-summary" class="ride-alert-summary" role="status" aria-live="polite">Проверяем новые отклики и сообщения…</div>
+    <p id="ride-requests-state" class="empty">Войдите через Telegram, чтобы видеть отклики и сообщения.</p>
+    <div id="ride-requests-list" class="rides-list"></div>
+    <h3 class="rides-subheading">Мои диалоги</h3>
+    <div id="ride-conversations-state" class="field-hint"></div>
+    <div id="ride-conversations-list" class="rides-list"></div>
+    <section id="ride-chat-panel" class="ride-chat-panel" hidden aria-label="Переписка по поездке">
+      <div class="section-title"><h3 id="ride-chat-title">Переписка</h3><button type="button" class="btn ghost" id="ride-chat-close">Закрыть чат</button></div>
+      <section class="ride-agreement" aria-label="Условия поездки">
+        <h4>Условия поездки</h4>
+        <p id="ride-agreement-summary" class="field-hint"></p>
+        <p id="ride-agreement-state" class="ride-agreement-state" role="status"></p>
+        <div class="ride-actions">
+          <button type="button" class="btn" id="ride-confirm-button">Подтвердить договорённость</button>
+          <button type="button" class="btn ghost" id="ride-edit-terms-button">Изменить условия</button>
+        </div>
+        <form id="ride-terms-form" class="ride-terms-form" hidden>
+          <div class="ride-form-grid">
+            <label class="field-label">Откуда<input name="origin" maxlength="120" required></label>
+            <label class="field-label">Куда<input name="destination" maxlength="120" required></label>
+            <label class="field-label">Дата и время<input name="departure_at" type="datetime-local" required></label>
+            <label class="field-label">Стоимость<input name="fare" maxlength="80" required></label>
+            <label class="field-label">Количество мест<input name="seats" type="number" min="1" max="8" required></label>
+          </div>
+          <button class="btn" type="submit">Сохранить новые условия</button>
+          <button class="btn ghost" type="button" id="ride-edit-terms-cancel">Отмена</button>
+          <p id="ride-terms-status" class="field-hint" role="status"></p>
+        </form>
+        <div class="ride-outcome" id="ride-outcome-panel" hidden>
+          <h4>После поездки</h4>
+          <p id="ride-outcome-state" class="field-hint" role="status"></p>
+          <div class="ride-actions">
+            <button type="button" class="btn" data-trip-outcome="mark_completed">Поездка состоялась</button>
+            <button type="button" class="btn ghost" data-trip-outcome="mark_not_completed">Поездка не состоялась</button>
+          </div>
+        </div>
+      </section>
+      <div id="ride-chat-messages" class="ride-chat-messages" aria-live="polite"></div>
+      <form id="ride-chat-form" class="ride-chat-form">
+        <label class="field-label" for="ride-chat-input">Сообщение</label>
+        <textarea id="ride-chat-input" name="message" rows="3" maxlength="2000" placeholder="Уточните место встречи, время и условия поездки" required></textarea>
+        <button class="btn" type="submit">Отправить</button>
+        <p id="ride-chat-status" class="field-hint" role="status"></p>
+      </form>
+    </section>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><h2>Поездки жителей</h2><span id="rides-count" class="field-hint"></span></div>
+    <div class="rides-filters">
+      <input id="rides-search" type="search" placeholder="Город, направление или остановка" aria-label="Поиск поездок">
+      <select id="rides-mode" aria-label="Тип поездки"><option value="">Все варианты</option><option value="driver">Еду за рулём</option><option value="passenger">Ищу машину</option></select>
+      <select id="rides-date" aria-label="Дата поездки"><option value="">Любая дата</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option></select>
+    </div>
+    <div id="rides-state" class="empty">Загружаем поездки…</div>
+    <div id="rides-list" class="rides-list"></div>
+  </section>
+
+  <aside class="rides-safety">
+    <strong>Несколько простых правил безопасности</strong>
+    <ul><li>Договаривайтесь о месте встречи в людном месте.</li><li>Не переводите предоплату незнакомым людям.</li><li>Уточняйте стоимость, маршрут и условия до поездки.</li><li>При сомнениях не соглашайтесь на поездку.</li></ul>
+    <small>Сервис не является перевозчиком, не проверяет водителей и пассажиров и не гарантирует выполнение поездки.</small>
+  </aside>
+</div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+(() => {
+  const accountState = document.getElementById('ride-account-state');
+  const form = document.getElementById('ride-form');
+  const formStatus = document.getElementById('ride-form-status');
+  const rideModeSelect = form.querySelector('[name="mode"]');
+  const rideSeatsLabel = document.getElementById('ride-seats-label');
+  function updateRideFormLabels() {
+    rideSeatsLabel.textContent = rideModeSelect.value === 'driver' ? 'Свободных мест в машине' : 'Количество пассажиров';
+  }
+  rideModeSelect.addEventListener('change', updateRideFormLabels);
+  updateRideFormLabels();
+  const publicList = document.getElementById('rides-list');
+  const ownList = document.getElementById('rides-own-list');
+  const publicState = document.getElementById('rides-state');
+  const ownState = document.getElementById('rides-own-state');
+  const count = document.getElementById('rides-count');
+  const requestsList = document.getElementById('ride-requests-list');
+  const requestsState = document.getElementById('ride-requests-state');
+  const conversationsList = document.getElementById('ride-conversations-list');
+  const conversationsState = document.getElementById('ride-conversations-state');
+  const alertSummary = document.getElementById('ride-alert-summary');
+  let pendingIncomingRequests = 0;
+  let unreadRideMessages = 0;
+  function updateRideAlertSummary() {
+    const parts = [];
+    if (pendingIncomingRequests) parts.push('Ожидают вашего ответа: ' + pendingIncomingRequests);
+    if (unreadRideMessages) parts.push('Новых сообщений: ' + unreadRideMessages);
+    alertSummary.textContent = parts.length ? parts.join(' · ') : 'Новых откликов и сообщений нет.';
+    alertSummary.classList.toggle('has-alerts', parts.length > 0);
+  }
+  const chatPanel = document.getElementById('ride-chat-panel');
+  const chatTitle = document.getElementById('ride-chat-title');
+  const chatMessages = document.getElementById('ride-chat-messages');
+  const chatForm = document.getElementById('ride-chat-form');
+  const chatInput = document.getElementById('ride-chat-input');
+  const chatStatus = document.getElementById('ride-chat-status');
+  const agreementSummary = document.getElementById('ride-agreement-summary');
+  const agreementState = document.getElementById('ride-agreement-state');
+  const confirmButton = document.getElementById('ride-confirm-button');
+  const editTermsButton = document.getElementById('ride-edit-terms-button');
+  const termsForm = document.getElementById('ride-terms-form');
+  const termsStatus = document.getElementById('ride-terms-status');
+  const search = document.getElementById('rides-search');
+  const modeFilter = document.getElementById('rides-mode');
+  const dateFilter = document.getElementById('rides-date');
+  let allRides = [];
+  let signedIn = false;
+  let ownRideIds = new Set();
+  let activeConversationId = null;
+  let activeConversationTerms = null;
+
+  const nextDeparture = item => {
+    const date = new Date(item.departure_at);
+    if (item.recurrence !== 'weekdays' || Number.isNaN(date.getTime())) return date;
+    const offset = Number(item.timezone_offset_minutes || 0);
+    let localMs = date.getTime() + offset * 60000;
+    const nowLocalMs = Date.now() + offset * 60000;
+    const localDate = new Date(localMs);
+    while (localMs <= nowLocalMs || localDate.getUTCDay() === 0 || localDate.getUTCDay() === 6) {
+      localDate.setUTCDate(localDate.getUTCDate() + 1);
+      localMs = localDate.getTime();
+    }
+    return new Date(localMs - offset * 60000);
+  };
+  const dateText = item => {
+    const date = nextDeparture(item);
+    return Number.isNaN(date.getTime()) ? item.departure_at : date.toLocaleString('ru-RU', {day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  };
+  const toLocalDateTime = value => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' :
+      new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  };
+  const make = (tag, cls, value) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    node.textContent = value == null ? '' : String(value);
+    return node;
+  };
+  const statusText = status => ({pending:'На проверке',active:'Актуально',full:'Мест нет',matched:'Договорённость найдена',closed:'Закрыто автором',expired:'Истекло',archived:'В архиве',rejected:'Отклонено'})[status] || status;
+
+  function rideCard(item, owner = false) {
+    const card = document.createElement('article');
+    card.className = 'ride-card';
+    const meta = document.createElement('div');
+    meta.className = 'ride-card-meta';
+    meta.append(make('span','ride-status ride-status-' + item.status,statusText(item.status)));
+    meta.append(make('span','',item.mode === 'driver' ? '🚗 Водитель' : '🙋 Пассажир'));
+    card.append(meta);
+    card.append(make('h3','',item.origin + ' → ' + item.destination));
+    if (item.via) card.append(make('p','ride-via','Через: ' + item.via));
+    card.append(make('p','ride-date','🕒 ' + dateText(item) + (item.time_flexible ? ' · время можно согласовать' : '')));
+    const details = [];
+    if (item.mode === 'driver') details.push('Свободных мест: ' + item.seats);
+    else details.push('Пассажиров: ' + item.seats);
+    details.push(item.fare || 'Договорная');
+    if (item.luggage) details.push('Багаж');
+    if (item.child_seat) details.push('Детское кресло');
+    if (item.pets) details.push('Животные');
+    if (item.parcel) details.push('Посылка');
+    if (item.recurrence === 'weekdays') details.push('Повторяется по будням');
+    card.append(make('p','ride-details',details.join(' · ')));
+    const author = make('div','ride-author community-author');
+    if (item.author_avatar) {
+      const avatar = make('img','community-author-avatar');
+      avatar.src = item.author_avatar;
+      avatar.alt = '';
+      avatar.loading = 'lazy';
+      avatar.referrerPolicy = 'no-referrer';
+      avatar.addEventListener('error', () => {
+        const fallback = make('span','community-author-avatar community-author-fallback',
+          (item.author_name || 'У').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU') || 'У');
+        avatar.replaceWith(fallback);
+      }, { once: true });
+      author.append(avatar);
+    } else {
+      const fallback = make('span','community-author-avatar community-author-fallback',
+        (item.author_name || 'У').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU') || 'У');
+      author.append(fallback);
+    }
+    author.append(make('span','',(item.author_name || 'Участник') + (item.author_badge ? ' · ' + item.author_badge : '')));
+    card.append(author);
+    if (item.contact) {
+      const contact = document.createElement('p');
+      contact.className = 'ride-contact';
+      contact.append(make('strong','','Связь: '),document.createTextNode(item.contact));
+      card.append(contact);
+    } else {
+      card.append(make('p','field-hint','Контакт скрыт автором'));
+    }
+    if (!owner && signedIn && !ownRideIds.has(item.id) && item.status === 'active') {
+      const toggle = make('button','btn ghost',item.mode === 'passenger' ? 'Предложить поездку' : 'Откликнуться');
+      toggle.type = 'button';
+      toggle.dataset.requestToggle = item.id;
+      const requestForm = document.createElement('div');
+      requestForm.className = 'ride-request-form';
+      requestForm.hidden = true;
+      const seatsLabel = make('label','field-label',item.mode === 'passenger' ? 'Сколько мест вы предлагаете?' : 'Сколько мест вам нужно?');
+      const seats = document.createElement('input');
+      seats.type = 'number'; seats.min = '1'; seats.max = '8'; seats.value = '1'; seats.required = true;
+      seatsLabel.append(seats);
+      const noteLabel = make('label','field-label','Короткое сообщение (необязательно)');
+      const note = document.createElement('textarea');
+      note.rows = 2; note.maxLength = 500; note.placeholder = 'Например, буду с небольшим багажом';
+      noteLabel.append(note);
+      const send = make('button','btn','Отправить отклик');
+      send.type = 'button'; send.dataset.requestSend = item.id;
+      const feedback = make('p','field-hint','');
+      requestForm.append(seatsLabel,noteLabel,send,feedback);
+      card.append(toggle,requestForm);
+    }
+    if (!owner) {
+      const reportToggle = make('button','btn ghost','Пожаловаться');
+      reportToggle.type = 'button';
+      reportToggle.dataset.reportToggle = item.id;
+      const reportForm = document.createElement('div');
+      reportForm.className = 'ride-report-form';
+      reportForm.hidden = true;
+      const reason = document.createElement('textarea');
+      reason.rows = 2;
+      reason.maxLength = 500;
+      reason.placeholder = 'Кратко опишите проблему';
+      const sendReport = make('button','btn ghost','Отправить жалобу');
+      sendReport.type = 'button';
+      sendReport.dataset.reportSend = item.id;
+      const reportFeedback = make('p','field-hint','');
+      reportForm.append(reason,sendReport,reportFeedback);
+      card.append(reportToggle,reportForm);
+    }
+    if (owner && ['pending','active','full','matched'].includes(item.status)) {
+      const actions = document.createElement('div');
+      actions.className = 'ride-actions';
+      if (item.status === 'active' && item.mode === 'driver') {
+        const full = make('button','btn ghost','Мест нет');
+        full.type = 'button'; full.dataset.status = 'full'; full.dataset.id = item.id; actions.append(full);
+      }
+      const close = make('button','btn ghost',item.mode === 'passenger' ? 'Нашёл машину, закрыть' : 'Закрыть поездку');
+      close.type = 'button'; close.dataset.status = 'closed'; close.dataset.id = item.id; actions.append(close);
+      card.append(actions);
+    }
+    return card;
+  }
+
+  function renderRequest(item) {
+    const card = document.createElement('article');
+    card.className = 'ride-card ride-request-card';
+    card.append(make('div','ride-card-meta',item.direction === 'incoming' ? 'Входящий отклик' : 'Мой отклик'));
+    card.append(make('h3','',item.origin + ' → ' + item.destination));
+    card.append(make('p','ride-date',dateText({departure_at:item.departure_at,recurrence:'none'})));
+    card.append(make('p','ride-details',item.direction === 'incoming' ? 'От: ' + item.requester_name : 'Автор объявления: ' + item.owner_name));
+    if (item.message) card.append(make('p','ride-request-note','«' + item.message + '»'));
+    const displayStatus = item.conversation_status === 'completed' ? 'Поездка состоялась'
+      : item.conversation_status === 'no_show' ? 'Поездка не состоялась'
+      : ({pending:'Ожидает ответа',accepted:'Принят, можно переписываться',declined:'Отклонён',cancelled:'Отменён',completed:'Завершён'})[item.status] || item.status;
+    card.append(make('span','ride-status ride-status-' + item.status,displayStatus));
+    const actions = document.createElement('div');
+    actions.className = 'ride-actions';
+    if (item.can_respond) {
+      for (const [action,label] of [['accept','Принять и открыть чат'],['decline','Отклонить']]) {
+        const button = make('button','btn' + (action === 'decline' ? ' ghost' : ''),label);
+        button.type = 'button'; button.dataset.requestAction = action; button.dataset.id = item.id;
+        actions.append(button);
+      }
+    }
+    if (item.can_cancel) {
+      const cancel = make('button','btn ghost','Отменить отклик');
+      cancel.type = 'button'; cancel.dataset.requestAction = 'cancel'; cancel.dataset.id = item.id;
+      actions.append(cancel);
+    }
+    if (item.conversation_id && ['active','confirmed','completed','no_show'].includes(item.conversation_status)) {
+      const open = make('button','btn','Открыть переписку');
+      open.type = 'button'; open.dataset.openConversation = item.conversation_id;
+      actions.append(open);
+    }
+    if (actions.childElementCount) card.append(actions);
+    return card;
+  }
+
+  async function loadRequests() {
+    if (!signedIn) return;
+    try {
+      const response = await fetch('/api/rides/requests',{credentials:'same-origin'});
+      if (!response.ok) throw new Error('Не удалось загрузить отклики.');
+      const data = await response.json();
+      const items = data.items || [];
+      pendingIncomingRequests = items.filter(item => item.direction === 'incoming' && item.status === 'pending').length;
+      updateRideAlertSummary();
+      requestsList.replaceChildren();
+      items.forEach(item => requestsList.append(renderRequest(item)));
+      requestsState.hidden = items.length > 0;
+      requestsState.textContent = items.length ? '' : 'Пока нет входящих или исходящих откликов.';
+    } catch (error) { requestsState.hidden = false; requestsState.textContent = error.message; }
+  }
+
+  async function loadConversations() {
+    if (!signedIn) return;
+    try {
+      const response = await fetch('/api/rides/conversations',{credentials:'same-origin'});
+      if (!response.ok) throw new Error('Не удалось загрузить диалоги.');
+      const data = await response.json();
+      const items = data.items || [];
+      unreadRideMessages = items.reduce((total, item) => total + Number(item.unread_count || 0), 0);
+      updateRideAlertSummary();
+      conversationsList.replaceChildren();
+      items.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'ride-card ride-conversation-card';
+        card.append(make('div','ride-card-meta',item.status === 'confirmed' ? 'Договорённость подтверждена' : item.status === 'active' ? 'Переписка открыта' : item.status === 'completed' ? 'Поездка состоялась' : item.status === 'no_show' ? 'Поездка не состоялась' : 'Диалог закрыт'));
+        card.append(make('h3','',item.origin + ' → ' + item.destination));
+        card.append(make('p','ride-details','Собеседник: ' + item.other_name));
+        card.append(make('p','ride-conversation-preview',item.last_message || 'Пока нет сообщений'));
+        if (item.unread_count) card.append(make('span','ride-unread', 'Новых сообщений: ' + item.unread_count));
+        const button = make('button','btn','Открыть чат');
+        button.type = 'button'; button.dataset.openConversation = item.id;
+        card.append(button);
+        conversationsList.append(card);
+      });
+      conversationsState.textContent = items.length ? '' : 'Принятые отклики появятся здесь.';
+    } catch (error) { conversationsState.textContent = error.message; }
+  }
+
+  async function openConversation(id) {
+    activeConversationId = id;
+    const item = (await (async () => {
+      const response = await fetch('/api/rides/conversations',{credentials:'same-origin'});
+      if (!response.ok) throw new Error('Не удалось открыть диалог.');
+      const data = await response.json();
+      return (data.items || []).find(entry => entry.id === id);
+    })());
+    if (!item) throw new Error('Диалог не найден.');
+    chatTitle.textContent = (item.terms_origin || item.origin) + ' → ' + (item.terms_destination || item.destination) + ' · ' + item.other_name;
+    chatPanel.hidden = false;
+    chatForm.hidden = !['active','confirmed'].includes(item.status);
+    chatStatus.textContent = chatForm.hidden ? 'Диалог закрыт. История переписки доступна для просмотра.' : '';
+    const agreedDate = item.terms_departure_at || item.departure_at;
+    const agreedFare = item.terms_fare || item.fare;
+    const tripDue = new Date(agreedDate).getTime() <= Date.now();
+    const outcomeStarted = Boolean(item.my_outcome || item.other_outcome);
+    activeConversationTerms = {
+      origin: item.terms_origin || item.origin,
+      destination: item.terms_destination || item.destination,
+      departure_at: toLocalDateTime(agreedDate),
+      fare: agreedFare,
+      seats: item.terms_seats || 1
+    };
+    agreementSummary.textContent = (item.terms_origin || item.origin) + ' → ' + (item.terms_destination || item.destination) +
+      ' · ' + new Date(agreedDate).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) +
+      ' · ' + agreedFare + ' · мест: ' + (item.terms_seats || 1) + ' · версия условий: ' + item.terms_version;
+    agreementState.textContent = item.status === 'confirmed'
+      ? 'Обе стороны подтвердили договорённость.'
+      : item.my_confirmed_at
+        ? 'Вы подтвердили условия. Ожидаем вторую сторону.'
+        : item.other_confirmed_at
+          ? 'Вторая сторона подтвердила условия. Осталось ваше подтверждение.'
+          : 'Проверьте маршрут, время и стоимость. Договорённость считается подтверждённой только после двух подтверждений.';
+    confirmButton.textContent = item.my_confirmed_at ? 'Снять своё подтверждение' : 'Подтвердить договорённость';
+    confirmButton.dataset.action = item.my_confirmed_at ? 'withdraw_confirmation' : 'confirm';
+    confirmButton.hidden = !['active','confirmed'].includes(item.status) || tripDue || outcomeStarted;
+    editTermsButton.hidden = !['active','confirmed'].includes(item.status) || tripDue || outcomeStarted;
+    termsForm.hidden = true;
+    termsStatus.textContent = '';
+    const outcomePanel = document.getElementById('ride-outcome-panel');
+    const outcomeState = document.getElementById('ride-outcome-state');
+    outcomePanel.hidden = !['confirmed','completed','no_show'].includes(item.status);
+    const outcomeLabel = value => value === 'completed' ? 'Поездка состоялась' : value === 'not_completed' ? 'Поездка не состоялась' : 'Ожидается';
+    if (item.status === 'completed') outcomeState.textContent = 'Обе стороны подтвердили, что поездка состоялась.';
+    else if (item.status === 'no_show') outcomeState.textContent = 'Обе стороны подтвердили, что поездка не состоялась.';
+    else if (item.my_outcome && item.other_outcome && item.my_outcome !== item.other_outcome)
+      outcomeState.textContent = 'Ваши отметки различаются. Уточните результат друг с другом в переписке.';
+    else if (item.my_outcome || item.other_outcome)
+      outcomeState.textContent = 'Ваша отметка: ' + outcomeLabel(item.my_outcome) + '. Отметка второй стороны: ' + outcomeLabel(item.other_outcome) + '.';
+    else outcomeState.textContent = tripDue
+      ? 'Каждый участник отдельно отмечает результат. Итог фиксируется только при совпадении двух отметок.'
+      : 'Отметить результат можно после согласованного времени поездки.';
+    outcomePanel.querySelectorAll('[data-trip-outcome]').forEach(button => {
+      button.hidden = ['completed','no_show'].includes(item.status);
+      button.disabled = !tripDue || button.dataset.tripOutcome === (item.my_outcome === 'completed' ? 'mark_completed' : item.my_outcome === 'not_completed' ? 'mark_not_completed' : '');
+      button.textContent = button.dataset.tripOutcome === item.my_outcome
+        ? (item.my_outcome === 'completed' ? 'Вы отметили: состоялась' : 'Вы отметили: не состоялась')
+        : (button.dataset.tripOutcome === 'mark_completed' ? 'Поездка состоялась' : 'Поездка не состоялась');
+    });
+    await loadMessages();
+    chatPanel.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  async function loadMessages() {
+    if (!activeConversationId) return;
+    const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId) + '/messages',{credentials:'same-origin'});
+    if (!response.ok) throw new Error('Не удалось загрузить сообщения.');
+    const data = await response.json();
+    chatMessages.replaceChildren();
+    (data.items || []).forEach(item => {
+      const bubble = document.createElement('article');
+      bubble.className = 'ride-message' + (item.is_mine ? ' ride-message-mine' : '');
+      bubble.append(make('p','',item.body));
+      bubble.append(make('time','',new Date(item.created_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));
+      chatMessages.append(bubble);
+    });
+    if (!data.items?.length) chatMessages.append(make('p','field-hint','Начните разговор. Уточните место встречи, время и условия.'));
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function renderPublic() {
+    const query = search.value.trim().toLocaleLowerCase('ru-RU');
+    const mode = modeFilter.value;
+    const date = dateFilter.value;
+    const now = new Date();
+    const day = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const next = new Date(day); next.setDate(next.getDate()+1);
+    const after = new Date(next); after.setDate(after.getDate()+1);
+    const filtered = allRides.filter(item => {
+      const text = [item.origin,item.destination,item.via,item.author_name].join(' ').toLocaleLowerCase('ru-RU');
+      if (query && !text.includes(query)) return false;
+      if (mode && item.mode !== mode) return false;
+      const departure = nextDeparture(item);
+      if (date === 'today' && (departure < day || departure >= next)) return false;
+      if (date === 'tomorrow' && (departure < next || departure >= after)) return false;
+      return true;
+    });
+    publicList.replaceChildren();
+    count.textContent = 'Найдено: ' + filtered.length;
+    filtered.forEach(item => publicList.append(rideCard(item)));
+    publicState.hidden = filtered.length > 0;
+    if (!filtered.length) publicState.textContent = allRides.length ? 'По вашему запросу поездок не найдено.' : 'Пока нет опубликованных поездок. Станьте первым!';
+  }
+
+  async function loadPublic() {
+    try {
+      const response = await fetch('/api/rides');
+      if (!response.ok) throw new Error('Список поездок временно недоступен.');
+      const data = await response.json();
+      allRides = data.items || [];
+      renderPublic();
+    } catch (error) {
+      publicState.textContent = error.message;
+    }
+  }
+
+  async function loadOwn() {
+    if (!signedIn) return;
+    try {
+      const response = await fetch('/api/rides?mine=1',{credentials:'same-origin'});
+      if (!response.ok) throw new Error('Не удалось загрузить ваши поездки.');
+      const data = await response.json();
+      ownList.replaceChildren();
+      const items = data.items || [];
+      ownRideIds = new Set(items.map(item => item.id));
+      ownState.textContent = items.length ? 'Ваших поездок: ' + items.length : 'Вы ещё не добавляли поездки.';
+      items.forEach(item => ownList.append(rideCard(item,true)));
+      renderPublic();
+    } catch (error) { ownState.textContent = error.message; }
+  }
+
+  async function loadAccount() {
+    try {
+      const response = await fetch('/api/auth/me',{credentials:'same-origin'});
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        accountState.textContent = 'Чтобы добавить поездку, войдите через Telegram.';
+        const link = document.createElement('a'); link.className='btn'; link.href='/api/auth/telegram/start'; link.textContent='Войти через Telegram'; accountState.append(' ',link);
+        ownState.textContent = 'Войдите через Telegram, чтобы увидеть свои поездки.';
+        return;
+      }
+      if (response.status === 503 && data.login_configured === false) {
+        accountState.textContent = 'Вход через Telegram ещё не подключён в тестовой версии. Добавление поездок откроется после настройки авторизации.';
+        ownState.textContent = 'Личный список появится после подключения входа через Telegram.';
+        return;
+      }
+      if (!response.ok) throw new Error('Не удалось проверить авторизацию. Попробуйте позже.');
+      signedIn = true;
+      accountState.textContent = 'Вы вошли как ' + data.user.display_name + '. После отправки поездка попадёт на проверку.';
+      form.hidden = false;
+      await loadOwn();
+      await loadRequests();
+      await loadConversations();
+    } catch (error) { accountState.textContent = error.message; }
+  }
+
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    const submit = form.querySelector('button[type="submit"]');
+    const values = new FormData(form);
+    const dateValue = values.get('departure');
+    if (!dateValue) { formStatus.textContent='Укажите дату и время.'; return; }
+    const token = form.querySelector('[name="cf-turnstile-response"]')?.value || '';
+    const payload = {
+      mode: values.get('mode'), origin: values.get('origin'), destination: values.get('destination'),
+      via: values.get('via'), departure_at: new Date(dateValue).toISOString(),
+      seats: Number(values.get('seats')), fare: values.get('fare'), contact: values.get('contact'),
+      time_flexible: values.has('time_flexible'), luggage: values.has('luggage'),
+      child_seat: values.has('child_seat'), pets: values.has('pets'), parcel: values.has('parcel'),
+      contact_public: values.has('contact_public'), recurrence: values.get('recurrence'),
+      timezone_offset_minutes: -new Date(dateValue).getTimezoneOffset(),
+      consent: values.has('consent'), turnstile_token: token
+    };
+    submit.disabled = true; formStatus.textContent='Отправляем на проверку…';
+    try {
+      const response = await fetch('/api/rides',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.message || 'Не удалось отправить поездку ('+response.status+').');
+      form.reset();
+      updateRideFormLabels();
+      formStatus.textContent='Поездка отправлена. После проверки она появится в общем списке.';
+      if (window.turnstile) window.turnstile.reset();
+      await loadOwn();
+    } catch(error) { formStatus.textContent=error.message; }
+    finally { submit.disabled=false; }
+  });
+
+  publicList.addEventListener('click',async event => {
+    const requestToggle = event.target.closest('button[data-request-toggle]');
+    if (requestToggle) {
+      const box = requestToggle.parentElement.querySelector('.ride-request-form');
+      box.hidden = !box.hidden;
+      return;
+    }
+    const requestSend = event.target.closest('button[data-request-send]');
+    if (requestSend) {
+      const card = requestSend.closest('.ride-card');
+      const box = card.querySelector('.ride-request-form');
+      const seats = Number(box.querySelector('input[type="number"]').value);
+      const message = box.querySelector('textarea').value.trim();
+      const feedback = box.querySelector('.field-hint');
+      if (!signedIn) { feedback.textContent = 'Чтобы откликнуться, войдите через Telegram.'; return; }
+      requestSend.disabled = true; feedback.textContent = 'Отправляем отклик…';
+      try {
+        const response = await fetch('/api/rides/requests',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({ride_id:requestSend.dataset.requestSend,requested_seats:seats,message})});
+        const result = await response.json().catch(()=>({}));
+        if (!response.ok) {
+          const messages = {
+            duplicate_active_request: 'У вас уже есть активный отклик на это объявление.',
+            not_enough_seats: 'Свободных мест уже недостаточно. Обновите список поездок.',
+            ride_unavailable: 'Время отправления прошло или объявление уже закрыто.',
+            rate_limit: 'Вы отправили много откликов. Попробуйте позже.'
+          };
+          throw new Error(result.message || messages[result.error] || 'Не удалось отправить отклик.');
+        }
+        feedback.textContent = 'Отклик отправлен. Автор объявления увидит его в личном кабинете.';
+        requestSend.hidden = true;
+        await loadRequests();
+      } catch(error) { feedback.textContent = error.message; requestSend.disabled = false; }
+      return;
+    }
+    const toggle=event.target.closest('button[data-report-toggle]');
+    if(toggle){
+      const box=toggle.parentElement.querySelector('.ride-report-form');
+      box.hidden=!box.hidden;
+      return;
+    }
+    const button=event.target.closest('button[data-report-send]');
+    if(!button)return;
+    const card=button.closest('.ride-card');
+    const box=button.closest('.ride-report-form');
+    const feedback=box.querySelector('.field-hint');
+    if(!signedIn){feedback.textContent='Чтобы отправить жалобу, войдите через Telegram.';return;}
+    const reason=box.querySelector('textarea').value.trim();
+    if(reason.length<3){feedback.textContent='Опишите причину чуть подробнее.';return;}
+    button.disabled=true;feedback.textContent='Отправляем жалобу…';
+    try{
+      const response=await fetch('/api/rides/'+encodeURIComponent(button.dataset.reportSend)+'/report',{
+        method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({reason})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error==='already_reported'?'Вы уже отправляли жалобу на эту поездку.':result.error==='cannot_report_own_ride'?'На собственную поездку пожаловаться нельзя.':'Не удалось отправить жалобу.');
+      feedback.textContent='Жалоба отправлена редакции.';
+      button.hidden=true;
+    }catch(error){feedback.textContent=error.message;button.disabled=false;}
+  });
+
+  ownList.addEventListener('click',async event => {
+    const button=event.target.closest('button[data-status]');
+    if (!button) return;
+    button.disabled=true;
+    try {
+      const response=await fetch('/api/rides/'+encodeURIComponent(button.dataset.id),{method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({status:button.dataset.status})});
+      const result=await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.error || 'Не удалось обновить поездку.');
+      await loadOwn(); await loadPublic(); await loadRequests(); await loadConversations();
+    } catch(error) { button.disabled=false; ownState.textContent=error.message; }
+  });
+
+  requestsList.addEventListener('click',async event => {
+    const button = event.target.closest('button[data-request-action]');
+    if (button) {
+      button.disabled = true;
+      try {
+        const response = await fetch('/api/rides/requests/' + encodeURIComponent(button.dataset.id),{method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:button.dataset.requestAction})});
+        const result = await response.json().catch(()=>({}));
+        if (!response.ok) throw new Error(result.message || (result.error === 'invalid_status_transition' ? 'Отклик уже изменился. Обновите список.' : result.error === 'ride_unavailable' ? 'Объявление закрыто или время отправления прошло.' : 'Не удалось изменить отклик.'));
+        await loadRequests(); await loadConversations();
+      } catch(error) { button.disabled = false; requestsState.hidden = false; requestsState.textContent = error.message; }
+      return;
+    }
+    const open = event.target.closest('button[data-open-conversation]');
+    if (open) {
+      try { await openConversation(open.dataset.openConversation); }
+      catch(error) { chatStatus.textContent = error.message; }
+    }
+  });
+
+  conversationsList.addEventListener('click',async event => {
+    const button = event.target.closest('button[data-open-conversation]');
+    if (!button) return;
+    button.disabled = true;
+    try { await openConversation(button.dataset.openConversation); }
+    catch(error) { conversationsState.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+
+  document.getElementById('ride-chat-close').addEventListener('click',() => {
+    chatPanel.hidden = true; activeConversationId = null;
+  });
+
+  document.getElementById('ride-outcome-panel').addEventListener('click',async event => {
+    const button = event.target.closest('[data-trip-outcome]');
+    if (!button || !activeConversationId) return;
+    button.disabled = true;
+    const outcomeState = document.getElementById('ride-outcome-state');
+    outcomeState.textContent = 'Сохраняем вашу отметку…';
+    try {
+      const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId),{
+        method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({action:button.dataset.tripOutcome})
+      });
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.message || 'Не удалось сохранить отметку.');
+      await loadConversations();
+      await openConversation(activeConversationId);
+    } catch(error) {
+      outcomeState.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+
+  confirmButton.addEventListener('click',async () => {
+    if (!activeConversationId) return;
+    confirmButton.disabled = true;
+    try {
+      const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId),{
+        method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({action:confirmButton.dataset.action})
+      });
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.message || 'Не удалось изменить подтверждение. Обновите страницу и попробуйте снова.');
+      await loadConversations();
+      await openConversation(activeConversationId);
+    } catch(error) { agreementState.textContent = error.message; }
+    finally { confirmButton.disabled = false; }
+  });
+
+  editTermsButton.addEventListener('click',() => {
+    termsForm.hidden = !termsForm.hidden;
+    if (!termsForm.hidden) {
+      termsForm.querySelector('[name="origin"]').value = activeConversationTerms?.origin || '';
+      termsForm.querySelector('[name="destination"]').value = activeConversationTerms?.destination || '';
+      termsForm.querySelector('[name="departure_at"]').value = activeConversationTerms?.departure_at || '';
+      termsForm.querySelector('[name="fare"]').value = activeConversationTerms?.fare || '';
+      termsForm.querySelector('[name="seats"]').value = activeConversationTerms?.seats || 1;
+    }
+  });
+
+  document.getElementById('ride-edit-terms-cancel').addEventListener('click',() => {
+    termsForm.hidden = true; termsStatus.textContent = '';
+  });
+
+  termsForm.addEventListener('submit',async event => {
+    event.preventDefault();
+    if (!activeConversationId) return;
+    const values = new FormData(termsForm);
+    const submit = termsForm.querySelector('button[type="submit"]');
+    const departure = values.get('departure_at');
+    if (!departure) { termsStatus.textContent = 'Укажите дату и время.'; return; }
+    submit.disabled = true; termsStatus.textContent = 'Сохраняем условия…';
+    try {
+      const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId),{
+        method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({
+          action:'update_terms',origin:values.get('origin'),destination:values.get('destination'),
+          departure_at:new Date(departure).toISOString(),fare:values.get('fare'),seats:Number(values.get('seats'))
+        })
+      });
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.message || 'Не удалось сохранить новые условия.');
+      termsForm.hidden = true;
+      await loadConversations();
+      await openConversation(activeConversationId);
+    } catch(error) { termsStatus.textContent = error.message; }
+    finally { submit.disabled = false; }
+  });
+
+  chatForm.addEventListener('submit',async event => {
+    event.preventDefault();
+    if (!activeConversationId) return;
+    const message = chatInput.value.trim();
+    if (!message) return;
+    const submit = chatForm.querySelector('button[type="submit"]');
+    submit.disabled = true; chatStatus.textContent = 'Отправляем…';
+    try {
+      const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId) + '/messages',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({message})});
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.error === 'conversation_closed' ? 'Этот диалог закрыт.' : 'Не удалось отправить сообщение.');
+      chatInput.value = ''; chatStatus.textContent = '';
+      await loadMessages(); await loadConversations();
+    } catch(error) { chatStatus.textContent = error.message; }
+    finally { submit.disabled = false; }
+  });
+
+  let interactionRefreshBusy = false;
+  async function refreshRideInteractions() {
+    if (!signedIn || document.visibilityState !== 'visible' || interactionRefreshBusy) return;
+    interactionRefreshBusy = true;
+    try {
+      await loadRequests();
+      await loadConversations();
+      if (activeConversationId) await loadMessages();
+    } catch (error) {
+      if (activeConversationId) chatStatus.textContent = 'Связь временно прервалась. Попробуем обновить снова.';
+    } finally {
+      interactionRefreshBusy = false;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      refreshRideInteractions();
+      loadPublic();
+    }
+  });
+  window.setInterval(refreshRideInteractions, 25000);
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible') loadPublic();
+  }, 60000);
+
+  [search,modeFilter,dateFilter].forEach(input=>input.addEventListener('input',renderPublic));
+  loadPublic(); loadAccount();
+})();
+</script>

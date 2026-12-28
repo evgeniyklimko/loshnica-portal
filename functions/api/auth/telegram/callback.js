@@ -90,13 +90,22 @@ export async function onRequestGet({ request, env }) {
   const displayName = (typeof claims.name === "string" && claims.name.trim()
     ? claims.name.trim()
     : telegramUsername || "Пользователь").slice(0, 80);
+  const telegramPictureUrl = (() => {
+    if (typeof claims.picture !== "string" || claims.picture.length > 2048) return null;
+    try {
+      const picture = new URL(claims.picture);
+      if (picture.protocol !== "https:" || !picture.hostname.endsWith(".telesco.pe") || !picture.pathname.startsWith("/file/")) return null;
+      return picture.toString();
+    } catch { return null; }
+  })();
   const candidateUserId = crypto.randomUUID();
 
   try {
     await env.DB.prepare(
-      "INSERT INTO users (id, telegram_sub, telegram_username, display_name) VALUES (?, ?, ?, ?) " +
-      "ON CONFLICT(telegram_sub) DO UPDATE SET telegram_username = excluded.telegram_username, updated_at = CURRENT_TIMESTAMP"
-    ).bind(candidateUserId, claims.sub, telegramUsername, displayName).run();
+      "INSERT INTO users (id, telegram_sub, telegram_username, display_name, telegram_picture_url) VALUES (?, ?, ?, ?, ?) " +
+      "ON CONFLICT(telegram_sub) DO UPDATE SET telegram_username = excluded.telegram_username, " +
+      "telegram_picture_url = COALESCE(excluded.telegram_picture_url, users.telegram_picture_url), updated_at = CURRENT_TIMESTAMP"
+    ).bind(candidateUserId, claims.sub, telegramUsername, displayName, telegramPictureUrl).run();
 
     const user = await env.DB.prepare(
       "SELECT id, display_name, badge, status FROM users WHERE telegram_sub = ?"

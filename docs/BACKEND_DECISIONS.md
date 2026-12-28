@@ -4,6 +4,16 @@ Updated: 27 December 2026. This note supplements docs/TECHNICAL_SPEC.md.
 
 ## Decision
 
+## Mobile app target (approved 28 December 2026)
+
+The portal is planned to evolve into dedicated iOS and Android applications. The website remains an independent web client; mobile apps must reuse the same D1/KV-backed Pages Functions backend, user identities, permissions and business rules. Do not create a second application backend or duplicate business logic.
+
+The preliminary client approach is Capacitor with a bundled mobile UI, not a thin remote-website WebView. Confirm the choice with a working prototype and current App Store / Google Play requirements before investing in a full app build. Keep the frontend responsive and touch-first. Gradually establish a stable versioned API contract under `/api/v1/` while preserving existing `/api/*` routes during migration.
+
+Mobile Telegram OIDC must use the system browser and a verified app/universal link return. Exchange a short-lived one-time handoff code for an app session; store app tokens in iOS Keychain / Android Keystore. Never ship Telegram client secrets or Cloudflare secrets in the app. Plan for opt-in APNs/FCM push, deep links, native share, camera/photo picker and offline read-only caching of public content. Never cache authenticated or moderation responses in a public service worker.
+
+The detailed scope, acceptance criteria and staged roadmap live in [docs/TECHNICAL_SPEC.md](./TECHNICAL_SPEC.md), section 4. These are approved requirements and future work, not claims that native apps or PWA features already exist.
+
 Keep the existing Eleventy + Cloudflare Pages site. Add Pages Functions for server-side routes, D1 for structured application data, and Workers KV for user photographs. Do not migrate the project to Workers or another CMS.
 
 ### Authentication

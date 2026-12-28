@@ -1,0 +1,2 @@
+-- The unique index is already created by 0006_ride_report_unique.sql.
+-- Keep this migration file as a compatibility marker; do not create a duplicate index.

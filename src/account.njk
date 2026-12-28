@@ -1,0 +1,487 @@
+---
+layout: layout.njk
+title: Личный кабинет
+description: Ваш профиль, отправленные материалы и их статус на портале Лошницы.
+permalink: /account/index.html
+---
+<div class="wrap page">
+  <p class="eyebrow">ВАШ ПРОФИЛЬ И МАТЕРИАЛЫ</p>
+  <h1>Личный кабинет</h1>
+  <p class="lead">Здесь собраны ваши предложения редакции и объявления. Статус показывает, на каком этапе находится каждый материал.</p>
+
+  <section class="account-panel" aria-live="polite">
+    <strong>Ваш профиль</strong>
+    <p id="account-state">Проверяем вход через Telegram…</p>
+    <div id="account-profile" hidden>
+      <div class="account-identity"><div class="profile-avatar-wrap"><img id="account-avatar" class="profile-avatar" alt="" referrerpolicy="no-referrer" hidden><span id="account-avatar-fallback" class="profile-avatar-fallback" aria-hidden="true">Л</span></div><div class="account-identity-text"><p><b id="account-name"></b></p><p id="account-username" class="field-hint"></p></div></div>
+      <p id="account-badge" class="field-hint"></p>
+      <p id="account-progress" class="field-hint"></p>
+      <div id="account-role-actions" class="actions"></div>
+      <div class="actions">
+        <a class="btn" href="/submit/">Предложить материал</a>
+        <a class="btn ghost" href="/rides/">Мои поездки</a>
+        <button class="btn ghost" type="button" id="account-logout">Выйти</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <div><p class="eyebrow">ИСТОРИЯ ОТПРАВЛЕНИЙ</p><h2>Мои материалы</h2></div>
+      <span id="materials-count" class="field-hint"></span>
+    </div>
+    <div class="actions account-filters" id="materials-filters" aria-label="Фильтр материалов" hidden>
+      <button class="btn" type="button" data-filter="active" aria-pressed="true">Текущие</button>
+      <button class="btn ghost" type="button" data-filter="archived" aria-pressed="false">Архив</button>
+      <button class="btn ghost" type="button" data-filter="all" aria-pressed="false">Все</button>
+      <button class="btn ghost account-refresh" type="button" id="materials-refresh">Обновить список</button>
+    </div>
+    <div id="materials-state" class="empty">Сначала войдите через Telegram.</div>
+    <div id="materials-list" class="cards account-materials"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const accountState = document.getElementById('account-state');
+  const profile = document.getElementById('account-profile');
+  const list = document.getElementById('materials-list');
+  const listState = document.getElementById('materials-state');
+  const count = document.getElementById('materials-count');
+
+  const statusLabels = {
+    draft: 'Черновик',
+    pending: 'Ожидает модерации',
+    needs_info: 'Нужны уточнения',
+    approved: 'Подготовлено редакцией',
+    published: 'Опубликовано',
+    rejected: 'Отклонено',
+    archived: 'В архиве'
+  };
+
+  function formatDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('ru-RU', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    }).format(date);
+  }
+
+  async function load() {
+    try {
+      const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+      if (response.status === 401) {
+        accountState.innerHTML = 'Вы ещё не вошли. <a class="btn" href="/api/auth/telegram/start">Войти через Telegram</a>';
+        listState.textContent = 'После входа здесь появятся отправленные вами материалы.';
+        return;
+      }
+      if (!response.ok) throw new Error('Не удалось проверить авторизацию.');
+      const data = await response.json();
+      const user = data.user;
+      document.getElementById('account-name').textContent = user.display_name;
+      const avatar = document.getElementById('account-avatar');
+      const avatarFallback = document.getElementById('account-avatar-fallback');
+      const initials = (user.display_name || 'Лошница').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU');
+      avatarFallback.textContent = initials || 'Л';
+      const username = document.getElementById('account-username');
+      username.textContent = user.telegram_username ? '@' + user.telegram_username : 'Профиль Telegram';
+      if (user.avatar_url) {
+        avatar.onload = () => { avatar.hidden = false; avatarFallback.hidden = true; };
+        avatar.onerror = () => { avatar.hidden = true; avatarFallback.hidden = false; };
+        avatar.src = user.avatar_url;
+      }
+      document.getElementById('account-badge').textContent = 'Статус: ' + user.badge;
+      const remaining = Math.max(0, 5 - (Number(user.published_count) || 0));
+      document.getElementById('account-progress').textContent = user.honorary_resident
+        ? 'Звание «Почётный житель» получено. Опубликовано материалов: ' + user.published_count + '.'
+        : 'До звания «Почётный житель» осталось опубликованных материалов: ' + remaining + '.';
+      profile.hidden = false;
+      if (user.community_moderator) {
+        const moderationLink = document.createElement('a');
+        moderationLink.href = '/moderator/';
+        moderationLink.className = 'btn ghost';
+        moderationLink.textContent = 'Модерация сообщества';
+        document.getElementById('account-role-actions').append(moderationLink);
+      }
+      accountState.textContent = 'Вы вошли через Telegram.';
+      document.getElementById('materials-filters').hidden = false;
+      await loadMaterials();
+    } catch (error) {
+      accountState.textContent = error.message || 'Личный кабинет временно недоступен.';
+      listState.textContent = 'Не удалось загрузить ваши материалы.';
+    }
+  }
+
+  let allMaterials = [];
+  let activeFilter = 'active';
+
+  function renderMaterials() {
+    const items = allMaterials.filter(item => {
+      if (activeFilter === 'archived') return item.status === 'archived';
+      if (activeFilter === 'active') return item.status !== 'archived';
+      return true;
+    });
+    count.textContent = items.length + ' из ' + allMaterials.length;
+    list.replaceChildren();
+    listState.textContent = items.length ? '' : activeFilter === 'archived'
+      ? 'В архиве пока пусто. Отозванные вами материалы будут храниться здесь.'
+      : activeFilter === 'active'
+        ? 'Активных материалов нет. Все отправленные материалы можно посмотреть в архиве или начать с нового.'
+        : 'Вы пока ничего не отправляли. Можно начать с первой новости или объявления.';
+    items.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'card card-content account-material-card';
+      const heading = document.createElement('h3');
+      heading.textContent = item.title;
+      const category = document.createElement('p');
+      category.className = 'account-material-category';
+      category.textContent = item.category;
+      const status = document.createElement('p');
+      status.className = 'account-material-status';
+      status.textContent = 'Статус: ' + (statusLabels[item.status] || 'В обработке');
+      const date = document.createElement('p');
+      date.className = 'account-material-date';
+      date.textContent = 'Отправлено: ' + formatDate(item.created_at);
+      const details = document.createElement('p');
+      details.className = 'field-hint';
+      const parts = [];
+      if (item.place) parts.push(item.place);
+      if (item.photo_count) parts.push(item.photo_count + ' фото');
+      details.textContent = parts.join(' · ');
+      card.append(heading, category, status, date);
+      if (details.textContent) card.append(details);
+
+      const photos = Array.isArray(item.photos) ? item.photos : [];
+      if (photos.length) {
+        const gallery = document.createElement('div');
+        gallery.className = 'photo-preview account-photo-gallery';
+        photos.sort((a, b) => Number(a.position) - Number(b.position)).forEach(photo => {
+          const figure = document.createElement('figure');
+          const image = document.createElement('img');
+          image.src = '/api/my-submissions/photos/' + encodeURIComponent(photo.id);
+          image.alt = 'Фотография к материалу: ' + item.title;
+          image.loading = 'lazy';
+          figure.append(image);
+          if (['pending', 'needs_info'].includes(item.status)) {
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn ghost';
+            remove.textContent = 'Убрать фото';
+            remove.dataset.photoDelete = photo.id;
+            remove.disabled = photos.length <= 1;
+            remove.title = photos.length <= 1 ? 'У материала должна остаться хотя бы одна фотография' : 'Удалить эту фотографию';
+            figure.append(remove);
+          }
+          gallery.append(figure);
+        });
+        card.append(gallery);
+      }
+
+      if (['pending', 'needs_info'].includes(item.status)) {
+        const photoTools = document.createElement('form');
+        photoTools.className = 'account-photo-tools';
+        photoTools.dataset.photoAddFormId = item.id;
+        const photoLabel = document.createElement('label');
+        photoLabel.className = 'field-label';
+        photoLabel.textContent = 'Добавить фотографию';
+        const photoInput = document.createElement('input');
+        photoInput.type = 'file';
+        photoInput.name = 'photo';
+        photoInput.accept = 'image/jpeg,image/png,image/webp';
+        photoInput.required = true;
+        photoInput.setAttribute('aria-label', 'Выберите фотографию');
+        photoLabel.append(photoInput);
+        const photoHint = document.createElement('p');
+        photoHint.className = 'field-hint';
+        photoHint.textContent = photos.length + ' из 5 фотографий. JPEG, PNG или WebP, до 8 МБ.';
+        const photoAdd = document.createElement('button');
+        photoAdd.type = 'submit';
+        photoAdd.className = 'btn ghost';
+        photoAdd.textContent = 'Добавить фото и отправить на проверку';
+        photoAdd.disabled = photos.length >= 5;
+        photoTools.append(photoLabel, photoHint, photoAdd);
+        card.append(photoTools);
+      }
+
+      if (item.status === 'needs_info') {
+        const note = document.createElement('p');
+        note.className = 'field-hint';
+        note.textContent = item.moderator_note || 'Редакция запросила уточнения. Если в сообщении нет подробностей, свяжитесь с редакцией через Telegram-канал.';
+        card.append(note);
+      }
+      if (['pending', 'needs_info'].includes(item.status)) {
+        const editWrap = document.createElement('div');
+        editWrap.className = 'account-edit';
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'btn ghost';
+        editButton.textContent = 'Редактировать';
+        editButton.dataset.editId = item.id;
+        const editForm = document.createElement('form');
+        editForm.hidden = true;
+        editForm.className = 'submission-form account-edit-form';
+        editForm.dataset.editFormId = item.id;
+        const categoryField = document.createElement('select');
+        categoryField.name = 'category';
+        ['Новость', 'Событие', 'Объявление', 'Отдам бесплатно', 'Работа или услуга', 'История и воспоминание', 'Полезная информация', 'Другое'].forEach(value => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = value;
+          categoryField.append(option);
+        });
+        categoryField.value = item.category;
+        const titleField = document.createElement('input');
+        titleField.name = 'title';
+        titleField.required = true;
+        titleField.minLength = 5;
+        titleField.maxLength = 120;
+        titleField.value = item.title || '';
+        const bodyField = document.createElement('textarea');
+        bodyField.name = 'body';
+        bodyField.required = true;
+        bodyField.minLength = 20;
+        bodyField.maxLength = 5000;
+        bodyField.rows = 6;
+        bodyField.value = item.body || '';
+        const placeField = document.createElement('input');
+        placeField.name = 'place';
+        placeField.maxLength = 120;
+        placeField.value = item.place || '';
+        const dateField = document.createElement('input');
+        dateField.name = 'event_date';
+        dateField.type = 'date';
+        dateField.value = item.event_date || '';
+        const addField = (labelText, field) => {
+          const label = document.createElement('label');
+          label.className = 'field-label';
+          label.textContent = labelText;
+          label.append(field);
+          editForm.append(label);
+        };
+        addField('Раздел', categoryField);
+        addField('Заголовок', titleField);
+        addField('Текст материала', bodyField);
+        addField('Место', placeField);
+        addField('Дата события', dateField);
+        const hint = document.createElement('p');
+        hint.className = 'field-hint';
+        hint.textContent = 'После сохранения материал снова отправится на модерацию. Фотографии пока остаются прежними.';
+        const save = document.createElement('button');
+        save.type = 'submit';
+        save.className = 'btn';
+        save.textContent = 'Сохранить и отправить на проверку';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'btn ghost';
+        cancel.textContent = 'Отмена';
+        cancel.addEventListener('click', () => { editForm.hidden = true; editButton.hidden = false; });
+        editForm.append(hint, save, cancel);
+        editWrap.append(editButton, editForm);
+        card.append(editWrap);
+      }
+      if (['pending', 'needs_info', 'approved', 'published'].includes(item.status)) {
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        const withdraw = document.createElement('button');
+        withdraw.type = 'button';
+        withdraw.className = 'btn ghost';
+        withdraw.dataset.withdrawId = item.id;
+        withdraw.textContent = item.status === 'published' ? 'Снять с публикации' : 'Отозвать материал';
+        actions.append(withdraw);
+        card.append(actions);
+      }
+      list.append(card);
+    });
+  }
+
+  async function loadMaterials() {
+    const response = await fetch('/api/my-submissions', { credentials: 'same-origin', cache: 'no-store' });
+    if (response.status === 401) throw new Error('Сеанс завершился. Войдите снова.');
+    if (!response.ok) throw new Error('Не удалось загрузить список материалов.');
+    const data = await response.json();
+    allMaterials = data.items || [];
+    renderMaterials();
+  }
+
+  document.getElementById('materials-filters').addEventListener('click', event => {
+    const button = event.target.closest('button[data-filter]');
+    if (!button) return;
+    activeFilter = button.dataset.filter;
+    document.querySelectorAll('#materials-filters button[data-filter]').forEach(option => {
+      const selected = option === button;
+      option.classList.toggle('ghost', !selected);
+      option.setAttribute('aria-pressed', String(selected));
+    });
+    renderMaterials();
+  });
+  document.getElementById('materials-refresh').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true;
+    const original = button.textContent;
+    button.textContent = 'Обновляем…';
+    try {
+      await loadMaterials();
+      button.textContent = 'Обновлено';
+      window.setTimeout(() => { button.textContent = original; button.disabled = false; }, 900);
+    } catch (error) {
+      button.textContent = original;
+      button.disabled = false;
+      listState.textContent = error.message || 'Не удалось обновить материалы.';
+    }
+  });
+
+
+  list.addEventListener('click', async event => {
+    const editButton = event.target.closest('button[data-edit-id]');
+    if (editButton) {
+      const form = list.querySelector('form[data-edit-form-id="' + CSS.escape(editButton.dataset.editId) + '"]');
+      if (form) { form.hidden = false; editButton.hidden = true; }
+      return;
+    }
+    const photoDelete = event.target.closest('button[data-photo-delete]');
+    if (photoDelete) {
+      if (!window.confirm('Удалить эту фотографию? Материал снова отправится на модерацию.')) return;
+      photoDelete.disabled = true;
+      photoDelete.textContent = 'Удаляем…';
+      try {
+        const response = await fetch('/api/my-submissions/photos/' + encodeURIComponent(photoDelete.dataset.photoDelete), {
+          method: 'DELETE', credentials: 'same-origin'
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = result.error === 'photo_delete_not_available'
+            ? 'Нельзя удалить последнюю фотографию или статус материала уже изменился.'
+            : 'Не удалось удалить фотографию.';
+          throw new Error(message);
+        }
+        await loadMaterials();
+      } catch (error) {
+        photoDelete.disabled = false;
+        photoDelete.textContent = 'Убрать фото';
+        window.alert(error.message);
+      }
+      return;
+    }
+    const button = event.target.closest('button[data-withdraw-id]');
+    if (!button) return;
+    const published = button.textContent === 'Снять с публикации';
+    const prompt = published
+      ? 'Материал исчезнет из публичной ленты и попадёт в архив. Продолжить?'
+      : 'Отозвать отправленный материал? Он попадёт в архив и не будет опубликован.';
+    if (!window.confirm(prompt)) return;
+
+    button.disabled = true;
+    button.textContent = 'Отзываем…';
+    try {
+      const response = await fetch('/api/my-submissions?id=' + encodeURIComponent(button.dataset.withdrawId), {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'withdraw' })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = result.error === 'withdraw_not_available'
+          ? 'Этот материал уже изменил статус. Обновите список.'
+          : 'Не удалось отозвать материал. Попробуйте ещё раз.';
+        throw new Error(message);
+      }
+      await loadMaterials();
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = published ? 'Снять с публикации' : 'Отозвать материал';
+      window.alert(error.message);
+    }
+  });
+
+  list.addEventListener('submit', async event => {
+    const photoForm = event.target.closest('form[data-photo-add-form-id]');
+    if (photoForm) {
+      event.preventDefault();
+      const input = photoForm.querySelector('input[type="file"]');
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        window.alert('Фотография должна быть не больше 8 МБ.');
+        return;
+      }
+      const submit = photoForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      submit.textContent = 'Загружаем…';
+      const data = new FormData();
+      data.append('photo', file);
+      try {
+        const response = await fetch('/api/my-submissions/photos?id=' + encodeURIComponent(photoForm.dataset.photoAddFormId), {
+          method: 'POST', credentials: 'same-origin', body: data
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const messages = {
+            photo_limit_reached: 'К материалу можно прикрепить не более пяти фотографий.',
+            photo_edit_not_available: 'Статус материала уже изменился. Обновите список.',
+            invalid_image: 'Не удалось прочитать фотографию. Выберите другой файл.',
+            unsupported_image_type: 'Поддерживаются JPEG, PNG и WebP.'
+          };
+          throw new Error(messages[result.error] || 'Не удалось добавить фотографию.');
+        }
+        await loadMaterials();
+        window.alert('Фотография добавлена. Материал снова ожидает проверки редакции.');
+      } catch (error) {
+        submit.disabled = false;
+        submit.textContent = 'Добавить фото и отправить на проверку';
+        window.alert(error.message);
+      }
+      return;
+    }
+
+    const form = event.target.closest('form[data-edit-form-id]');
+    if (!form) return;
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const save = form.querySelector('button[type="submit"]');
+    save.disabled = true;
+    save.textContent = 'Сохраняем…';
+    const values = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch('/api/my-submissions?id=' + encodeURIComponent(form.dataset.editFormId), {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'edit', ...values })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const messages = {
+          edit_not_available: 'Статус материала уже изменился. Обновите список.',
+          invalid_title: 'Заголовок должен содержать от 5 до 120 символов.',
+          invalid_body: 'Текст должен содержать от 20 до 5000 символов.',
+          invalid_event_date: 'Проверьте дату события.'
+        };
+        throw new Error(messages[result.error] || 'Не удалось сохранить изменения.');
+      }
+      await loadMaterials();
+      window.alert('Изменения сохранены. Материал снова ожидает проверки редакции.');
+    } catch (error) {
+      save.disabled = false;
+      save.textContent = 'Сохранить и отправить на проверку';
+      window.alert(error.message);
+    }
+  });
+
+  document.getElementById('account-logout').addEventListener('click', async () => {
+    const button = document.getElementById('account-logout');
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      if (!response.ok) throw new Error();
+      location.reload();
+    } catch {
+      button.disabled = false;
+      accountState.textContent = 'Не удалось завершить сеанс. Попробуйте ещё раз.';
+    }
+  });
+
+  load();
+})();
+</script>
