@@ -91,3 +91,7 @@
 @media(max-width:600px){.giveaway-section{padding:16px;margin-left:-4px;margin-right:-4px}}
 
 .announcement-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.announcement-actions .btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center}.announcement-actions .btn-secondary{background:#e8efe7;color:#244b39;border:1px solid #c8d8c8}.announcement-actions .btn-secondary:hover{background:#dce9dc;color:#193b31}@media(max-width:600px){.announcement-actions{display:grid;grid-template-columns:1fr}.announcement-actions .btn{width:100%}}
+
+/* Telegram profile avatar */
+.account-identity{display:flex;align-items:center;gap:16px;margin:14px 0 18px}.profile-avatar-wrap{position:relative;display:grid;place-items:center;flex:0 0 76px;width:76px;height:76px}.profile-avatar,.profile-avatar-fallback{width:76px;height:76px;border-radius:50%;object-fit:cover}.profile-avatar{border:3px solid #e5eee4;background:#edf3eb}.profile-avatar-fallback{display:grid;place-items:center;background:linear-gradient(145deg,#dcebd8,#a9c5a4);border:3px solid #e5eee4;color:#315d4a;font-size:1.55rem;font-weight:850;letter-spacing:.02em}.account-identity-text{min-width:0}.account-identity-text p{margin:2px 0}.account-identity-text #account-name{font-size:1.2rem;overflow-wrap:anywhere}
+@media(max-width:480px){.profile-avatar-wrap,.profile-avatar,.profile-avatar-fallback{width:64px;height:64px;flex-basis:64px}.profile-avatar-fallback{font-size:1.3rem}}
