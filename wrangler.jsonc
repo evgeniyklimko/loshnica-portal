@@ -19,6 +19,7 @@
     "preview": {
       "vars": {
         "PUBLIC_ORIGIN": "https://feature-rides-v1.loshnica.pages.dev",
+        "TELEGRAM_CLIENT_ID": "9208740805",
         "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1kZlh9k"
       },
       "d1_databases": [
