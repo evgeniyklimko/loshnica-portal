@@ -120,7 +120,7 @@ permalink: /account/index.html
       if (item.status === 'needs_info') {
         const note = document.createElement('p');
         note.className = 'field-hint';
-        note.textContent = 'Редакция запросила уточнения. Свяжитесь с редакцией через Telegram-канал.';
+        note.textContent = item.moderator_note || 'Редакция запросила уточнения. Если в сообщении нет подробностей, свяжитесь с редакцией через Telegram-канал.';
         card.append(note);
       }
       list.append(card);
