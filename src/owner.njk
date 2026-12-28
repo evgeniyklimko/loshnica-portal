@@ -229,6 +229,7 @@ permalink: /owner/index.html
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         const messages = {
+          authentication_required: "Сессия завершилась. Войдите через Telegram и повторите действие.",
           invalid_title: "Заголовок должен содержать от 5 до 120 символов.",
           invalid_body: "Описание должно содержать от 20 до 5000 символов.",
           invalid_status_transition: "Такое изменение статуса сейчас недоступно."
