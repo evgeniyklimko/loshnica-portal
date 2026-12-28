@@ -209,3 +209,13 @@ jobs:
           grep -Fq 'comment_moderation_audit' 'functions/api/admin/comments/[id].js'
           grep -Fq 'getCommunityModerator' functions/api/admin/comment-reports.js
           grep -Fq 'report_dismissed' 'functions/api/admin/comment-reports/[id].js'
+
+          node --check functions/api/admin/comment-reports.js
+          node --check 'functions/api/admin/comment-reports/[id].js'
+          grep -Fq 'data-comment-action' src/_includes/post.njk
+          grep -Fq '/reports' src/_includes/post.njk
+          grep -Fq 'comment-depth-' src/_includes/post.njk
+          grep -Fq 'comment-reports-list' src/comments-moderation.njk
+          grep -Fq 'published-comments-list' src/comments-moderation.njk
+          grep -Fq '/api/admin/comment-reports' src/comments-moderation.njk
+          grep -Fq '.comment-report-quote' assets/site.css
