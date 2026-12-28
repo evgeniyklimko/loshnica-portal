@@ -175,6 +175,7 @@ permalink: /rides/index.html
         choice.classList.toggle('is-selected', selected);
         choice.setAttribute('aria-pressed', String(selected));
       });
+      if (signedIn) form.hidden = false;
       const panel = document.getElementById('ride-form-panel');
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (!signedIn) {
@@ -596,9 +597,10 @@ permalink: /rides/index.html
       }
       if (!response.ok) throw new Error('Не удалось проверить авторизацию. Попробуйте позже.');
       signedIn = true;
-      accountState.textContent = 'Вы вошли как ' + data.user.display_name + '. После отправки поездка попадёт на проверку.';
-      form.hidden = false;
       const requestedMode = new URLSearchParams(location.search).get('new');
+      form.hidden = requestedMode !== 'driver' && requestedMode !== 'passenger';
+      accountState.textContent = 'Вы вошли как ' + data.user.display_name + '. ' +
+        (form.hidden ? 'Выберите выше, едете ли вы за рулём или ищете машину.' : 'После отправки поездка попадёт на проверку.');
       if (requestedMode === 'driver' || requestedMode === 'passenger') {
         rideModeSelect.value = requestedMode;
         rideModeSelect.dispatchEvent(new Event('change', { bubbles: true }));
