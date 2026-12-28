@@ -219,3 +219,20 @@ jobs:
           grep -Fq 'published-comments-list' src/comments-moderation.njk
           grep -Fq '/api/admin/comment-reports' src/comments-moderation.njk
           grep -Fq '.comment-report-quote' assets/site.css
+
+          # Authorization, ownership and state-transition guards for comment workflows
+          grep -Fq 'u.status = \'active\'' functions/_lib/session.js
+          grep -Fq 'if (!isSameOrigin(request))' functions/api/comments.js
+          grep -Fq 'if (!user) return json({ error: "authentication_required" }, 401)' functions/api/comments.js
+          grep -Fq 'parent.depth) >= 2' functions/api/comments.js
+          grep -Fq 'status = \'published\' AND hidden_at IS NULL' functions/api/comments.js
+          grep -Fq 'report_already_pending' 'functions/api/comments/[id]/reports.js'
+          grep -Fq 'cannot_report_own_comment' 'functions/api/comments/[id]/reports.js'
+          grep -Fq 'ALLOWED_REASONS' 'functions/api/comments/[id]/reports.js'
+          grep -Fq 'community_moderator_revoked_at' functions/_lib/community-moderator.js
+          grep -Fq 'invalid_status_transition' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'cannot_moderate_own_comment' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'await env.DB.batch(statements)' 'functions/api/admin/comments/[id].js'
+          grep -Fq 'cannot_review_own_comment_report' 'functions/api/admin/comment-reports/[id].js'
+          grep -Fq 'await env.DB.batch([' 'functions/api/admin/comment-reports/[id].js'
+          grep -Fq 'comment_moderation_audit' 'functions/api/admin/comment-reports/[id].js'
