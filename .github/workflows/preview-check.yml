@@ -57,6 +57,9 @@ jobs:
           done
           grep -q "Управление вакансиями" _site/owner/index.html
           grep -Fq "Добавить первое объявление" _site/owner/index.html
+          grep -Fq "owner-jobs-summary" _site/owner/index.html
+          grep -Fq '["На модерации", totals.pending]' _site/owner/index.html
+          grep -Fq ".owner-jobs-summary" assets/site.css
           grep -Fq 'addLink.href = "#submit-form"' src/owner.njk
           grep -q 'CACHE_NAME = CACHE_PREFIX + "v8"' _site/sw.js
           grep -q 'window.confirm(message)' _site/owner/index.html
