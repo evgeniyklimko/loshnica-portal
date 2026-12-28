@@ -227,6 +227,8 @@
 - Временные адреса вида `<deployment-id>.loshnica.pages.dev` не используются как callback. Для ветки владельческой панели helper использует системную переменную Pages `CF_PAGES_BRANCH` и перенаправляет любой deployment URL этой ветки на стабильный branch alias; другие Preview-ветки продолжают использовать общий канонический origin.
 - Для проверки владельческой Preview-ветки в Telegram Login / BotFather должны быть заранее добавлены два точных Allowed URLs: `https://feature-admin-vacancy-manage.loshnica.pages.dev` и `https://feature-admin-vacancy-manage.loshnica.pages.dev/api/auth/telegram/callback`.
 - Критерии приёмки: Production и общая Preview-конфигурация остаются без изменений; state cookie доступна callback на владельческом branch alias; вход с временного deployment URL перенаправляется на соответствующий канонический origin.
+- Telegram OIDC поддерживает необязательный `return_to`: только относительный путь на том же origin, без перехода на auth endpoints. Путь сохраняется в короткоживущей HttpOnly cookie и проверяется повторно в callback; при некорректном значении используется `/submit/`. После входа добавляется `login=ok`, исходные параметры страницы сохраняются.
+- На странице `/rides/` выбор водителя или пассажира задаёт безопасный `return_to` с выбранной ролью. После входа пользователь возвращается к форме поездки с уже выбранным типом, вместо перехода на форму новости.
 
 
 ### 3.4. Аватары участников из Telegram
