@@ -43,12 +43,12 @@ export async function onRequestPatch({ request, env, params }) {
       }
 
       const conversationId = crypto.randomUUID();
-      const batch = await env.DB.batch([
+      await env.DB.batch([
         env.DB.prepare(
           "UPDATE ride_requests SET status = 'accepted', responded_at = CURRENT_TIMESTAMP, " +
           "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending' AND EXISTS " +
           "(SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ? " +
-          "AND rides.status = 'active' AND rides.expires_at > CURRENT_TIMESTAMP)"
+          "AND rides.status = 'active' AND datetime(rides.expires_at) > CURRENT_TIMESTAMP)"
         ).bind(row.id, user.id),
         env.DB.prepare(
           "INSERT INTO ride_conversations " +
@@ -64,9 +64,6 @@ export async function onRequestPatch({ request, env, params }) {
           "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
         )
       ]);
-      if ((batch?.[2]?.results?.[0]?.[Object.keys(batch[2].results[0] || {})[0]] ?? 1) !== 1) {
-        return json({ error: "acceptance_failed" }, 503);
-      }
       return json({ ok: true, status: "accepted", conversation_id: conversationId });
     }
 
@@ -76,7 +73,7 @@ export async function onRequestPatch({ request, env, params }) {
     if (!["pending", "accepted"].includes(row.status)) {
       return json({ error: "invalid_status_transition" }, 409);
     }
-    const batch = await env.DB.batch([
+    await env.DB.batch([
       env.DB.prepare(
         "UPDATE ride_requests SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP " +
         "WHERE id = ? AND status IN ('pending', 'accepted') AND " +
