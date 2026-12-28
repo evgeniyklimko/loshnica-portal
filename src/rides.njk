@@ -352,7 +352,7 @@ permalink: /rides/index.html
       items.forEach(item => {
         const card = document.createElement('article');
         card.className = 'ride-card ride-conversation-card';
-        card.append(make('div','ride-card-meta',item.status === 'confirmed' ? 'Договорённость подтверждена' : item.status === 'active' ? 'Переписка открыта' : 'Диалог закрыт'));
+        card.append(make('div','ride-card-meta',item.status === 'confirmed' ? 'Договорённость подтверждена' : item.status === 'active' ? 'Переписка открыта' : item.status === 'completed' ? 'Поездка состоялась' : item.status === 'no_show' ? 'Поездка не состоялась' : 'Диалог закрыт'));
         card.append(make('h3','',item.origin + ' → ' + item.destination));
         card.append(make('p','ride-details','Собеседник: ' + item.other_name));
         card.append(make('p','ride-conversation-preview',item.last_message || 'Пока нет сообщений'));
