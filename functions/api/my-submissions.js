@@ -81,7 +81,8 @@ export async function onRequestPatch({ request, env }) {
           "SELECT ?, s.id, 'author', ?, 'edited', 'Автор изменил материал, отправлен повторно на модерацию' " +
           "FROM submissions s WHERE s.id = ? AND s.author_id = ? " +
           "AND s.status = 'pending' AND s.updated_at = ? AND changes() = 1"
-        ).bind(crypto.randomUUID(), user.id, id, user.id, now)
+        ).bind(crypto.randomUUID(), user.id, id, user.id, now),
+        env.DB.prepare("SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END")
       ]);
       if ((results?.[0]?.meta?.changes ?? 0) !== 1) {
         const existing = await env.DB.prepare("SELECT status FROM submissions WHERE id = ? AND author_id = ?")
@@ -110,7 +111,8 @@ export async function onRequestPatch({ request, env }) {
         "SELECT ?, s.id, 'author', ?, 'archived', 'Автор снял материал' " +
         "FROM submissions s WHERE s.id = ? AND s.author_id = ? " +
         "AND s.status = 'archived' AND s.updated_at = ? AND changes() = 1"
-      ).bind(crypto.randomUUID(), user.id, id, user.id, now)
+      ).bind(crypto.randomUUID(), user.id, id, user.id, now),
+      env.DB.prepare("SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END")
     ]);
 
     if ((results?.[0]?.meta?.changes ?? 0) !== 1) {
