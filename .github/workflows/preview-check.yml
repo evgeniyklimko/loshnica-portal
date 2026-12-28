@@ -163,3 +163,14 @@ jobs:
           grep -Fq '@media(max-width:760px){.account-materials' assets/site.css
           grep -Fq 'До звания «Почётный житель» осталось опубликованных материалов' src/account.njk
           grep -Fq '/api/my-submissions' src/account.njk
+
+          grep -Fq 'notifications-page' src/notifications.njk
+          grep -Fq 'notifications-actions' src/notifications.njk
+          grep -Fq '.notifications-page .notification-card.is-unread' assets/site.css
+          grep -Fq 'rides-page' src/rides.njk
+          grep -Fq '<strong>Еду за рулём</strong>' src/rides.njk
+          grep -Fq '<strong>Ищу попутчика</strong>' src/rides.njk
+          grep -Fq '.rides-page .ride-choice[aria-pressed=true]' assets/site.css
+          grep -Fq '.rides-page .rides-filters' assets/site.css
+          grep -Fq 'moderation-users-panel' src/moderation.njk
+          grep -Fq '.moderation-page .moderation-users-panel' assets/site.css
