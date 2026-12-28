@@ -58,7 +58,7 @@ export async function onRequestPatch({ request, env }) {
     if (place.length > 120) return json({ error: "field_too_long" }, 400);
     if (eventDate) {
       const parsed = new Date(eventDate + "T00:00:00Z");
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== eventDate) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== eventDate) {
         return json({ error: "invalid_event_date" }, 400);
       }
     }
