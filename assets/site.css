@@ -36,6 +36,7 @@
 .moderation-card textarea{display:block;width:100%;padding:12px;border:1px solid #cbd8cd;border-radius:12px;font:inherit;font-size:16px;resize:vertical}
 .moderation-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.moderation-actions button{font:inherit;cursor:pointer}
 .moderation-feedback{color:var(--rust);font-size:.9rem}
+.owner-job-edit{display:grid;gap:4px;margin-top:18px}.owner-job-edit input,.owner-job-edit textarea{display:block;width:100%;min-height:48px;padding:12px 14px;border:1px solid #cbd8cd;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}.owner-job-edit textarea{min-height:120px;resize:vertical}.owner-job-edit input:focus,.owner-job-edit textarea:focus{outline:3px solid #b9d1bd;outline-offset:1px;border-color:var(--green)}
 @media(max-width:600px){.moderation-card dl{grid-template-columns:1fr}.moderation-actions{display:grid;grid-template-columns:1fr}.moderation-actions button{width:100%;min-height:48px}}
 
 .account-panel{margin:22px 0;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:#fff}
