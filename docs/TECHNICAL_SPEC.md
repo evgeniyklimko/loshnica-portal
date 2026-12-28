@@ -220,11 +220,13 @@
 
 ## 8. Надёжность входа в Telegram на Preview
 
-- Начало OAuth/OIDC-входа всегда должно выполняться на каноническом origin, заданном в `PUBLIC_ORIGIN` для соответствующей среды.
-- Если пользователь открыл временный URL конкретной сборки Cloudflare Pages, маршрут `/api/auth/telegram/start` перенаправляет его на тот же путь и с теми же параметрами на канонический Preview/Production origin до создания `state` cookie.
-- Это предотвращает несовпадение домена cookie и callback при входе с временных адресов отдельных сборок.
-- Не использовать URL вида `<deployment-id>.loshnica.pages.dev` для повторного тестирования авторизации. Для Preview использовать `https://feature-rides-v1.loshnica.pages.dev`; Production остаётся `https://loshnica.pages.dev`.
-- Критерии приёмки: вход, начатый с канонического Preview URL и с временного deployment URL, завершается на каноническом origin; state cookie доступна callback; Production и его настройки не меняются при тестировании Preview.
+- Production использует канонический origin из `PUBLIC_ORIGIN`; для текущего Production это `https://loshnica.pages.dev`.
+- Общий Preview других веток продолжает использовать канонический origin `https://feature-rides-v1.loshnica.pages.dev`, заданный в Preview `PUBLIC_ORIGIN`.
+- Для ветки панели владельца `feature/admin-vacancy-management` действует изолированный Preview origin `https://feature-admin-vacancy-manage.loshnica.pages.dev`. Он явно распознаётся серверным helper `functions/_lib/public-origin.js` и используется только при точном совпадении origin запроса.
+- Для этой ветки начало входа, callback, обмен authorization code и возврат в личный кабинет остаются на одном и том же branch alias. Это сохраняет state cookie на том же host и не меняет общий Preview `PUBLIC_ORIGIN`.
+- Временные адреса вида `<deployment-id>.loshnica.pages.dev` не используются как callback. Если вход начат с такого адреса, он перенаправляется на соответствующий канонический origin.
+- Для проверки владельческой Preview-ветки в Telegram Login / BotFather должны быть заранее добавлены два точных Allowed URLs: `https://feature-admin-vacancy-manage.loshnica.pages.dev` и `https://feature-admin-vacancy-manage.loshnica.pages.dev/api/auth/telegram/callback`.
+- Критерии приёмки: Production и общая Preview-конфигурация остаются без изменений; state cookie доступна callback на владельческом branch alias; вход с временного deployment URL перенаправляется на соответствующий канонический origin.
 
 
 ### 3.4. Аватары участников из Telegram
