@@ -65,20 +65,30 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const id = crypto.randomUUID();
-    const inserted = await env.DB.prepare(
-      "INSERT INTO ride_requests (id, ride_id, requester_id, requested_seats, message) " +
-      "SELECT ?, r.id, ?, ?, ? FROM rides r " +
-      "WHERE r.id = ? AND r.author_id <> ? AND r.status = 'active' " +
-      "AND datetime(r.expires_at) > CURRENT_TIMESTAMP " +
-      "AND ((r.mode = 'driver' AND (r.seats - COALESCE((SELECT SUM(rrc.requested_seats) " +
-      "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
-      "WHERE cc.ride_id = r.id AND cc.status = 'confirmed'), 0)) >= ?) " +
-      "OR (r.mode = 'passenger' AND ? >= r.seats AND NOT EXISTS (" +
-      "SELECT 1 FROM ride_conversations matched WHERE matched.ride_id = r.id AND matched.status = 'confirmed'))) " +
-      "AND (SELECT COUNT(*) FROM ride_requests WHERE requester_id = ? " +
-      "AND created_at >= datetime('now', '-1 hour')) < 5"
-    ).bind(id, user.id, seats, message, rideId, user.id, seats, seats, user.id).run();
-    if ((inserted.meta?.changes ?? 0) !== 1) {
+    const inserted = await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO ride_requests (id, ride_id, requester_id, requested_seats, message) " +
+        "SELECT ?, r.id, ?, ?, ? FROM rides r " +
+        "WHERE r.id = ? AND r.author_id <> ? AND r.status = 'active' " +
+        "AND datetime(r.expires_at) > CURRENT_TIMESTAMP " +
+        "AND ((r.mode = 'driver' AND (r.seats - COALESCE((SELECT SUM(rrc.requested_seats) " +
+        "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
+        "WHERE cc.ride_id = r.id AND cc.status = 'confirmed'), 0)) >= ?) " +
+        "OR (r.mode = 'passenger' AND ? >= r.seats AND NOT EXISTS (" +
+        "SELECT 1 FROM ride_conversations matched WHERE matched.ride_id = r.id AND matched.status = 'confirmed'))) " +
+        "AND (SELECT COUNT(*) FROM ride_requests WHERE requester_id = ? " +
+        "AND created_at >= datetime('now', '-1 hour')) < 5"
+      ).bind(id, user.id, seats, message, rideId, user.id, seats, seats, user.id),
+      env.DB.prepare(
+        "INSERT INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
+        "SELECT ?, r.author_id, ?, 'ride_request', 'ride_request', rr.id, 'Новый отклик на поездку', " +
+        "r.origin || ' → ' || r.destination, 'ride_request:' || rr.id " +
+        "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
+        "WHERE rr.id = ? AND r.author_id <> ? AND changes() = 1"
+      ).bind(crypto.randomUUID(), user.id, id, user.id),
+      env.DB.prepare("SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END")
+    ]);
+    if ((inserted?.[0]?.meta?.changes ?? 0) !== 1) {
       const ride = await env.DB.prepare(
         "SELECT id, author_id, status, expires_at, seats FROM rides WHERE id = ?"
       ).bind(rideId).first();
