@@ -51,11 +51,14 @@ permalink: /moderation/comments/index.html
         link.href = item.post_path;
         link.textContent = 'Открыть публикацию';
         card.append(link);
+        const noteLabel = make('label', 'comment-moderation-note-label', 'Заметка редакции (необязательно)');
         const note = document.createElement('textarea');
         note.rows = 2;
         note.maxLength = 1000;
-        note.placeholder = 'Заметка редакции (необязательно)';
-        card.append(note);
+        note.placeholder = 'Например, причина отклонения или внутреннее пояснение';
+        note.setAttribute('aria-label', 'Заметка редакции к комментарию');
+        noteLabel.append(note);
+        card.append(noteLabel);
         const actions = document.createElement('div');
         actions.className = 'moderation-actions comment-moderation-actions';
         const publish = make('button', 'btn', 'Показать');
