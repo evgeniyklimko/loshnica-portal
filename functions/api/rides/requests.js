@@ -71,7 +71,10 @@ export async function onRequestPost({ request, env }) {
       "SELECT ?, r.id, ?, ?, ? FROM rides r " +
       "WHERE r.id = ? AND r.author_id <> ? AND r.status = 'active' " +
       "AND datetime(r.expires_at) > CURRENT_TIMESTAMP " +
-      "AND ((r.mode = 'driver' AND r.seats >= ?) OR (r.mode = 'passenger' AND ? >= r.seats))"
+      "AND ((r.mode = 'driver' AND (r.seats - COALESCE((SELECT SUM(rrc.requested_seats) " +
+      "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
+      "WHERE cc.ride_id = r.id AND cc.status = 'confirmed'), 0)) >= ?) " +
+      "OR (r.mode = 'passenger' AND ? >= r.seats))"
     ).bind(id, user.id, seats, message, rideId, user.id, seats, seats).run();
     if ((inserted.meta?.changes ?? 0) !== 1) {
       const ride = await env.DB.prepare(
