@@ -30,13 +30,13 @@ permalink: /account/index.html
       <div><p class="eyebrow">ИСТОРИЯ ОТПРАВЛЕНИЙ</p><h2>Мои материалы</h2></div>
       <span id="materials-count" class="field-hint"></span>
     </div>
-    <div class="actions" id="materials-filters" aria-label="Фильтр материалов" hidden>
+    <div class="actions account-filters" id="materials-filters" aria-label="Фильтр материалов" hidden>
       <button class="btn" type="button" data-filter="active" aria-pressed="true">Текущие</button>
       <button class="btn ghost" type="button" data-filter="archived" aria-pressed="false">Архив</button>
       <button class="btn ghost" type="button" data-filter="all" aria-pressed="false">Все</button>
     </div>
     <div id="materials-state" class="empty">Сначала войдите через Telegram.</div>
-    <div id="materials-list" class="cards"></div>
+    <div id="materials-list" class="cards account-materials"></div>
   </section>
 </div>
 
@@ -129,17 +129,17 @@ permalink: /account/index.html
         : 'Вы пока ничего не отправляли. Можно начать с первой новости или объявления.';
     items.forEach(item => {
       const card = document.createElement('article');
-      card.className = 'card card-content';
+      card.className = 'card card-content account-material-card';
       const heading = document.createElement('h3');
       heading.textContent = item.title;
       const category = document.createElement('p');
-      category.className = 'field-hint';
+      category.className = 'account-material-category';
       category.textContent = item.category;
       const status = document.createElement('p');
-      status.className = 'field-hint';
+      status.className = 'account-material-status';
       status.textContent = 'Статус: ' + (statusLabels[item.status] || 'В обработке');
       const date = document.createElement('p');
-      date.className = 'field-hint';
+      date.className = 'account-material-date';
       date.textContent = 'Отправлено: ' + formatDate(item.created_at);
       const details = document.createElement('p');
       details.className = 'field-hint';
