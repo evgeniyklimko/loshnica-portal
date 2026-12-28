@@ -146,3 +146,7 @@
 .account-photo-tools .btn{width:100%;min-height:48px;font-size:.92rem}
 @media(max-width:760px){.account-materials{grid-template-columns:1fr}.account-material-card{padding:18px}.account-material-card .actions{display:grid;grid-template-columns:1fr}.account-material-card .actions .btn{width:100%}}
 @media(max-width:420px){.account-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.account-filters .btn{min-width:0;width:100%;padding-inline:8px}.account-photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.account-refresh{margin-left:auto}
+@media(max-width:760px){.account-refresh{margin-left:0}}
+@media(max-width:420px){.account-refresh{grid-column:1/-1}}
