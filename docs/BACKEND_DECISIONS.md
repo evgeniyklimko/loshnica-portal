@@ -4,7 +4,7 @@ Updated: 27 December 2026. This note supplements docs/TECHNICAL_SPEC.md.
 
 ## Decision
 
-Keep the existing Eleventy + Cloudflare Pages site. Add Pages Functions for server-side routes, D1 for structured application data, and R2 for user photographs. Do not migrate the project to Workers or another CMS.
+Keep the existing Eleventy + Cloudflare Pages site. Add Pages Functions for server-side routes, D1 for structured application data, and Workers KV for user photographs. Do not migrate the project to Workers or another CMS.
 
 ### Authentication
 
@@ -48,15 +48,18 @@ The Pages Wrangler config uses separate D1 bindings:
 
 The health endpoint is GET /api/health. It reveals only readiness flags and a table count, never identifiers or user data. Telegram OIDC routes are implemented at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. They require TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET in Pages Preview and Production. These credentials have not yet been configured, so login has not been tested end-to-end.
 
-## R2 status
+## Photo storage: Workers KV
 
-R2 is not yet enabled for this account. The Cloudflare API reports that R2 must first be enabled through the Dashboard. No bucket or paid subscription has been created.
+R2 is deliberately not used. User photographs are stored in a dedicated Workers KV namespace for the Preview environment: `loshnica-uploads-preview` (namespace ID `7996b454193c48c3b9b32e56ed94b015`). The namespace is bound as `UPLOADS` only in the Preview environment through `wrangler.jsonc`. Production has no photo-storage binding and remains unchanged until Preview is tested and the owner approves release.
 
-R2 is required before accepting photo uploads. Once enabled, create a private bucket for user uploads; do not make the bucket public. Store original photos under random object keys, remove EXIF metadata, create safe derivatives, and only expose images after manual publication.
+Workers KV is available on Cloudflare Workers Free. Current published allowance: 1 GB stored per namespace, 1,000 writes/deletes per day, 100,000 reads per day, and a 25 MiB maximum value. The form continues to limit each photo to 8 MiB and each submission to five photos. Exceeding a free allowance causes operations to fail rather than silently switching to a paid tier. KV is eventually consistent across locations, so a newly uploaded photo may take time to appear at a different edge location; the application uses unique object keys and does not rely on overwriting an existing key.
 
-Official docs: https://developers.cloudflare.com/r2/pricing/
+D1 stores photo metadata and object keys. KV stores the sanitized image bytes. The namespace is not exposed publicly. Pending photos are returned only by the authenticated moderator endpoint after checking the submission status; the public photo endpoint serves bytes only when the submission is published and the author account is active. EXIF/XMP/IPTC metadata is removed before storage.
 
-The published free allowance for R2 Standard is 10 GB-month storage, 1 million Class A requests and 10 million Class B requests per month, with free egress. Cloudflare announced a Standard storage price change for new pay-as-you-go subscriptions beginning 1 January 2027; usage above the free allowance is billable.
+Official docs:
+- https://developers.cloudflare.com/kv/platform/limits/
+- https://developers.cloudflare.com/kv/platform/pricing/
+- https://developers.cloudflare.com/pages/functions/bindings/
 
 ## Abuse protection and request limits
 
@@ -75,9 +78,9 @@ Official docs:
 
 ## What is not enabled yet
 
-- R2 is not enabled for this account, so no private upload bucket or R2 binding exists yet.
+- R2 is intentionally not used. The Preview Workers KV namespace is provisioned and bound; Production has no photo-storage binding.
 - Telegram OIDC Client ID/Secret are not configured. The owner must configure the bot's Allowed URLs and add the credentials to Cloudflare Pages.
-- The submission POST endpoint is implemented but intentionally returns a not-ready response until the private R2 binding is added.
+- The submission POST endpoint is enabled in Preview when the private Workers KV binding, Telegram credentials and Turnstile secret are present.
 - The moderation queue is at /moderation/; admin API requires ADMIN_TELEGRAM_SUBJECT, which must be set after the owner completes Telegram login.
 - Public approved materials are served through /community/ and the /api/community endpoint; private photos are served only after publication.
 - No user data has been collected and no user material is published automatically.
