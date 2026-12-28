@@ -2,6 +2,11 @@
 -- Legacy users.badge remains untouched for a safe, non-destructive transition.
 ALTER TABLE users ADD COLUMN participant_type TEXT NOT NULL DEFAULT 'Гость'
   CHECK (participant_type IN ('Гость', 'Житель Лошницы'));
+ALTER TABLE users ADD COLUMN honorary_resident_awarded_at TEXT;
+-- Backfill only participants who already meet the published-material threshold.
+UPDATE users SET honorary_resident_awarded_at = CURRENT_TIMESTAMP
+WHERE honorary_resident_awarded_at IS NULL
+  AND (SELECT COUNT(*) FROM submissions s WHERE s.author_id = users.id AND s.status = 'published') >= 5;
 
 -- A moderator can be revoked by the site administrator without deleting
 -- the earned honorary-resident recognition.
