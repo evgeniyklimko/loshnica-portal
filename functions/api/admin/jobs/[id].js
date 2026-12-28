@@ -48,7 +48,7 @@ export async function onRequestPatch({ request, env, params }) {
   }
   if (has(body, "event_date")) {
     const eventDate = body.event_date === null ? "" : typeof body.event_date === "string" ? body.event_date.trim() : "__invalid__";
-    if (eventDate && (!/^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate) || Number.isNaN(new Date(eventDate + "T00:00:00Z").getTime()) || new Date(eventDate + "T00:00:00Z").toISOString().slice(0, 10) !== eventDate)) {
+    if (eventDate && (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || Number.isNaN(new Date(eventDate + "T00:00:00Z").getTime()) || new Date(eventDate + "T00:00:00Z").toISOString().slice(0, 10) !== eventDate)) {
       return json({ error: "invalid_event_date" }, 400);
     }
     if (eventDate === "__invalid__") return json({ error: "invalid_event_date" }, 400);
