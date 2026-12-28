@@ -39,7 +39,9 @@ export async function onRequestPost({ request, env }) {
   if (parsed.error) return json({ error: "invalid_ride", message: parsed.error }, 400);
   const token = cleanText(body.turnstile_token, 4096);
   const hostname = new URL(request.url).hostname;
-  const previewTestMode = hostname === "feature-rides-v1.loshnica.pages.dev" &&
+  const previewTestMode = hostname.split(".").length === 3 &&
+    hostname.endsWith(".loshnica.pages.dev") &&
+    hostname !== "loshnica.pages.dev" &&
     env.ALLOW_PREVIEW_TEST_SUBMISSIONS === "true";
   const passed = previewTestMode || (env.TURNSTILE_SECRET_KEY && await verifyTurnstile(
     token, env.TURNSTILE_SECRET_KEY, request.headers.get("cf-connecting-ip"),
