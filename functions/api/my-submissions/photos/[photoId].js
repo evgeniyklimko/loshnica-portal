@@ -1,5 +1,5 @@
-import { json } from "../../../../_lib/auth.js";
-import { getSessionUser } from "../../../../_lib/session.js";
+import { json } from "../../../_lib/auth.js";
+import { getSessionUser } from "../../../_lib/session.js";
 
 export async function onRequestGet({ env, params, request }) {
   if (!env.DB || !env.UPLOADS) return json({ error: "service_not_ready" }, 503);
