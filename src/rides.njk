@@ -33,7 +33,7 @@ permalink: /rides/index.html
         <label class="field-label">Дата и время
           <input name="departure" type="datetime-local" required>
         </label>
-        <label class="field-label">Свободные места
+        <label class="field-label">Мест или пассажиров
           <input name="seats" type="number" min="1" max="8" value="1" required>
         </label>
         <label class="field-label">Оплата
@@ -131,6 +131,7 @@ permalink: /rides/index.html
     if (item.child_seat) details.push('Детское кресло');
     if (item.pets) details.push('Животные');
     if (item.parcel) details.push('Посылка');
+    if (item.recurrence === 'weekdays') details.push('Повторяется по будням');
     card.append(make('p','ride-details',details.join(' · ')));
     card.append(make('p','ride-author',(item.author_name || 'Участник') + (item.author_badge ? ' · ' + item.author_badge : '')));
     if (item.contact) {
