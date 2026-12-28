@@ -43,6 +43,23 @@ permalink: /jobs/index.html
     if (value !== undefined) node.textContent = value;
     return node;
   };
+  const makeAuthor = item => {
+    const author = make("div", "community-card-author community-author");
+    if (item.author_avatar) {
+      const avatar = make("img", "community-author-avatar");
+      avatar.src = item.author_avatar;
+      avatar.alt = "";
+      avatar.loading = "lazy";
+      avatar.referrerPolicy = "no-referrer";
+      author.append(avatar);
+    } else {
+      const fallback = make("span", "community-author-avatar community-author-fallback",
+        (item.author_name || "Ч").trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toLocaleUpperCase("ru-RU") || "Ч");
+      author.append(fallback);
+    }
+    author.append(make("span", "", (item.author_name || "Участник") + (item.author_badge ? " · " + item.author_badge : "")));
+    return author;
+  };
   let cards = [];
 
   function applySearch() {
@@ -78,7 +95,7 @@ permalink: /jobs/index.html
         const meta = make("div", "community-card-meta");
         meta.append(make("span", "", item.category || "Материал"), make("time", "", formatDate(item.published_at)));
         const title = make("h3", "", item.title || "");
-        const author = make("p", "community-card-author", (item.author_name || "Участник") + (item.author_badge ? " · " + item.author_badge : ""));
+        const author = makeAuthor(item);
         card.append(meta, title, author);
 
         const photoIds = String(item.photo_ids || "").split(",").filter(Boolean);
