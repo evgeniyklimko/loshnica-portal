@@ -27,7 +27,8 @@ export async function onRequestGet({ request, env }) {
         direction: requester_id === user.id ? "outgoing" : "incoming",
         can_respond: author_id === user.id && item.status === "pending",
         can_cancel: (requester_id === user.id || author_id === user.id) &&
-          ["pending", "accepted"].includes(item.status)
+          ["pending", "accepted"].includes(item.status) &&
+          ["active", "confirmed", null].includes(item.conversation_status)
       };
     });
     return json({ items });
