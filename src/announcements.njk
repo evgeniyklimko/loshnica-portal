@@ -1,7 +1,7 @@
 ---
 layout: layout.njk
 title: Объявления
-description: Полезные сообщения, предложения и информация для жителей Лошницы.
+description: Объявления жителей Лошницы, полезные предложения и вещи, которые отдают бесплатно.
 permalink: /announcements/index.html
 ---
 <div class="wrap page">
@@ -18,6 +18,14 @@ permalink: /announcements/index.html
     </div>
   </section>
   {% endif %}
+  <section class="listing-section giveaway-section" aria-labelledby="free-giveaways-title">
+    <p class="eyebrow">БЕЗ ОПЛАТЫ</p>
+    <h2 id="free-giveaways-title">Отдам бесплатно</h2>
+    <p class="field-hint">Вещи, мебель, книги, одежда и другие полезные предметы, которыми жители готовы поделиться без оплаты. Условия передачи автор указывает в описании.</p>
+    <label class="listing-search-label" for="free-giveaways-search">Найти по названию, описанию или месту</label>
+    <input class="listing-search" id="free-giveaways-search" type="search" placeholder="Например, стул, книги, самовывоз" autocomplete="off">
+    <div class="community-feed" id="free-giveaways-feed" aria-live="polite"><p class="empty">Загружаем предложения…</p></div>
+  </section>
   <section class="listing-section" aria-labelledby="resident-announcements-title">
     <h2 id="resident-announcements-title">Объявления жителей</h2>
     <p class="field-hint">Публикуются только материалы, прошедшие модерацию. Контакт, указанный автором только для редакции, здесь не показывается.</p>
@@ -27,6 +35,80 @@ permalink: /announcements/index.html
   </section>
   <p class="section"><a class="btn" href="/submit/">Разместить объявление</a></p>
 </div>
+<script>
+(() => {
+  const feed = document.getElementById("free-giveaways-feed");
+  const search = document.getElementById("free-giveaways-search");
+  const emptyText = "Пока никто ничего не отдаёт бесплатно. Будьте первым, кто поделится полезной вещью!";
+  const formatDate = value => {
+    if (!value) return "";
+    const date = new Date(value.replace(" ", "T") + (value.endsWith("Z") ? "" : "Z"));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+  };
+  const make = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  };
+  let cards = [];
+  function applySearch() {
+    const query = search.value.trim().toLocaleLowerCase("ru");
+    let visible = 0;
+    for (const card of cards) {
+      const match = !query || card.dataset.search.includes(query);
+      card.hidden = !match;
+      if (match) visible++;
+    }
+    const empty = document.getElementById("free-giveaways-feed-empty");
+    if (empty) empty.hidden = visible !== 0;
+  }
+  async function load() {
+    try {
+      const response = await fetch("/api/community?category=" + encodeURIComponent("Отдам бесплатно"), { credentials: "same-origin", cache: "no-store" });
+      if (!response.ok) throw new Error("Пока не удалось загрузить объявления.");
+      const data = await response.json();
+      const items = data.items || [];
+      if (!items.length) { feed.replaceChildren(make("p", "empty", emptyText)); return; }
+      const fragment = document.createDocumentFragment();
+      for (const item of items) {
+        const card = make("article", "community-card resident-listing");
+        card.dataset.search = [item.title, item.body, item.place, item.author_name].filter(Boolean).join(" ").toLocaleLowerCase("ru");
+        const meta = make("div", "community-card-meta");
+        meta.append(make("span", "", item.category || "Материал"), make("time", "", formatDate(item.published_at)));
+        card.append(meta, make("h3", "", item.title || ""));
+        card.append(make("p", "community-card-author", (item.author_name || "Участник") + (item.author_badge ? " · " + item.author_badge : "")));
+        const photoIds = String(item.photo_ids || "").split(",").filter(Boolean);
+        if (photoIds.length) {
+          const photos = make("div", "community-card-photos");
+          for (const photoId of photoIds) {
+            const image = make("img");
+            image.src = "/api/community/photos/" + encodeURIComponent(photoId);
+            image.alt = "Фотография к объявлению";
+            image.loading = "lazy";
+            photos.append(image);
+          }
+          card.append(photos);
+        }
+        card.append(make("p", "community-card-body", item.body || ""));
+        if (item.place) card.append(make("p", "community-card-place", "Место: " + item.place));
+        fragment.append(card);
+        cards.push(card);
+      }
+      feed.replaceChildren(fragment);
+      const empty = make("p", "empty", "По вашему запросу ничего не найдено.");
+      empty.id = "free-giveaways-feed-empty";
+      empty.hidden = true;
+      feed.append(empty);
+      applySearch();
+    } catch (error) {
+      feed.replaceChildren(make("p", "empty", error.message || "Публикации временно недоступны."));
+    }
+  }
+  search.addEventListener("input", applySearch);
+  load();
+})();
+</script>
 <script>
 (() => {
   const feed = document.getElementById("resident-announcements-feed");
@@ -44,7 +126,6 @@ permalink: /announcements/index.html
     return node;
   };
   let cards = [];
-
   function applySearch() {
     const query = search.value.trim().toLocaleLowerCase("ru");
     let visible = 0;
@@ -56,31 +137,21 @@ permalink: /announcements/index.html
     const empty = document.getElementById("resident-announcements-feed-empty");
     if (empty) empty.hidden = visible !== 0;
   }
-
   async function load() {
     try {
-      const response = await fetch("/api/community?category=" + encodeURIComponent("Объявление"), {
-        credentials: "same-origin",
-        cache: "no-store"
-      });
+      const response = await fetch("/api/community?category=" + encodeURIComponent("Объявление"), { credentials: "same-origin", cache: "no-store" });
       if (!response.ok) throw new Error("Пока не удалось загрузить объявления.");
       const data = await response.json();
       const items = data.items || [];
-      if (!items.length) {
-        feed.append(make("p", "empty", emptyText));
-        return;
-      }
-
+      if (!items.length) { feed.replaceChildren(make("p", "empty", emptyText)); return; }
       const fragment = document.createDocumentFragment();
       for (const item of items) {
         const card = make("article", "community-card resident-listing");
         card.dataset.search = [item.title, item.body, item.place, item.author_name].filter(Boolean).join(" ").toLocaleLowerCase("ru");
         const meta = make("div", "community-card-meta");
         meta.append(make("span", "", item.category || "Материал"), make("time", "", formatDate(item.published_at)));
-        const title = make("h3", "", item.title || "");
-        const author = make("p", "community-card-author", (item.author_name || "Участник") + (item.author_badge ? " · " + item.author_badge : ""));
-        card.append(meta, title, author);
-
+        card.append(meta, make("h3", "", item.title || ""));
+        card.append(make("p", "community-card-author", (item.author_name || "Участник") + (item.author_badge ? " · " + item.author_badge : "")));
         const photoIds = String(item.photo_ids || "").split(",").filter(Boolean);
         if (photoIds.length) {
           const photos = make("div", "community-card-photos");
@@ -108,7 +179,6 @@ permalink: /announcements/index.html
       feed.replaceChildren(make("p", "empty", error.message || "Публикации временно недоступны."));
     }
   }
-
   search.addEventListener("input", applySearch);
   load();
 })();
