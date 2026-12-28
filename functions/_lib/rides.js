@@ -46,10 +46,17 @@ export function parseRideInput(body) {
 
 export function rideSelectSql(publicOnly = true) {
   return "SELECT r.id, r.mode, r.origin, r.destination, r.via, r.departure_at, r.time_flexible, " +
-    "r.seats, r.fare, r.luggage, r.child_seat, r.pets, r.parcel, " +
+    "CASE WHEN r.mode = 'driver' THEN MAX(0, r.seats - COALESCE((SELECT SUM(rrc.requested_seats) " +
+    "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
+    "WHERE cc.ride_id = r.id AND cc.status = 'confirmed'), 0)) ELSE r.seats END AS seats, " +
+    "r.fare, r.luggage, r.child_seat, r.pets, r.parcel, " +
     (publicOnly ? "CASE WHEN r.contact_public = 1 THEN r.contact ELSE NULL END AS contact, " : "r.contact, ") +
     "r.contact_public, r.recurrence, r.expires_at, " +
-    "CASE WHEN r.status IN ('active', 'full') AND datetime(r.expires_at) <= CURRENT_TIMESTAMP THEN 'expired' ELSE r.status END AS status, r.created_at, " +
+    "CASE WHEN r.status IN ('active', 'full') AND datetime(r.expires_at) <= CURRENT_TIMESTAMP THEN 'expired' " +
+    "WHEN r.mode = 'driver' AND (r.seats - COALESCE((SELECT SUM(rrc.requested_seats) " +
+    "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
+    "WHERE cc.ride_id = r.id AND cc.status = 'confirmed'), 0)) <= 0 THEN 'full' " +
+    "ELSE r.status END AS status, r.created_at, " +
     "u.display_name AS author_name, u.telegram_picture_url AS author_avatar, " +
     "CASE WHEN u.honorary_resident_awarded_at IS NOT NULL THEN 'Почётный житель' ELSE u.participant_type END AS author_badge " +
     "FROM rides r JOIN users u ON u.id = r.author_id ";
