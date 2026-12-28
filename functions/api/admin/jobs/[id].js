@@ -8,7 +8,9 @@ export async function onRequestPatch({ request, env, params }) {
   if (!env.DB || !env.ADMIN_TELEGRAM_SUBJECT || !env.PUBLIC_ORIGIN) {
     return json({ error: "admin_not_configured" }, 503);
   }
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) {
+  let requestOrigin;
+  try { requestOrigin = new URL(request.url).origin; } catch { return json({ error: "origin_not_allowed" }, 403); }
+  if (request.headers.get("origin") !== requestOrigin) {
     return json({ error: "origin_not_allowed" }, 403);
   }
 
@@ -57,9 +59,9 @@ export async function onRequestPatch({ request, env, params }) {
   if (status && !ALLOWED_STATUSES.has(status)) return json({ error: "invalid_status" }, 400);
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 1000) : "";
   if (!fields.length && !status) return json({ error: "nothing_to_update" }, 400);
-  if (note) {
+  if (status || note) {
     fields.push("moderator_note = ?");
-    values.push(note);
+    values.push(note || null);
   }
 
   try {
