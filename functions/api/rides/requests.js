@@ -59,13 +59,6 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    const limit = await env.DB.prepare(
-      "SELECT COUNT(*) AS count FROM ride_requests WHERE requester_id = ? " +
-      "AND created_at >= datetime('now', '-1 hour')"
-    ).bind(user.id).first();
-    if ((limit?.count || 0) >= 5) {
-      return json({ error: "rate_limit", message: "Не более пяти новых откликов в час." }, 429);
-    }
     const id = crypto.randomUUID();
     const inserted = await env.DB.prepare(
       "INSERT INTO ride_requests (id, ride_id, requester_id, requested_seats, message) " +
@@ -76,8 +69,10 @@ export async function onRequestPost({ request, env }) {
       "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
       "WHERE cc.ride_id = r.id AND cc.status = 'confirmed'), 0)) >= ?) " +
       "OR (r.mode = 'passenger' AND ? >= r.seats AND NOT EXISTS (" +
-      "SELECT 1 FROM ride_conversations matched WHERE matched.ride_id = r.id AND matched.status = 'confirmed')))"
-    ).bind(id, user.id, seats, message, rideId, user.id, seats, seats).run();
+      "SELECT 1 FROM ride_conversations matched WHERE matched.ride_id = r.id AND matched.status = 'confirmed'))) " +
+      "AND (SELECT COUNT(*) FROM ride_requests WHERE requester_id = ? " +
+      "AND created_at >= datetime('now', '-1 hour')) < 5"
+    ).bind(id, user.id, seats, message, rideId, user.id, seats, seats, user.id).run();
     if ((inserted.meta?.changes ?? 0) !== 1) {
       const ride = await env.DB.prepare(
         "SELECT id, author_id, status, expires_at, seats FROM rides WHERE id = ?"
@@ -86,6 +81,13 @@ export async function onRequestPost({ request, env }) {
       if (ride.author_id === user.id) return json({ error: "own_ride" }, 409);
       if (ride.status !== "active" || new Date(ride.expires_at).getTime() <= Date.now()) {
         return json({ error: "ride_unavailable" }, 409);
+      }
+      const limit = await env.DB.prepare(
+        "SELECT COUNT(*) AS count FROM ride_requests WHERE requester_id = ? " +
+        "AND created_at >= datetime('now', '-1 hour')"
+      ).bind(user.id).first();
+      if ((limit?.count || 0) >= 5) {
+        return json({ error: "rate_limit", message: "Не более пяти новых откликов в час." }, 429);
       }
       return json({ error: "not_enough_seats" }, 409);
     }
