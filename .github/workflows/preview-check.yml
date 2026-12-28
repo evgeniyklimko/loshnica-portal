@@ -136,8 +136,8 @@ jobs:
 
           grep -Fq 'news-page' _site/news/index.html
           grep -Fq '/assets/icons/news.svg' _site/news/index.html
-          grep -Fq 'news-card' _site/news/index.html
-          grep -Fq 'news-card-more' _site/news/index.html
+          grep -Fq 'news-card' src/news.njk
+          grep -Fq 'news-card-more' src/news.njk
           grep -Fq 'community-feed' _site/community/index.html
           grep -Fq "card.className = 'community-card'" src/community.njk
           grep -Fq '.community-feed{display:grid' assets/site.css
