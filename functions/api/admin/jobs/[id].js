@@ -57,6 +57,10 @@ export async function onRequestPatch({ request, env, params }) {
   if (status && !ALLOWED_STATUSES.has(status)) return json({ error: "invalid_status" }, 400);
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 1000) : "";
   if (!fields.length && !status) return json({ error: "nothing_to_update" }, 400);
+  if (note) {
+    fields.push("moderator_note = ?");
+    values.push(note);
+  }
 
   try {
     const existing = await env.DB.prepare(
