@@ -56,6 +56,8 @@ jobs:
             test -s "$path"
           done
           grep -q "Управление вакансиями" _site/owner/index.html
+          grep -Fq "Добавить первое объявление" _site/owner/index.html
+          grep -Fq 'addLink.href = "#submit-form"' src/owner.njk
           grep -q 'CACHE_NAME = CACHE_PREFIX + "v8"' _site/sw.js
           grep -q 'window.confirm(message)' _site/owner/index.html
           grep -q '"/owner"' _site/sw.js
