@@ -150,3 +150,29 @@
 .account-refresh{margin-left:auto}
 @media(max-width:760px){.account-refresh{margin-left:0}}
 @media(max-width:420px){.account-refresh{grid-column:1/-1}}
+
+
+/* Ride requests and private conversations */
+.rides-interactions{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.rides-subheading{margin:28px 0 12px;font-size:1.2rem}
+.ride-request-form{display:grid;gap:8px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#f7f9f5}
+.ride-request-form input,.ride-request-form textarea{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px solid #cbd8cd;border-radius:10px;background:#fff;font:inherit;font-size:16px}
+.ride-request-form textarea{min-height:68px;resize:vertical}
+.ride-request-form button{justify-self:start;min-height:46px;cursor:pointer}
+.ride-request-note{padding:10px 12px;border-left:3px solid #b8cdb8;background:#f6f8f4;white-space:pre-wrap;overflow-wrap:anywhere}
+.ride-conversation-preview{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.ride-unread{display:inline-flex;align-self:flex-start;padding:5px 9px;border-radius:99px;background:#e8f0e5;color:#315d4a;font-size:.82rem;font-weight:750}
+.ride-chat-panel{margin:24px 0;padding:clamp(16px,3vw,24px);border:1px solid #cbd8cd;border-radius:18px;background:#fff;scroll-margin-top:120px}
+.ride-chat-panel[hidden]{display:none}
+.ride-chat-panel .section-title{align-items:center}
+.ride-chat-panel h3{margin:0;font-size:1.2rem;overflow-wrap:anywhere}
+.ride-chat-panel button{cursor:pointer}
+.ride-chat-messages{display:flex;flex-direction:column;gap:10px;max-height:420px;min-height:120px;overflow:auto;padding:14px 0;overscroll-behavior:contain}
+.ride-message{align-self:flex-start;max-width:min(88%,620px);padding:10px 13px;border-radius:14px 14px 14px 4px;background:#f0f3ed;overflow-wrap:anywhere}
+.ride-message p{margin:0;white-space:pre-wrap}
+.ride-message time{display:block;margin-top:5px;color:var(--muted);font-size:.72rem;text-align:right}
+.ride-message-mine{align-self:flex-end;border-radius:14px 14px 4px 14px;background:#e4efe1}
+.ride-chat-form{display:grid;gap:9px;padding-top:14px;border-top:1px solid var(--line)}
+.ride-chat-form textarea{width:100%;min-height:76px;padding:12px;border:1px solid #cbd8cd;border-radius:12px;font:inherit;font-size:16px;resize:vertical}
+.ride-chat-form button{justify-self:start;min-height:46px}
+@media(max-width:600px){.ride-chat-panel{padding:15px}.ride-chat-panel .section-title{align-items:flex-start;flex-direction:row}.ride-chat-panel .section-title .btn{min-height:42px;padding:8px 12px}.ride-message{max-width:94%}.ride-request-form button,.ride-chat-form button{width:100%}}
