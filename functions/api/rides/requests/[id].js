@@ -19,6 +19,7 @@ export async function onRequestPatch({ request, env, params }) {
     const row = await env.DB.prepare(
       "SELECT rr.id, rr.ride_id, rr.requester_id, rr.status, r.author_id, r.mode, r.origin, " +
       "r.destination, r.departure_at, r.fare, r.seats, r.expires_at, r.status AS ride_status, " +
+      "c.status AS conversation_status, " +
       "(datetime(r.expires_at) > CURRENT_TIMESTAMP) AS ride_not_expired " +
       "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
       "LEFT JOIN ride_conversations c ON c.request_id = rr.id WHERE rr.id = ? LIMIT 1"
