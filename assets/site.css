@@ -63,3 +63,7 @@
 @media(max-width:760px){.rides-intro,.ride-form-grid,.ride-options,.rides-filters,.rides-list{grid-template-columns:1fr}.rides-filters{gap:8px}.ride-card{padding:17px}.ride-actions{display:grid;grid-template-columns:1fr}.ride-actions .btn{width:100%;min-height:46px}}
 
 .ride-report-form{display:grid;gap:8px;margin-top:12px;padding:12px;border-radius:12px;background:#f7f8f5}.ride-report-form textarea{width:100%;min-height:70px;padding:10px;border:1px solid #cbd8cd;border-radius:10px;font:inherit;font-size:16px;resize:vertical}.ride-report-form button{justify-self:start;cursor:pointer}
+
+
+/* Reader comments */
+.comments-section{margin:34px 0 12px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff}.comments-section h2{margin:0 0 8px}.comments-list{display:grid;gap:12px;margin:16px 0}.comment-card{padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:#fbfcf9}.comment-meta{margin:0 0 7px;color:var(--muted);font-size:.84rem}.comment-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.comment-form{display:grid;gap:10px;margin-top:18px}.comment-form textarea{width:100%;min-height:90px;padding:12px;border:1px solid #cbd8cd;border-radius:12px;font:inherit;font-size:16px;resize:vertical}.comment-form button{justify-self:start}
