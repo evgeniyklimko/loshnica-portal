@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
           "u.display_name AS author_name, u.telegram_picture_url AS author_avatar, CASE WHEN u.honorary_resident_awarded_at IS NOT NULL THEN 'Почётный житель' ELSE u.participant_type END AS author_badge, " +
           "(SELECT GROUP_CONCAT(p.id, ',') FROM submission_photos p WHERE p.submission_id = s.id) AS photo_ids " +
           "FROM submissions s JOIN users u ON u.id = s.author_id " +
-          "WHERE s.status = 'published' AND u.status = 'active' AND s.category = ? " +
+          "WHERE s.status = 'published' AND u.status = 'active' AND s.category = ? AND (s.category <> 'Работа или услуга' OR datetime(COALESCE(s.published_at, s.updated_at)) > datetime('now', '-3 months')) " +
           "ORDER BY COALESCE(s.published_at, s.updated_at) DESC LIMIT 50"
         ).bind(requestedCategory)
       : env.DB.prepare(
@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
           "u.display_name AS author_name, u.telegram_picture_url AS author_avatar, CASE WHEN u.honorary_resident_awarded_at IS NOT NULL THEN 'Почётный житель' ELSE u.participant_type END AS author_badge, " +
           "(SELECT GROUP_CONCAT(p.id, ',') FROM submission_photos p WHERE p.submission_id = s.id) AS photo_ids " +
           "FROM submissions s JOIN users u ON u.id = s.author_id " +
-          "WHERE s.status = 'published' AND u.status = 'active' " +
+          "WHERE s.status = 'published' AND u.status = 'active' AND (s.category <> 'Работа или услуга' OR datetime(COALESCE(s.published_at, s.updated_at)) > datetime('now', '-3 months')) " +
           "ORDER BY COALESCE(s.published_at, s.updated_at) DESC LIMIT 50"
         );
     const result = await statement.all();
