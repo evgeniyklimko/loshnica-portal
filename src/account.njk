@@ -142,9 +142,53 @@ permalink: /account/index.html
         note.textContent = item.moderator_note || 'Редакция запросила уточнения. Если в сообщении нет подробностей, свяжитесь с редакцией через Telegram-канал.';
         card.append(note);
       }
+      if (['pending', 'needs_info', 'approved', 'published'].includes(item.status)) {
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        const withdraw = document.createElement('button');
+        withdraw.type = 'button';
+        withdraw.className = 'btn ghost';
+        withdraw.dataset.withdrawId = item.id;
+        withdraw.textContent = item.status === 'published' ? 'Снять с публикации' : 'Отозвать материал';
+        actions.append(withdraw);
+        card.append(actions);
+      }
       list.append(card);
     });
   }
+
+  list.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-withdraw-id]');
+    if (!button) return;
+    const published = button.textContent === 'Снять с публикации';
+    const prompt = published
+      ? 'Материал исчезнет из публичной ленты и попадёт в архив. Продолжить?'
+      : 'Отозвать отправленный материал? Он попадёт в архив и не будет опубликован.';
+    if (!window.confirm(prompt)) return;
+
+    button.disabled = true;
+    button.textContent = 'Отзываем…';
+    try {
+      const response = await fetch('/api/my-submissions?id=' + encodeURIComponent(button.dataset.withdrawId), {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'withdraw' })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = result.error === 'withdraw_not_available'
+          ? 'Этот материал уже изменил статус. Обновите список.'
+          : 'Не удалось отозвать материал. Попробуйте ещё раз.';
+        throw new Error(message);
+      }
+      await loadMaterials();
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = published ? 'Снять с публикации' : 'Отозвать материал';
+      window.alert(error.message);
+    }
+  });
 
   document.getElementById('account-logout').addEventListener('click', async () => {
     const button = document.getElementById('account-logout');
