@@ -88,11 +88,16 @@ export async function onRequestPost({ request, env }) {
     const id = crypto.randomUUID();
     const insert = parentId
       ? await env.DB.prepare(
-        "INSERT INTO comments (id, post_path, author_id, body, status, parent_id, depth) " +
-        "SELECT ?, ?, ?, ?, 'pending', ?, ? WHERE EXISTS (" +
-        "SELECT 1 FROM comments WHERE id = ? AND post_path = ? AND status = 'published' AND hidden_at IS NULL AND depth = ?" +
-        ")"
-      ).bind(id, postPath, user.id, commentText, parentId, depth, parentId, postPath, depth - 1).run()
+        "WITH RECURSIVE ancestors(id, parent_id, depth, status, hidden_at, post_path) AS (" +
+        "SELECT id, parent_id, depth, status, hidden_at, post_path FROM comments WHERE id = ? " +
+        "UNION ALL SELECT p.id, p.parent_id, p.depth, p.status, p.hidden_at, p.post_path " +
+        "FROM comments p JOIN ancestors a ON p.id = a.parent_id" +
+        ") INSERT INTO comments (id, post_path, author_id, body, status, parent_id, depth) " +
+        "SELECT ?, ?, ?, ?, 'pending', ?, ? " +
+        "WHERE EXISTS (SELECT 1 FROM ancestors WHERE id = ? AND depth = ? AND post_path = ? " +
+        "AND status = 'published' AND hidden_at IS NULL) " +
+        "AND NOT EXISTS (SELECT 1 FROM ancestors WHERE status <> 'published' OR hidden_at IS NOT NULL OR post_path <> ?)"
+      ).bind(parentId, id, postPath, user.id, commentText, parentId, depth, parentId, depth - 1, postPath, postPath).run()
       : await env.DB.prepare(
         "INSERT INTO comments (id, post_path, author_id, body, status, depth) VALUES (?, ?, ?, ?, 'pending', 0)"
       ).bind(id, postPath, user.id, commentText).run();
