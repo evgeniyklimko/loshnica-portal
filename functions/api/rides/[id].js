@@ -23,9 +23,13 @@ export async function onRequestPatch({ request, env, params }) {
     if (!["pending", "active", "full"].includes(ride.status)) {
       return json({ error: "invalid_status_transition" }, 409);
     }
-    await env.DB.prepare(
-      "UPDATE rides SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND author_id = ?"
+    const update = await env.DB.prepare(
+      "UPDATE rides SET status = ?, updated_at = CURRENT_TIMESTAMP " +
+      "WHERE id = ? AND author_id = ? AND status IN ('pending', 'active', 'full')"
     ).bind(status, params.id, user.id).run();
+    if ((update.meta?.changes ?? 0) !== 1) {
+      return json({ error: "invalid_status_transition" }, 409);
+    }
     return json({ ok: true, id: params.id, status });
   } catch {
     return json({ error: "ride_update_failed" }, 503);
