@@ -43,7 +43,8 @@ export async function onRequestPatch({ request, env, params }) {
 
   try {
     const row = await env.DB.prepare(
-      "SELECT c.id, c.driver_id, c.passenger_id, c.status, c.terms_version, " +
+      "SELECT c.id, c.ride_id, c.driver_id, c.passenger_id, c.status, c.terms_version, " +
+      "c.driver_confirmed_at, c.passenger_confirmed_at, " +
       "r.mode, r.seats AS listing_seats, rr.requested_seats AS requested_seats " +
       "FROM ride_conversations c JOIN ride_requests rr ON rr.id = c.request_id " +
       "JOIN rides r ON r.id = c.ride_id WHERE c.id = ? " +
@@ -65,9 +66,20 @@ export async function onRequestPatch({ request, env, params }) {
         "AND (passenger_id = ? OR passenger_confirmed_at IS NOT NULL) " +
         "THEN COALESCE(confirmed_at, CURRENT_TIMESTAMP) ELSE NULL END, " +
         "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) " +
-        "AND status IN ('active', 'confirmed')"
-      ).bind(user.id, user.id, user.id, user.id, user.id, user.id, params.id, user.id, user.id).run();
-      if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
+        "AND status IN ('active', 'confirmed') AND (" +
+        "NOT ((driver_id = ? OR driver_confirmed_at IS NOT NULL) " +
+        "AND (passenger_id = ? OR passenger_confirmed_at IS NOT NULL)) " +
+        "OR ((SELECT mode FROM rides WHERE id = ride_conversations.ride_id) = 'driver' " +
+        "AND COALESCE((SELECT SUM(rr2.requested_seats) FROM ride_conversations c2 " +
+        "JOIN ride_requests rr2 ON rr2.id = c2.request_id WHERE c2.ride_id = ride_conversations.ride_id " +
+        "AND c2.status = 'confirmed' AND c2.id <> ride_conversations.id), 0) + " +
+        "(SELECT rr3.requested_seats FROM ride_requests rr3 WHERE rr3.id = ride_conversations.request_id) " +
+        "<= (SELECT r2.seats FROM rides r2 WHERE r2.id = ride_conversations.ride_id)) " +
+        "OR ((SELECT mode FROM rides WHERE id = ride_conversations.ride_id) = 'passenger' " +
+        "AND NOT EXISTS (SELECT 1 FROM ride_conversations c3 WHERE c3.ride_id = ride_conversations.ride_id " +
+        "AND c3.status = 'confirmed' AND c3.id <> ride_conversations.id)))"
+      ).bind(user.id, user.id, user.id, user.id, user.id, user.id, params.id, user.id, user.id, user.id, user.id).run();
+      if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "agreement_conflict", message: "Места уже заняты или состояние отклика изменилось. Обновите список." }, 409);
       const current = await env.DB.prepare(
         "SELECT status, terms_version, driver_confirmed_at, passenger_confirmed_at, confirmed_at " +
         "FROM ride_conversations WHERE id = ?"
