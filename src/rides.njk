@@ -1,0 +1,269 @@
+---
+layout: layout.njk
+title: Попутчики
+description: Найдите попутчика или предложите место в машине из Лошницы, Борисова и Минска.
+permalink: /rides/index.html
+---
+<div class="wrap page rides-page">
+  <p class="eyebrow">ДОРОГА НАЧИНАЕТСЯ С СОСЕДЕЙ</p>
+  <h1>Попутчики</h1>
+  <p class="lead">Едете из Лошницы в Борисов или Минск? Ищете машину домой? Здесь жители могут найти друг друга и договориться напрямую.</p>
+  <div class="rides-intro">
+    <div><strong>🚗 Еду за рулём</strong><span>Предложите свободные места в машине.</span></div>
+    <div><strong>🙋 Ищу машину</strong><span>Оставьте запрос на поездку.</span></div>
+  </div>
+
+  <section class="rides-form-panel" id="ride-form-panel">
+    <h2>Добавить поездку</h2>
+    <p id="ride-account-state" class="field-hint">Проверяем вход через Telegram…</p>
+    <form id="ride-form" hidden>
+      <div class="ride-form-grid">
+        <label class="field-label">Что вам нужно?
+          <select name="mode" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
+        </label>
+        <label class="field-label">Откуда
+          <input name="origin" maxlength="120" placeholder="Например, Лошница" required>
+        </label>
+        <label class="field-label">Куда
+          <input name="destination" maxlength="120" placeholder="Например, Борисов" required>
+        </label>
+        <label class="field-label">Через что / остановки
+          <input name="via" maxlength="300" placeholder="Необязательно">
+        </label>
+        <label class="field-label">Дата и время
+          <input name="departure" type="datetime-local" required>
+        </label>
+        <label class="field-label">Свободные места
+          <input name="seats" type="number" min="1" max="8" value="1" required>
+        </label>
+        <label class="field-label">Оплата
+          <input name="fare" maxlength="80" value="Договорная" placeholder="Бесплатно, 5 BYN, договорная">
+        </label>
+        <label class="field-label">Как с вами связаться
+          <input name="contact" maxlength="120" placeholder="@username или телефон" required>
+        </label>
+      </div>
+      <div class="ride-options">
+        <label><input type="checkbox" name="time_flexible"> Время можно согласовать</label>
+        <label><input type="checkbox" name="luggage"> Можно с багажом</label>
+        <label><input type="checkbox" name="child_seat"> Есть детское кресло</label>
+        <label><input type="checkbox" name="pets"> Можно с животными</label>
+        <label><input type="checkbox" name="parcel"> Можно передать посылку</label>
+        <label><input type="checkbox" name="contact_public"> Показывать мой контакт всем посетителям</label>
+      </div>
+      <label class="field-label">Повторяемость
+        <select name="recurrence"><option value="none">Одна поездка</option><option value="weekdays">По будням</option></select>
+      </label>
+      <label class="consent-row"><input type="checkbox" name="consent" required><span>Я согласен(на) с правилами сервиса. Понимаю, что сайт помогает найти попутчиков, но не является перевозчиком и не гарантирует безопасность поездки.</span></label>
+      <div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="0x4AAAAAAHEfNnoga1kZlh9k" data-theme="light" data-action="submit_ride"></div></div>
+      <button class="btn" type="submit">Отправить на проверку</button>
+      <p id="ride-form-status" class="submission-status" role="status" aria-live="polite">Объявление появится в общем списке только после модерации.</p>
+    </form>
+  </section>
+
+  <section class="section rides-own-section">
+    <div class="section-title"><h2>Мои поездки</h2><span class="field-hint">Управляйте своими объявлениями</span></div>
+    <div id="rides-own-state" class="empty">Войдите через Telegram, чтобы увидеть свои поездки.</div>
+    <div id="rides-own-list" class="rides-list"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><h2>Поездки жителей</h2><span id="rides-count" class="field-hint"></span></div>
+    <div class="rides-filters">
+      <input id="rides-search" type="search" placeholder="Город, направление или остановка" aria-label="Поиск поездок">
+      <select id="rides-mode" aria-label="Тип поездки"><option value="">Все варианты</option><option value="driver">Еду за рулём</option><option value="passenger">Ищу машину</option></select>
+      <select id="rides-date" aria-label="Дата поездки"><option value="">Любая дата</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option></select>
+    </div>
+    <div id="rides-state" class="empty">Загружаем поездки…</div>
+    <div id="rides-list" class="rides-list"></div>
+  </section>
+
+  <aside class="rides-safety">
+    <strong>Несколько простых правил безопасности</strong>
+    <ul><li>Договаривайтесь о месте встречи в людном месте.</li><li>Не переводите предоплату незнакомым людям.</li><li>Уточняйте стоимость, маршрут и условия до поездки.</li><li>При сомнениях не соглашайтесь на поездку.</li></ul>
+    <small>Сервис не является перевозчиком, не проверяет водителей и пассажиров и не гарантирует выполнение поездки.</small>
+  </aside>
+</div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+(() => {
+  const accountState = document.getElementById('ride-account-state');
+  const form = document.getElementById('ride-form');
+  const formStatus = document.getElementById('ride-form-status');
+  const publicList = document.getElementById('rides-list');
+  const ownList = document.getElementById('rides-own-list');
+  const publicState = document.getElementById('rides-state');
+  const ownState = document.getElementById('rides-own-state');
+  const count = document.getElementById('rides-count');
+  const search = document.getElementById('rides-search');
+  const modeFilter = document.getElementById('rides-mode');
+  const dateFilter = document.getElementById('rides-date');
+  let allRides = [];
+  let signedIn = false;
+
+  const dateText = value => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ru-RU', {day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  };
+  const make = (tag, cls, value) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    node.textContent = value == null ? '' : String(value);
+    return node;
+  };
+  const statusText = status => ({pending:'На проверке',active:'Актуально',full:'Мест нет',closed:'Закрыто автором',expired:'Истекло',archived:'В архиве',rejected:'Отклонено'})[status] || status;
+
+  function rideCard(item, owner = false) {
+    const card = document.createElement('article');
+    card.className = 'ride-card';
+    const meta = document.createElement('div');
+    meta.className = 'ride-card-meta';
+    meta.append(make('span','ride-status ride-status-' + item.status,statusText(item.status)));
+    meta.append(make('span','',item.mode === 'driver' ? '🚗 Водитель' : '🙋 Пассажир'));
+    card.append(meta);
+    card.append(make('h3','',item.origin + ' → ' + item.destination));
+    if (item.via) card.append(make('p','ride-via','Через: ' + item.via));
+    card.append(make('p','ride-date','🕒 ' + dateText(item.departure_at) + (item.time_flexible ? ' · время можно согласовать' : '')));
+    const details = [];
+    if (item.mode === 'driver') details.push('Мест: ' + item.seats);
+    details.push(item.fare || 'Договорная');
+    if (item.luggage) details.push('Багаж');
+    if (item.child_seat) details.push('Детское кресло');
+    if (item.pets) details.push('Животные');
+    if (item.parcel) details.push('Посылка');
+    card.append(make('p','ride-details',details.join(' · ')));
+    card.append(make('p','ride-author',(item.author_name || 'Участник') + (item.author_badge ? ' · ' + item.author_badge : '')));
+    if (item.contact) {
+      const contact = document.createElement('p');
+      contact.className = 'ride-contact';
+      contact.append(make('strong','','Связь: '),document.createTextNode(item.contact));
+      card.append(contact);
+    } else {
+      card.append(make('p','field-hint','Контакт скрыт автором'));
+    }
+    if (owner && ['pending','active','full'].includes(item.status)) {
+      const actions = document.createElement('div');
+      actions.className = 'ride-actions';
+      if (item.status === 'active') {
+        const full = make('button','btn ghost','Мест нет');
+        full.type = 'button'; full.dataset.status = 'full'; full.dataset.id = item.id; actions.append(full);
+      }
+      const close = make('button','btn ghost','Закрыть поездку');
+      close.type = 'button'; close.dataset.status = 'closed'; close.dataset.id = item.id; actions.append(close);
+      card.append(actions);
+    }
+    return card;
+  }
+
+  function renderPublic() {
+    const query = search.value.trim().toLocaleLowerCase('ru-RU');
+    const mode = modeFilter.value;
+    const date = dateFilter.value;
+    const now = new Date();
+    const day = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const next = new Date(day); next.setDate(next.getDate()+1);
+    const after = new Date(next); after.setDate(after.getDate()+1);
+    const filtered = allRides.filter(item => {
+      const text = [item.origin,item.destination,item.via,item.author_name].join(' ').toLocaleLowerCase('ru-RU');
+      if (query && !text.includes(query)) return false;
+      if (mode && item.mode !== mode) return false;
+      const departure = new Date(item.departure_at);
+      if (date === 'today' && (departure < day || departure >= next)) return false;
+      if (date === 'tomorrow' && (departure < next || departure >= after)) return false;
+      return true;
+    });
+    publicList.replaceChildren();
+    count.textContent = 'Найдено: ' + filtered.length;
+    filtered.forEach(item => publicList.append(rideCard(item)));
+    publicState.hidden = filtered.length > 0;
+    if (!filtered.length) publicState.textContent = allRides.length ? 'По вашему запросу поездок не найдено.' : 'Пока нет опубликованных поездок. Станьте первым!';
+  }
+
+  async function loadPublic() {
+    try {
+      const response = await fetch('/api/rides');
+      if (!response.ok) throw new Error('Список поездок временно недоступен.');
+      const data = await response.json();
+      allRides = data.items || [];
+      renderPublic();
+    } catch (error) {
+      publicState.textContent = error.message;
+    }
+  }
+
+  async function loadOwn() {
+    if (!signedIn) return;
+    try {
+      const response = await fetch('/api/rides?mine=1',{credentials:'same-origin'});
+      if (!response.ok) throw new Error('Не удалось загрузить ваши поездки.');
+      const data = await response.json();
+      ownList.replaceChildren();
+      const items = data.items || [];
+      ownState.textContent = items.length ? 'Ваших поездок: ' + items.length : 'Вы ещё не добавляли поездки.';
+      items.forEach(item => ownList.append(rideCard(item,true)));
+    } catch (error) { ownState.textContent = error.message; }
+  }
+
+  async function loadAccount() {
+    try {
+      const response = await fetch('/api/auth/me',{credentials:'same-origin'});
+      if (response.status === 401) {
+        accountState.textContent = 'Чтобы добавить поездку, войдите через Telegram.';
+        const link = document.createElement('a'); link.className='btn'; link.href='/api/auth/telegram/start'; link.textContent='Войти через Telegram'; accountState.append(' ',link);
+        ownState.textContent = 'Войдите через Telegram, чтобы увидеть свои поездки.';
+        return;
+      }
+      if (!response.ok) throw new Error('Авторизация временно недоступна.');
+      const data = await response.json();
+      signedIn = true;
+      accountState.textContent = 'Вы вошли как ' + data.user.display_name + '. После отправки поездка попадёт на проверку.';
+      form.hidden = false;
+      await loadOwn();
+    } catch (error) { accountState.textContent = error.message; }
+  }
+
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    const submit = form.querySelector('button[type="submit"]');
+    const values = new FormData(form);
+    const dateValue = values.get('departure');
+    if (!dateValue) { formStatus.textContent='Укажите дату и время.'; return; }
+    const token = form.querySelector('[name="cf-turnstile-response"]')?.value || '';
+    const payload = {
+      mode: values.get('mode'), origin: values.get('origin'), destination: values.get('destination'),
+      via: values.get('via'), departure_at: new Date(dateValue).toISOString(),
+      seats: Number(values.get('seats')), fare: values.get('fare'), contact: values.get('contact'),
+      time_flexible: values.has('time_flexible'), luggage: values.has('luggage'),
+      child_seat: values.has('child_seat'), pets: values.has('pets'), parcel: values.has('parcel'),
+      contact_public: values.has('contact_public'), recurrence: values.get('recurrence'),
+      consent: values.has('consent'), turnstile_token: token
+    };
+    submit.disabled = true; formStatus.textContent='Отправляем на проверку…';
+    try {
+      const response = await fetch('/api/rides',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.message || 'Не удалось отправить поездку ('+response.status+').');
+      form.reset();
+      formStatus.textContent='Поездка отправлена. После проверки она появится в общем списке.';
+      if (window.turnstile) window.turnstile.reset();
+      await loadOwn();
+    } catch(error) { formStatus.textContent=error.message; }
+    finally { submit.disabled=false; }
+  });
+
+  ownList.addEventListener('click',async event => {
+    const button=event.target.closest('button[data-status]');
+    if (!button) return;
+    button.disabled=true;
+    try {
+      const response=await fetch('/api/rides/'+encodeURIComponent(button.dataset.id),{method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({status:button.dataset.status})});
+      const result=await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.error || 'Не удалось обновить поездку.');
+      await loadOwn(); await loadPublic();
+    } catch(error) { button.disabled=false; ownState.textContent=error.message; }
+  });
+
+  [search,modeFilter,dateFilter].forEach(input=>input.addEventListener('input',renderPublic));
+  loadPublic(); loadAccount();
+})();
+</script>
