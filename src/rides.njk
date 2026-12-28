@@ -57,7 +57,7 @@ permalink: /rides/index.html
       </label>
       <p class="field-hint">Повторяющееся объявление действует 30 дней. При отклике система предложит ближайший будущий будний день по вашему местному времени.</p>
       <label class="consent-row"><input type="checkbox" name="consent" required><span>Я согласен(на) с правилами сервиса. Понимаю, что сайт помогает найти попутчиков, но не является перевозчиком и не гарантирует безопасность поездки.</span></label>
-      <div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="0x4AAAAAAHEfNnoga1kZlh9k" data-theme="light" data-action="submit_ride"></div></div>
+      {% if runtime.turnstileEnabled %}<div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="{{ runtime.turnstileSiteKey }}" data-theme="light" data-action="submit_ride"></div></div>{% else %}<p class="field-hint">Тестовый режим Preview: проверка Turnstile отключена, вход через Telegram и ограничения отправки остаются обязательными.</p>{% endif %}
       <button class="btn" type="submit">Отправить на проверку</button>
       <p id="ride-form-status" class="submission-status" role="status" aria-live="polite">Объявление появится в общем списке только после модерации.</p>
     </form>
