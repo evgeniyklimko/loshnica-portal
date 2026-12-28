@@ -1,4 +1,5 @@
 import { json } from "../_lib/auth.js";
+import { getPublicOrigin } from "../_lib/public-origin.js";
 import { getSessionUser, verifyTurnstile } from "../_lib/session.js";
 import { sanitizeImage } from "../_lib/images.js";
 
@@ -18,7 +19,14 @@ const cleanText = value => typeof value === "string" ? value.trim() : "";
 export async function onRequestPost({ request, env }) {
   if (!env.DB || !env.PUBLIC_ORIGIN) return json({ error: "service_not_ready" }, 503);
   if (!env.UPLOADS) return json({ error: "photo_storage_not_ready" }, 503);
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) {
+
+  let publicOrigin;
+  try {
+    publicOrigin = getPublicOrigin(request, env);
+  } catch {
+    return json({ error: "service_not_ready" }, 503);
+  }
+  if (request.headers.get("origin") !== publicOrigin) {
     return json({ error: "origin_not_allowed" }, 403);
   }
   if (!request.headers.get("content-type")?.toLowerCase().includes("multipart/form-data")) {
@@ -56,7 +64,7 @@ export async function onRequestPost({ request, env }) {
   if (place.length > 120 || editorContact.length > 120) return json({ error: "field_too_long" }, 400);
   if (eventDate) {
     const parsedDate = new Date(eventDate + "T00:00:00Z");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== eventDate) {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate) || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== eventDate) {
       return json({ error: "invalid_event_date" }, 400);
     }
   }
@@ -70,7 +78,7 @@ export async function onRequestPost({ request, env }) {
     turnstileToken,
     env.TURNSTILE_SECRET_KEY,
     request.headers.get("cf-connecting-ip"),
-    new URL(env.PUBLIC_ORIGIN).hostname,
+    new URL(publicOrigin).hostname,
     "submit_material"
   );
   if (!passedChallenge) return json({ error: "challenge_required" }, 403);
