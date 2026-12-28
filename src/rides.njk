@@ -176,7 +176,15 @@ permalink: /rides/index.html
       });
       const panel = document.getElementById('ride-form-panel');
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (!signedIn) accountState.setAttribute('data-choice-made', 'true');
+      if (!signedIn) {
+        accountState.setAttribute('data-choice-made', 'true');
+        const loginLink = accountState.querySelector('a[href*="/api/auth/telegram/start"]');
+        if (loginLink) {
+          const returnTo = '/rides/?new=' + encodeURIComponent(button.dataset.rideMode);
+          loginLink.href = '/api/auth/telegram/start?return_to=' + encodeURIComponent(returnTo);
+          loginLink.textContent = 'Войти и продолжить';
+        }
+      }
     });
   });
   updateRideFormLabels();
@@ -581,6 +589,17 @@ permalink: /rides/index.html
       signedIn = true;
       accountState.textContent = 'Вы вошли как ' + data.user.display_name + '. После отправки поездка попадёт на проверку.';
       form.hidden = false;
+      const requestedMode = new URLSearchParams(location.search).get('new');
+      if (requestedMode === 'driver' || requestedMode === 'passenger') {
+        rideModeSelect.value = requestedMode;
+        rideModeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        rideChoiceButtons.forEach(choice => {
+          const selected = choice.dataset.rideMode === requestedMode;
+          choice.classList.toggle('is-selected', selected);
+          choice.setAttribute('aria-pressed', String(selected));
+        });
+        document.getElementById('ride-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
       await loadOwn();
       await loadRequests();
       await loadConversations();
