@@ -1,0 +1,89 @@
+---
+layout: layout.njk
+title: Материалы жителей
+description: Новости, объявления и истории, которыми делятся жители и друзья Лошницы.
+permalink: /community/index.html
+---
+<div class="wrap page">
+  <p class="eyebrow">ЛОШНИЦА · ВМЕСТЕ</p>
+  <h1>Материалы жителей</h1>
+  <p class="lead">Новости, объявления, фотографии и истории от людей, которым небезразлична Лошница. Каждый материал проходит редакционную модерацию.</p>
+  <div id="community-feed" class="community-feed" aria-live="polite"><p class="empty">Загружаем публикации…</p></div>
+  <p class="section"><a class="btn" href="/submit/">Предложить свой материал</a></p>
+</div>
+<script>
+(() => {
+  const feed = document.getElementById('community-feed');
+  const formatDate = value => {
+    if (!value) return '';
+    const date = new Date(value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z'));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
+
+  async function load() {
+    try {
+      const response = await fetch('/api/community', { credentials: 'same-origin' });
+      if (!response.ok) throw new Error('Пока не удалось загрузить публикации.');
+      const data = await response.json();
+      const items = data.items || [];
+      if (!items.length) {
+        feed.innerHTML = '<p class="empty">Пока нет опубликованных материалов. Станьте первым автором!</p>';
+        return;
+      }
+
+      feed.replaceChildren();
+      for (const item of items) {
+        const card = document.createElement('article');
+        card.className = 'community-card';
+
+        const meta = document.createElement('div');
+        meta.className = 'community-card-meta';
+        const category = document.createElement('span');
+        category.textContent = item.category || 'Материал';
+        const time = document.createElement('time');
+        time.textContent = formatDate(item.published_at);
+        meta.append(category, time);
+
+        const title = document.createElement('h2');
+        title.textContent = item.title || '';
+        const author = document.createElement('p');
+        author.className = 'community-card-author';
+        author.textContent = (item.author_name || 'Читатель') + (item.author_badge ? ' · ' + item.author_badge : '');
+
+        const photos = document.createElement('div');
+        photos.className = 'community-card-photos';
+        String(item.photo_ids || '').split(',').filter(Boolean).forEach(photoId => {
+          const image = document.createElement('img');
+          image.src = '/api/community/photos/' + encodeURIComponent(photoId);
+          image.alt = 'Фотография к публикации';
+          image.loading = 'lazy';
+          photos.append(image);
+        });
+
+        const body = document.createElement('p');
+        body.className = 'community-card-body';
+        body.textContent = item.body || '';
+        card.append(meta, title, author);
+        if (photos.childElementCount) card.append(photos);
+        card.append(body);
+
+        if (item.place) {
+          const place = document.createElement('p');
+          place.className = 'community-card-place';
+          place.textContent = 'Место: ' + item.place;
+          card.append(place);
+        }
+        feed.append(card);
+      }
+    } catch (error) {
+      feed.innerHTML = '';
+      const message = document.createElement('p');
+      message.className = 'empty';
+      message.textContent = error.message || 'Публикации временно недоступны.';
+      feed.append(message);
+    }
+  }
+
+  load();
+})();
+</script>

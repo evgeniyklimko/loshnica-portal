@@ -2,5 +2,57 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "loshnica",
   "compatibility_date": "2026-12-27",
-  "pages_build_output_dir": "./_site"
+  "pages_build_output_dir": "./_site",
+  "vars": {
+    "PUBLIC_ORIGIN": "https://feature-community-submission.loshnica.pages.dev",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1kZlh9k"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "loshnica-portal-preview",
+      "database_id": "dee98903-c7f1-47b8-be5c-2866a2205260",
+      "preview_database_id": "dee98903-c7f1-47b8-be5c-2866a2205260"
+    }
+  ],
+  "env": {
+    "preview": {
+      "vars": {
+        "PUBLIC_ORIGIN": "https://feature-community-submission.loshnica.pages.dev",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1kZlh9k"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "loshnica-portal-preview",
+          "database_id": "dee98903-c7f1-47b8-be5c-2866a2205260"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "UPLOADS",
+          "id": "7996b454193c48c3b9b32e56ed94b015"
+        }
+      ]
+    },
+    "production": {
+      "vars": {
+        "PUBLIC_ORIGIN": "https://loshnica.pages.dev",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1kZlh9k"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "loshnica-portal",
+          "database_id": "9dea213d-587f-4b47-9da5-546aea642601"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "UPLOADS",
+          "id": "1f2fc562ace74535a1aa154f38d2f442"
+        }
+      ]
+    }
+  }
 }

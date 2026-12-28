@@ -1,0 +1,104 @@
+---
+layout: layout.njk
+title: Модерация материалов
+description: Закрытая панель редакции Лошницы для обработки пользовательских материалов.
+permalink: /moderation/index.html
+---
+<div class="wrap page moderation-page">
+  <p class="eyebrow">РЕДАКЦИЯ ЛОШНИЦЫ</p>
+  <h1>Модерация материалов</h1>
+  <p class="lead">Здесь появляются новости, объявления, истории и фотографии, которые присылают читатели. На сайт они попадают только после вашего решения.</p>
+  <div id="moderation-state" class="submission-notice" role="status" aria-live="polite">Проверяем доступ к редакционной панели…</div>
+  <div id="moderation-list" class="moderation-list"></div>
+</div>
+<script>
+(() => {
+  const state = document.getElementById('moderation-state');
+  const list = document.getElementById('moderation-list');
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  const dateText = value => {
+    if (!value) return 'Дата не указана';
+    const date = new Date(value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z'));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ru-RU');
+  };
+
+  async function load() {
+    try {
+      const response = await fetch('/api/admin/submissions', { credentials: 'same-origin' });
+      if (response.status === 401 || response.status === 403) {
+        state.innerHTML = 'Доступ закрыт. Войдите в редакционный аккаунт Telegram. <a class="btn" href="/api/auth/telegram/start">Войти через Telegram</a>';
+        return;
+      }
+      if (!response.ok) throw new Error('Панель ещё не настроена или временно недоступна.');
+      const data = await response.json();
+      const items = data.items || [];
+      state.textContent = items.length ? 'Материалов на рассмотрении: ' + items.length : 'Новых материалов пока нет. Очередь чистая!';
+      if (!items.length) return;
+
+      list.innerHTML = items.map(item => {
+        const photoIds = String(item.photo_ids || '').split(',').filter(Boolean);
+        const photoMarkup = photoIds.map(photoId =>
+          '<img src="/api/admin/submissions/' + encodeURIComponent(item.id) +
+          '/photos/' + encodeURIComponent(photoId) +
+          '" alt="Фотография к материалу" loading="lazy">'
+        ).join('');
+        return `
+          <article class="moderation-card" data-id="${escapeHtml(item.id)}">
+            <div class="moderation-meta"><span>${escapeHtml(item.category)}</span><span>${escapeHtml(dateText(item.created_at))}</span></div>
+            <h2>${escapeHtml(item.title)}</h2>
+            <p class="moderation-author">${escapeHtml(item.author_name)} · ${escapeHtml(item.author_badge)}</p>
+            <div class="moderation-photos">${photoMarkup}</div>
+            <p class="moderation-body">${escapeHtml(item.body).replace(/\n/g, '<br>')}</p>
+            <dl>
+              <div><dt>Место</dt><dd>${escapeHtml(item.place || 'Не указано')}</dd></div>
+              <div><dt>Дата события</dt><dd>${escapeHtml(item.event_date || 'Не указана')}</dd></div>
+              <div><dt>Фото</dt><dd>${Number(item.photo_count) || 0}</dd></div>
+              <div><dt>Контакт редакции</dt><dd>${escapeHtml(item.editor_contact || 'Не указан')}</dd></div>
+            </dl>
+            <label class="field-label" for="note-${escapeHtml(item.id)}">Заметка автору / редакции</label>
+            <textarea id="note-${escapeHtml(item.id)}" rows="2" maxlength="1000" placeholder="Например, уточните дату или пришлите фото в хорошем качестве"></textarea>
+            <div class="moderation-actions">
+              <button class="btn" data-action="published">Опубликовать</button>
+              <button class="btn ghost" data-action="needs_info">Запросить уточнение</button>
+              <button class="btn ghost" data-action="rejected">Отклонить</button>
+            </div>
+            <p class="moderation-feedback" aria-live="polite"></p>
+          </article>`;
+      }).join('');
+    } catch (error) {
+      state.textContent = error.message || 'Не удалось загрузить очередь. Попробуйте позже.';
+    }
+  }
+
+  list.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const card = button.closest('[data-id]');
+    const feedback = card.querySelector('.moderation-feedback');
+    button.disabled = true;
+    feedback.textContent = 'Сохраняем решение…';
+    try {
+      const response = await fetch('/api/admin/submissions/' + encodeURIComponent(card.dataset.id), {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          status: button.dataset.action,
+          note: card.querySelector('textarea').value
+        })
+      });
+      if (!response.ok) throw new Error('Не удалось сохранить решение (' + response.status + ').');
+      card.remove();
+      state.textContent = 'Решение сохранено. Очередь обновлена.';
+      if (!list.children.length) state.textContent = 'Новых материалов пока нет. Очередь чистая!';
+    } catch (error) {
+      feedback.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+
+  load();
+})();
+</script>
