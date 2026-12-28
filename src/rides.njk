@@ -140,7 +140,21 @@ permalink: /rides/index.html
     if (item.parcel) details.push('Посылка');
     if (item.recurrence === 'weekdays') details.push('Повторяется по будням');
     card.append(make('p','ride-details',details.join(' · ')));
-    card.append(make('p','ride-author',(item.author_name || 'Участник') + (item.author_badge ? ' · ' + item.author_badge : '')));
+    const author = make('div','ride-author community-author');
+    if (item.author_avatar) {
+      const avatar = make('img','community-author-avatar');
+      avatar.src = item.author_avatar;
+      avatar.alt = '';
+      avatar.loading = 'lazy';
+      avatar.referrerPolicy = 'no-referrer';
+      author.append(avatar);
+    } else {
+      const fallback = make('span','community-author-avatar community-author-fallback',
+        (item.author_name || 'У').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU') || 'У');
+      author.append(fallback);
+    }
+    author.append(make('span','',(item.author_name || 'Участник') + (item.author_badge ? ' · ' + item.author_badge : '')));
+    card.append(author);
     if (item.contact) {
       const contact = document.createElement('p');
       contact.className = 'ride-contact';
