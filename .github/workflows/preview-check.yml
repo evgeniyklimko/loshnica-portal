@@ -76,6 +76,15 @@ jobs:
           test -s _site/assets/icons/handshake.svg
           test -s _site/assets/icons/car.svg
           grep -Fq '/assets/icons/news.svg' _site/index.html
+          grep -Fq '/assets/icons/pin.svg' _site/directory/index.html
+          grep -Fq '/assets/icons/history.svg' _site/history/index.html
+          grep -Fq 'directory-card-links' _site/directory/index.html
+          grep -Fq 'history-card-more' _site/history/index.html
+          grep -Fq 'listing-card-more' _site/jobs/index.html
+          grep -Fq 'community-page' _site/community/index.html
+          grep -Fq '.directory-card:hover' assets/site.css
+          grep -Fq '.history-card-more' assets/site.css
+          grep -Fq 'prefers-reduced-motion:reduce' assets/site.css
           grep -Fq 'font-family:"Nunito"' assets/site.css
           grep -Fq "hero-home" _site/index.html
           grep -Fq "Авторская иллюстрация сельского пейзажа Лошницы" _site/index.html
