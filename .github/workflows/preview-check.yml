@@ -48,3 +48,22 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Собрать сайт
         run: npm run build
+      - name: Проверить панель владельца и PWA
+        run: |
+          test -s _site/owner/index.html
+          grep -q "Управление вакансиями" _site/owner/index.html
+          test -s _site/manifest.webmanifest
+          test -s _site/sw.js
+          test -s _site/assets/app-icon.svg
+          test -s _site/assets/apple-touch-icon.png
+          grep -q 'loshnica-public-v8' _site/sw.js
+          grep -q '"/owner"' _site/sw.js
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync } from "node:fs";
+          const manifest = JSON.parse(readFileSync("_site/manifest.webmanifest", "utf8"));
+          if (manifest.short_name !== "Моя Лошница") throw new Error("Неверное имя PWA");
+          for (const icon of manifest.icons ?? []) {
+            const path = "_site" + icon.src;
+            if (!existsSync(path)) throw new Error("Не найдена иконка: " + icon.src);
+          }
+          NODE
