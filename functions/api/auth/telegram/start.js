@@ -70,15 +70,11 @@ export async function onRequestGet({ request, env }) {
     code_challenge_method: "S256"
   }).toString();
 
-  return new Response(null, {
-    status: 302,
-    headers: {
-      "location": authUrl.toString(),
-      "cache-control": "no-store",
-      "set-cookie": [
-        cookie("tg_oidc_state", state, { path: "/api/auth/telegram", maxAge: 300 }),
-        cookie("tg_oidc_return_to", encodeURIComponent(returnTo), { path: "/api/auth/telegram", maxAge: 300 })
-      ]
-    }
+  const headers = new Headers({
+    "location": authUrl.toString(),
+    "cache-control": "no-store"
   });
+  headers.append("set-cookie", cookie("tg_oidc_state", state, { path: "/api/auth/telegram", maxAge: 300 }));
+  headers.append("set-cookie", cookie("tg_oidc_return_to", encodeURIComponent(returnTo), { path: "/api/auth/telegram", maxAge: 300 }));
+  return new Response(null, { status: 302, headers });
 }
