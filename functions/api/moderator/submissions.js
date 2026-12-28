@@ -15,7 +15,7 @@ export async function onRequestGet({ request, env }) {
       "(SELECT COUNT(*) FROM submission_photos p WHERE p.submission_id = s.id) AS photo_count, " +
       "(SELECT GROUP_CONCAT(p.id, ',') FROM submission_photos p WHERE p.submission_id = s.id) AS photo_ids " +
       "FROM submissions s JOIN users u ON u.id = s.author_id " +
-      "WHERE s.status IN ('pending', 'needs_info') AND s.author_id <> ? AND u.status = 'active' " +
+      "WHERE s.status IN ('pending', 'needs_info', 'published') AND s.author_id <> ? AND u.status = 'active' " +
       "ORDER BY s.created_at ASC LIMIT 100"
     ).bind(moderator.id).all();
     return json({ items: result.results || [], moderator: { published_count: moderator.published_count } });
