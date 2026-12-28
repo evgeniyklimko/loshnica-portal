@@ -91,7 +91,11 @@ export async function onRequestPatch({ request, env, params }) {
       env.DB.prepare(
         "UPDATE ride_requests SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP " +
         "WHERE id = ? AND status IN ('pending', 'accepted') AND " +
-        "(requester_id = ? OR EXISTS (SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ?))"
+        "(requester_id = ? OR EXISTS (SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ?)) " +
+        "AND (status <> 'accepted' OR EXISTS (SELECT 1 FROM ride_conversations c " +
+        "WHERE c.request_id = ride_requests.id AND c.status IN ('active', 'confirmed') " +
+        "AND c.driver_outcome IS NULL AND c.passenger_outcome IS NULL " +
+        "AND datetime(json_extract(c.terms_snapshot, '$.departure_at')) > CURRENT_TIMESTAMP))"
       ).bind(row.id, user.id, user.id),
       env.DB.prepare(
         "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
