@@ -167,7 +167,8 @@ permalink: /rides/index.html
   const rideChoiceButtons = [...document.querySelectorAll('[data-ride-mode]')];
   rideChoiceButtons.forEach(button => {
     button.addEventListener('click', () => {
-      rideModeSelect.value = button.dataset.rideMode;
+      selectedRideMode = button.dataset.rideMode;
+      rideModeSelect.value = selectedRideMode;
       rideModeSelect.dispatchEvent(new Event('change', { bubbles: true }));
       rideChoiceButtons.forEach(choice => {
         const selected = choice === button;
@@ -224,6 +225,8 @@ permalink: /rides/index.html
   const dateFilter = document.getElementById('rides-date');
   let allRides = [];
   let signedIn = false;
+  let selectedRideMode = new URLSearchParams(location.search).get('new');
+  if (selectedRideMode !== 'driver' && selectedRideMode !== 'passenger') selectedRideMode = null;
   let ownRideIds = new Set();
   let activeConversationId = null;
   let activeConversationTerms = null;
@@ -576,7 +579,13 @@ permalink: /rides/index.html
       const data = await response.json().catch(() => ({}));
       if (response.status === 401) {
         accountState.textContent = 'Чтобы добавить поездку, войдите через Telegram.';
-        const link = document.createElement('a'); link.className='btn'; link.href='/api/auth/telegram/start'; link.textContent='Войти через Telegram'; accountState.append(' ',link);
+        const link = document.createElement('a');
+        link.className = 'btn';
+        link.href = selectedRideMode
+          ? '/api/auth/telegram/start?return_to=' + encodeURIComponent('/rides/?new=' + selectedRideMode)
+          : '/api/auth/telegram/start';
+        link.textContent = selectedRideMode ? 'Войти и продолжить' : 'Войти через Telegram';
+        accountState.append(' ', link);
         ownState.textContent = 'Войдите через Telegram, чтобы увидеть свои поездки.';
         return;
       }
