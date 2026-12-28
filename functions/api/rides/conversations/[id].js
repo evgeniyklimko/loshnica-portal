@@ -2,7 +2,7 @@ import { json } from "../../../_lib/auth.js";
 import { getSessionUser } from "../../../_lib/session.js";
 import { cleanText, isSameOrigin } from "../../../_lib/rides.js";
 
-function parseTerms(body, mode, listingSeats) {
+function parseTerms(body, mode, listingSeats, requestedSeats) {
   const origin = cleanText(body?.origin, 120);
   const destination = cleanText(body?.destination, 120);
   const fare = cleanText(body?.fare, 80);
@@ -17,7 +17,7 @@ function parseTerms(body, mode, listingSeats) {
   if (departure.getTime() < Date.now() || departure.getTime() > Date.now() + 90 * 86400000) {
     return { error: "Дата договорённости должна быть в пределах ближайших 90 дней." };
   }
-  if ((mode === "driver" && seats > listingSeats) ||
+  if ((mode === "driver" && (seats > listingSeats || seats < requestedSeats)) ||
       (mode === "passenger" && seats < listingSeats)) {
     return { error: "Количество мест не соответствует исходному объявлению." };
   }
@@ -44,7 +44,8 @@ export async function onRequestPatch({ request, env, params }) {
   try {
     const row = await env.DB.prepare(
       "SELECT c.id, c.driver_id, c.passenger_id, c.status, c.terms_version, " +
-      "r.mode, r.seats AS listing_seats FROM ride_conversations c " +
+      "r.mode, r.seats AS listing_seats, rr.requested_seats AS requested_seats " +
+      "FROM ride_conversations c JOIN ride_requests rr ON rr.id = c.request_id " +
       "JOIN rides r ON r.id = c.ride_id WHERE c.id = ? " +
       "AND (c.driver_id = ? OR c.passenger_id = ?) LIMIT 1"
     ).bind(params.id, user.id, user.id).first();
@@ -90,7 +91,7 @@ export async function onRequestPatch({ request, env, params }) {
       return json({ ok: true, ...current });
     }
 
-    const parsed = parseTerms(body, row.mode, row.listing_seats);
+    const parsed = parseTerms(body, row.mode, row.listing_seats, row.requested_seats);
     if (parsed.error) return json({ error: "invalid_terms", message: parsed.error }, 400);
     const terms = parsed.value;
     const updated = await env.DB.prepare(
