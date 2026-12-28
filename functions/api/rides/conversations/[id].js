@@ -106,7 +106,8 @@ export async function onRequestPatch({ request, env, params }) {
     }
 
     if (action === "confirm") {
-      const updated = await env.DB.prepare(
+      const updated = await env.DB.batch([
+        env.DB.prepare(
         "UPDATE ride_conversations SET " +
         "driver_confirmed_at = CASE WHEN driver_id = ? THEN COALESCE(driver_confirmed_at, CURRENT_TIMESTAMP) ELSE driver_confirmed_at END, " +
         "passenger_confirmed_at = CASE WHEN passenger_id = ? THEN COALESCE(passenger_confirmed_at, CURRENT_TIMESTAMP) ELSE passenger_confirmed_at END, " +
@@ -130,8 +131,22 @@ export async function onRequestPatch({ request, env, params }) {
         "AND c3.status = 'confirmed' AND c3.id <> ride_conversations.id))) " +
         "AND EXISTS (SELECT 1 FROM rides r4 WHERE r4.id = ride_conversations.ride_id " +
         "AND r4.status = 'active' AND datetime(r4.expires_at) > CURRENT_TIMESTAMP)"
-      ).bind(user.id, user.id, user.id, user.id, user.id, user.id, params.id, user.id, user.id, user.id, user.id).run();
-      if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "agreement_conflict", message: "Места уже заняты или состояние отклика изменилось. Обновите список." }, 409);
+      ).bind(user.id, user.id, user.id, user.id, user.id, user.id, params.id, user.id, user.id, user.id, user.id),
+      env.DB.prepare(
+        "INSERT INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
+        "SELECT ?, CASE WHEN c.driver_id = ? THEN c.passenger_id ELSE c.driver_id END, ?, " +
+        "'ride_confirmation', 'ride_conversation', c.id, 'Договорённость подтверждена', " +
+        "'Обе стороны подтвердили условия поездки.', 'ride_confirmation:' || c.id || ':' || c.terms_version " +
+        "FROM ride_conversations c WHERE c.id = ? AND c.status = 'confirmed' " +
+        "AND ((c.driver_id = ? AND c.passenger_confirmed_at IS NOT NULL) OR " +
+        "(c.passenger_id = ? AND c.driver_confirmed_at IS NOT NULL)) AND changes() = 1"
+      ).bind(crypto.randomUUID(), user.id, user.id, params.id, user.id, user.id),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 OR EXISTS (SELECT 1 FROM ride_conversations WHERE id = ? AND status <> 'confirmed') " +
+        "THEN 1 ELSE abs(-9223372036854775808) END"
+      ).bind(params.id)
+      ]);
+      if ((updated?.[0]?.meta?.changes ?? 0) !== 1) return json({ error: "agreement_conflict", message: "Места уже заняты или состояние отклика изменилось. Обновите список." }, 409);
       const current = await env.DB.prepare(
         "SELECT status, terms_version, driver_confirmed_at, passenger_confirmed_at, confirmed_at " +
         "FROM ride_conversations WHERE id = ?"
