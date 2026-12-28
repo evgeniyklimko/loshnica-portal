@@ -36,12 +36,20 @@ export async function onRequestPatch({ request, env, params }) {
       }
 
       if (action === "decline") {
-        const updated = await env.DB.prepare(
-          "UPDATE ride_requests SET status = 'declined', responded_at = CURRENT_TIMESTAMP, " +
-          "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending' AND EXISTS " +
-          "(SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ?)"
-        ).bind(row.id, user.id).run();
-        if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
+        const updated = await env.DB.batch([
+          env.DB.prepare(
+            "UPDATE ride_requests SET status = 'declined', responded_at = CURRENT_TIMESTAMP, " +
+            "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending' AND EXISTS " +
+            "(SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ?)"
+          ).bind(row.id, user.id),
+          env.DB.prepare(
+            "INSERT INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
+            "SELECT ?, rr.requester_id, ?, 'ride_declined', 'ride_request', rr.id, 'Отклик отклонён', " +
+            "'Автор объявления пока не готов принять поездку.', 'ride_declined:' || rr.id " +
+            "FROM ride_requests rr WHERE rr.id = ? AND rr.status = 'declined' AND changes() = 1"
+          ).bind(crypto.randomUUID(), user.id, row.id)
+        ]);
+        if ((updated?.[0]?.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
         return json({ ok: true, status: "declined" });
       }
 
@@ -68,6 +76,16 @@ export async function onRequestPatch({ request, env, params }) {
           "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
           "WHERE rr.id = ? AND rr.status = 'accepted' AND r.author_id = ?"
         ).bind(conversationId, row.id, user.id),
+        env.DB.prepare(
+          "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+        ),
+        env.DB.prepare(
+          "INSERT INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
+          "SELECT ?, rr.requester_id, ?, 'ride_accepted', 'ride_conversation', c.id, 'Отклик принят', " +
+          "'Можно обсудить детали поездки в личном чате.', 'ride_accepted:' || rr.id " +
+          "FROM ride_requests rr JOIN ride_conversations c ON c.request_id = rr.id " +
+          "WHERE rr.id = ? AND rr.status = 'accepted' AND c.id = ?"
+        ).bind(crypto.randomUUID(), user.id, row.id, conversationId),
         env.DB.prepare(
           "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
         )
