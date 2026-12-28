@@ -33,7 +33,7 @@ permalink: /rides/index.html
         <label class="field-label">Дата и время
           <input name="departure" type="datetime-local" required>
         </label>
-        <label class="field-label">Мест или пассажиров
+        <label class="field-label"><span id="ride-seats-label">Свободных мест в машине</span>
           <input name="seats" type="number" min="1" max="8" value="1" required>
         </label>
         <label class="field-label">Оплата
@@ -140,6 +140,13 @@ permalink: /rides/index.html
   const accountState = document.getElementById('ride-account-state');
   const form = document.getElementById('ride-form');
   const formStatus = document.getElementById('ride-form-status');
+  const rideModeSelect = form.querySelector('[name="mode"]');
+  const rideSeatsLabel = document.getElementById('ride-seats-label');
+  function updateRideFormLabels() {
+    rideSeatsLabel.textContent = rideModeSelect.value === 'driver' ? 'Свободных мест в машине' : 'Количество пассажиров';
+  }
+  rideModeSelect.addEventListener('change', updateRideFormLabels);
+  updateRideFormLabels();
   const publicList = document.getElementById('rides-list');
   const ownList = document.getElementById('rides-own-list');
   const publicState = document.getElementById('rides-state');
