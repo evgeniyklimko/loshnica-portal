@@ -801,9 +801,15 @@ permalink: /rides/index.html
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') refreshRideInteractions();
+    if (document.visibilityState === 'visible') {
+      refreshRideInteractions();
+      loadPublic();
+    }
   });
   window.setInterval(refreshRideInteractions, 25000);
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible') loadPublic();
+  }, 60000);
 
   [search,modeFilter,dateFilter].forEach(input=>input.addEventListener('input',renderPublic));
   loadPublic(); loadAccount();
