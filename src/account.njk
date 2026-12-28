@@ -103,6 +103,13 @@ permalink: /account/index.html
         moderationLink.textContent = 'Модерация сообщества';
         document.getElementById('account-role-actions').append(moderationLink);
       }
+      if (user.site_admin) {
+        const ownerLink = document.createElement('a');
+        ownerLink.href = '/owner/';
+        ownerLink.className = 'btn';
+        ownerLink.textContent = 'Управление сайтом';
+        document.getElementById('account-role-actions').append(ownerLink);
+      }
       accountState.textContent = 'Вы вошли через Telegram.';
       document.getElementById('materials-filters').hidden = false;
       await loadMaterials();
