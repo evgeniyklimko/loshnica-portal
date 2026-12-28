@@ -45,7 +45,8 @@ export async function onRequestPatch({ request, env, params }) {
     const row = await env.DB.prepare(
       "SELECT c.id, c.ride_id, c.driver_id, c.passenger_id, c.status, c.terms_version, " +
       "c.driver_confirmed_at, c.passenger_confirmed_at, " +
-      "r.mode, r.seats AS listing_seats, rr.requested_seats AS requested_seats " +
+      "r.mode, r.seats AS listing_seats, rr.requested_seats AS requested_seats, " +
+      "r.status AS ride_status, r.expires_at "
       "FROM ride_conversations c JOIN ride_requests rr ON rr.id = c.request_id " +
       "JOIN rides r ON r.id = c.ride_id WHERE c.id = ? " +
       "AND (c.driver_id = ? OR c.passenger_id = ?) LIMIT 1"
@@ -125,7 +126,9 @@ export async function onRequestPatch({ request, env, params }) {
         "<= (SELECT r2.seats FROM rides r2 WHERE r2.id = ride_conversations.ride_id)) " +
         "OR ((SELECT mode FROM rides WHERE id = ride_conversations.ride_id) = 'passenger' " +
         "AND NOT EXISTS (SELECT 1 FROM ride_conversations c3 WHERE c3.ride_id = ride_conversations.ride_id " +
-        "AND c3.status = 'confirmed' AND c3.id <> ride_conversations.id)))"
+        "AND c3.status = 'confirmed' AND c3.id <> ride_conversations.id))) " +
+        "AND EXISTS (SELECT 1 FROM rides r4 WHERE r4.id = ride_conversations.ride_id " +
+        "AND r4.status = 'active' AND datetime(r4.expires_at) > CURRENT_TIMESTAMP)"
       ).bind(user.id, user.id, user.id, user.id, user.id, user.id, params.id, user.id, user.id, user.id, user.id).run();
       if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "agreement_conflict", message: "Места уже заняты или состояние отклика изменилось. Обновите список." }, 409);
       const current = await env.DB.prepare(
@@ -140,8 +143,11 @@ export async function onRequestPatch({ request, env, params }) {
         "UPDATE ride_conversations SET " +
         "driver_confirmed_at = CASE WHEN driver_id = ? THEN NULL ELSE driver_confirmed_at END, " +
         "passenger_confirmed_at = CASE WHEN passenger_id = ? THEN NULL ELSE passenger_confirmed_at END, " +
-        "status = 'active', confirmed_at = NULL, updated_at = CURRENT_TIMESTAMP " +
-        "WHERE id = ? AND (driver_id = ? OR passenger_id = ?) AND status IN ('active', 'confirmed')"
+        "status = CASE WHEN EXISTS (SELECT 1 FROM rides r WHERE r.id = ride_conversations.ride_id " +
+        "AND r.status = 'active' AND datetime(r.expires_at) > CURRENT_TIMESTAMP) THEN 'active' ELSE 'cancelled' END, " +
+        "confirmed_at = NULL, closed_at = CASE WHEN EXISTS (SELECT 1 FROM rides r WHERE r.id = ride_conversations.ride_id " +
+        "AND r.status = 'active' AND datetime(r.expires_at) > CURRENT_TIMESTAMP) THEN NULL ELSE CURRENT_TIMESTAMP END, " +
+        "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) AND status IN ('active', 'confirmed')"
       ).bind(user.id, user.id, params.id, user.id, user.id).run();
       if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
       const current = await env.DB.prepare(
@@ -151,6 +157,9 @@ export async function onRequestPatch({ request, env, params }) {
       return json({ ok: true, ...current });
     }
 
+    if (row.ride_status !== "active" || new Date(row.expires_at).getTime() <= Date.now()) {
+      return json({ error: "ride_unavailable", message: "Объявление закрыто или срок его действия истёк." }, 409);
+    }
     const parsed = parseTerms(body, row.mode, row.listing_seats, row.requested_seats);
     if (parsed.error) return json({ error: "invalid_terms", message: parsed.error }, 400);
     const terms = parsed.value;
