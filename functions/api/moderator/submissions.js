@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(
       "SELECT s.id, s.category, s.title, s.body, s.place, s.event_date, s.status, s.created_at, " +
       "u.display_name AS author_name, " +
-      "CASE WHEN (SELECT COUNT(*) FROM submissions ps WHERE ps.author_id = u.id AND ps.status = 'published') >= 5 " +
+      "CASE WHEN u.honorary_resident_awarded_at IS NOT NULL " +
       "THEN 'Почётный житель' ELSE u.participant_type END AS author_badge, " +
       "(SELECT COUNT(*) FROM submission_photos p WHERE p.submission_id = s.id) AS photo_count, " +
       "(SELECT GROUP_CONCAT(p.id, ',') FROM submission_photos p WHERE p.submission_id = s.id) AS photo_ids " +
