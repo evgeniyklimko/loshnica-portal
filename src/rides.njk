@@ -302,8 +302,10 @@ permalink: /rides/index.html
     card.append(make('p','ride-date',dateText({departure_at:item.departure_at,recurrence:'none'})));
     card.append(make('p','ride-details',item.direction === 'incoming' ? 'От: ' + item.requester_name : 'Автор объявления: ' + item.owner_name));
     if (item.message) card.append(make('p','ride-request-note','«' + item.message + '»'));
-    card.append(make('span','ride-status ride-status-' + item.status,
-      ({pending:'Ожидает ответа',accepted:'Принят, можно переписываться',declined:'Отклонён',cancelled:'Отменён',completed:'Завершён'})[item.status] || item.status));
+    const displayStatus = item.conversation_status === 'completed' ? 'Поездка состоялась'
+      : item.conversation_status === 'no_show' ? 'Поездка не состоялась'
+      : ({pending:'Ожидает ответа',accepted:'Принят, можно переписываться',declined:'Отклонён',cancelled:'Отменён',completed:'Завершён'})[item.status] || item.status;
+    card.append(make('span','ride-status ride-status-' + item.status,displayStatus));
     const actions = document.createElement('div');
     actions.className = 'ride-actions';
     if (item.can_respond) {
@@ -318,7 +320,7 @@ permalink: /rides/index.html
       cancel.type = 'button'; cancel.dataset.requestAction = 'cancel'; cancel.dataset.id = item.id;
       actions.append(cancel);
     }
-    if (item.conversation_id && ['accepted','confirmed'].includes(item.conversation_status)) {
+    if (item.conversation_id && ['active','confirmed','completed','no_show'].includes(item.conversation_status)) {
       const open = make('button','btn','Открыть переписку');
       open.type = 'button'; open.dataset.openConversation = item.conversation_id;
       actions.append(open);
