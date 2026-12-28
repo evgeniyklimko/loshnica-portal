@@ -59,12 +59,12 @@ export async function onRequestPost({ request, env }) {
     }
     await env.DB.prepare(
       "INSERT INTO rides (id, author_id, mode, origin, destination, via, departure_at, time_flexible, seats, fare, " +
-      "luggage, child_seat, pets, parcel, contact, contact_public, recurrence, expires_at, status) " +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+      "luggage, child_seat, pets, parcel, contact, contact_public, recurrence, timezone_offset_minutes, expires_at, status) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
     ).bind(
       id, user.id, ride.mode, ride.origin, ride.destination, ride.via, ride.departure_at,
       ride.time_flexible, ride.seats, ride.fare, ride.luggage, ride.child_seat, ride.pets,
-      ride.parcel, ride.contact, ride.contact_public, ride.recurrence, ride.expires_at
+      ride.parcel, ride.contact, ride.contact_public, ride.recurrence, ride.timezone_offset_minutes, ride.expires_at
     ).run();
     return json({ ok: true, id, status: "pending" }, 201);
   } catch {
