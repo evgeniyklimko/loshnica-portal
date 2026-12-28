@@ -142,6 +142,24 @@ permalink: /rides/index.html
     } else {
       card.append(make('p','field-hint','Контакт скрыт автором'));
     }
+    if (!owner) {
+      const reportToggle = make('button','btn ghost','Пожаловаться');
+      reportToggle.type = 'button';
+      reportToggle.dataset.reportToggle = item.id;
+      const reportForm = document.createElement('div');
+      reportForm.className = 'ride-report-form';
+      reportForm.hidden = true;
+      const reason = document.createElement('textarea');
+      reason.rows = 2;
+      reason.maxLength = 500;
+      reason.placeholder = 'Кратко опишите проблему';
+      const sendReport = make('button','btn ghost','Отправить жалобу');
+      sendReport.type = 'button';
+      sendReport.dataset.reportSend = item.id;
+      const reportFeedback = make('p','field-hint','');
+      reportForm.append(reason,sendReport,reportFeedback);
+      card.append(reportToggle,reportForm);
+    }
     if (owner && ['pending','active','full'].includes(item.status)) {
       const actions = document.createElement('div');
       actions.className = 'ride-actions';
@@ -250,6 +268,34 @@ permalink: /rides/index.html
       await loadOwn();
     } catch(error) { formStatus.textContent=error.message; }
     finally { submit.disabled=false; }
+  });
+
+  publicList.addEventListener('click',async event => {
+    const toggle=event.target.closest('button[data-report-toggle]');
+    if(toggle){
+      const box=toggle.parentElement.querySelector('.ride-report-form');
+      box.hidden=!box.hidden;
+      return;
+    }
+    const button=event.target.closest('button[data-report-send]');
+    if(!button)return;
+    const card=button.closest('.ride-card');
+    const box=button.closest('.ride-report-form');
+    const feedback=box.querySelector('.field-hint');
+    if(!signedIn){feedback.textContent='Чтобы отправить жалобу, войдите через Telegram.';return;}
+    const reason=box.querySelector('textarea').value.trim();
+    if(reason.length<3){feedback.textContent='Опишите причину чуть подробнее.';return;}
+    button.disabled=true;feedback.textContent='Отправляем жалобу…';
+    try{
+      const response=await fetch('/api/rides/'+encodeURIComponent(button.dataset.reportSend)+'/report',{
+        method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({reason})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error==='already_reported'?'Вы уже отправляли жалобу на эту поездку.':result.error==='cannot_report_own_ride'?'На собственную поездку пожаловаться нельзя.':'Не удалось отправить жалобу.');
+      feedback.textContent='Жалоба отправлена редакции.';
+      button.hidden=true;
+    }catch(error){feedback.textContent=error.message;button.disabled=false;}
   });
 
   ownList.addEventListener('click',async event => {
