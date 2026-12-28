@@ -75,7 +75,7 @@ permalink: /account/index.html
       document.getElementById('account-name').textContent = user.display_name;
       const avatar = document.getElementById('account-avatar');
       const avatarFallback = document.getElementById('account-avatar-fallback');
-      const initials = (user.display_name || 'Лошница').trim().split(/\\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU');
+      const initials = (user.display_name || 'Лошница').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU');
       avatarFallback.textContent = initials || 'Л';
       const username = document.getElementById('account-username');
       username.textContent = user.telegram_username ? '@' + user.telegram_username : 'Профиль Telegram';
