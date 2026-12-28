@@ -86,7 +86,6 @@ export async function onRequestPost({ request, env }) {
         "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
         "WHERE rr.id = ? AND r.author_id <> ? AND changes() = 1"
       ).bind(crypto.randomUUID(), user.id, id, user.id),
-      env.DB.prepare("SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END")
     ]);
     if ((inserted?.[0]?.meta?.changes ?? 0) !== 1) {
       const ride = await env.DB.prepare(
