@@ -27,7 +27,7 @@ Use Telegram Login with the current OpenID Connect flow as the preferred sign-in
 - Store only hashed session tokens in D1; use Secure, HttpOnly, SameSite cookies.
 - Keep the Client Secret in Cloudflare Secrets, never in the browser or repository.
 
-Telegram requires a bot and registered Allowed URLs in @BotFather. For the current Preview branch, register the origin https://feature-community-submission.loshnica.pages.dev and callback https://feature-community-submission.loshnica.pages.dev/api/auth/telegram/callback. For Production, register https://loshnica.pages.dev and https://loshnica.pages.dev/api/auth/telegram/callback. The bot's Login Widget and Allowed URLs must be configured. Production already contains TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET. Preview still needs the matching Client ID variable and encrypted Client Secret in Pages settings. Never paste the secret into chat or commit it to Git. Do not paste the secret into chat or commit it to Git. Keep Telegram's default RS256 signing algorithm. Do not request phone-number scope unless the owner later explicitly chooses it.
+Telegram requires a bot and registered Allowed URLs in @BotFather. For the current Preview branch, register the origin https://feature-community-submission.loshnica.pages.dev and callback https://feature-community-submission.loshnica.pages.dev/api/auth/telegram/callback. For Production, register https://loshnica.pages.dev and https://loshnica.pages.dev/api/auth/telegram/callback. The bot's Login Widget and Allowed URLs must be configured. Production and Preview must each have TELEGRAM_CLIENT_ID and the matching encrypted TELEGRAM_CLIENT_SECRET configured in their respective Pages environments. Do not mark login as ready until GET /api/health reports auth_ready=true and /api/auth/me returns 401 for a signed-out visitor (not 503 with login_configured=false). Never paste the secret into chat or commit it to Git. Do not paste the secret into chat or commit it to Git. Keep Telegram's default RS256 signing algorithm. Do not request phone-number scope unless the owner later explicitly chooses it.
 
 Official docs: https://core.telegram.org/bots/telegram-login
 
@@ -73,7 +73,7 @@ Official docs:
 
 ## Abuse protection and request limits
 
-A managed Turnstile widget has already been created for the Preview and Production domains. Its public sitekey is in wrangler.jsonc; its secret is stored as a Cloudflare Pages secret in both environments and is not committed to Git. Server-side Siteverify validation checks success, hostname and action. The submission API also applies a per-user rate limit and honeypot. Do not trust client-side validation alone.
+A managed Turnstile widget is configured for the Preview and Production domains. Its public sitekey is in wrangler.jsonc. Each Pages environment must also have its matching encrypted TURNSTILE_SECRET_KEY configured; verify turnstile_ready=true at GET /api/health before accepting submissions. Server-side Siteverify validation checks success, hostname and action. The submission API also applies a per-user rate limit and honeypot. Do not trust client-side validation alone.
 
 Official docs:
 - https://developers.cloudflare.com/turnstile/plans/

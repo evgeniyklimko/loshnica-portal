@@ -541,7 +541,7 @@ permalink: /rides/index.html
         return;
       }
       if (response.status === 503 && data.login_configured === false) {
-        accountState.textContent = 'Вход через Telegram ещё не подключён в тестовой версии. Добавление поездок откроется после настройки авторизации.';
+        accountState.textContent = 'Вход через Telegram ещё не настроен на основном сайте. Добавление поездок откроется после завершения подключения авторизации.';
         ownState.textContent = 'Личный список появится после подключения входа через Telegram.';
         return;
       }
