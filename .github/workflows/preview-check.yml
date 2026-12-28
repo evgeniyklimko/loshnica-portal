@@ -78,6 +78,8 @@ jobs:
           grep -Fq "moderator_note = NULL" functions/api/my-submissions.js
           grep -Fq "INSERT INTO moderation_events" functions/api/my-submissions.js
           grep -Fq "Замечание редакции" src/account.njk
+          grep -Fq "['archived', 'rejected'].includes(item.status)" src/account.njk
+          grep -Fq "!['archived', 'rejected'].includes(item.status)" src/account.njk
           grep -Fq "account-moderator-note" src/account.njk
           grep -Fq ".account-moderator-note" assets/site.css
           node --check functions/api/my-submissions.js
