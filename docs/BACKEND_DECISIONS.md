@@ -30,9 +30,9 @@ Two D1 databases were created under the account's free D1 allowance:
 | Preview / test | loshnica-portal-preview | dee98903-c7f1-47b8-be5c-2866a2205260 |
 | Production (empty until release) | loshnica-portal | 9dea213d-587f-4b47-9da5-546aea642601 |
 
-Both databases were created in Cloudflare's EEUR region. The production database has not received the application schema or any user data.
+Both databases were created in Cloudflare's EEUR region. The production database received the three application schema migrations on 28 December 2026. It contains no user rows, login sessions, OIDC transactions, submissions or photos.
 
-The schema migrations are in migrations/0001_community_submissions.sql, migrations/0002_telegram_auth_transactions.sql and migrations/0003_submission_controls.sql. All three are applied to Preview only. Together they cover:
+The schema migrations are in migrations/0001_community_submissions.sql, migrations/0002_telegram_auth_transactions.sql and migrations/0003_submission_controls.sql. All three are applied to Preview and Production. Together they cover:
 - users and Telegram identities;
 - hashed login sessions;
 - short-lived state, nonce and PKCE verifier storage for the OIDC callback;
@@ -40,13 +40,13 @@ The schema migrations are in migrations/0001_community_submissions.sql, migratio
 - private photo object metadata;
 - moderation event history.
 
-All three migrations have been applied and verified only in the Preview database. No user rows, login sessions, OIDC transactions or photos exist.
+All three migrations have been applied to both databases. Production schema was verified through sqlite_master and PRAGMA table_info; no user rows, login sessions, OIDC transactions or photos exist.
 
 The Pages Wrangler config uses separate D1 bindings:
 - local/default and Preview: loshnica-portal-preview;
 - Production: loshnica-portal.
 
-The health endpoint is GET /api/health. It reveals only readiness flags and a table count, never identifiers or user data. Telegram OIDC routes are implemented at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. They require TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET in Pages Preview and Production. Production has these values; Preview does not yet have them, so Preview login has not been tested end-to-end.
+The health endpoint is GET /api/health. It reveals only readiness flags and a table count, never identifiers or user data. Telegram OIDC routes are implemented at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. They require TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET in Pages Preview and Production. Production has these values; Preview still needs the matching Client ID and encrypted Client Secret, so Preview login has not been tested end-to-end.
 
 ## Photo storage: Workers KV
 
@@ -78,16 +78,16 @@ Official docs:
 
 ## What is not enabled yet
 
-- R2 is intentionally not used. The Preview Workers KV namespace is provisioned and bound; Production has no photo-storage binding.
+- R2 is intentionally not used. Dedicated private Workers KV namespaces are provisioned and bound in Preview and Production.
 - Telegram OIDC credentials are present in Production but still need to be added to Preview. The bot's Allowed URLs must include both Preview and Production origins and callback URLs.
-- The submission POST endpoint is enabled in Preview when the private Workers KV binding, Telegram credentials and Turnstile secret are present.
+- The submission POST endpoint is enabled in Production when the private Workers KV binding, Telegram credentials and Turnstile secret are present.
 - The moderation queue is at /moderation/; admin API requires ADMIN_TELEGRAM_SUBJECT, which must be set after the owner completes Telegram login.
 - Public approved materials are served through /community/ and the /api/community endpoint; private photos are served only after publication.
 - No user data has been collected and no user material is published automatically.
 - Comments and rides remain future stages.
 
-The /submit/ form is wired to authentication, Turnstile and multipart photo submission. Preview submissions remain blocked until Preview Telegram credentials and the Turnstile secret are present and login is tested. The moderation queue additionally requires ADMIN_TELEGRAM_SUBJECT to be set after the owner confirms their Telegram identity. JPEG, PNG and WebP files are validated and stripped of metadata server-side; HEIC is converted to JPEG in the browser when supported.
+The /submit/ form is wired to authentication, Turnstile and multipart photo submission. Production Telegram OIDC credentials and Turnstile secret are configured. The moderation queue still requires ADMIN_TELEGRAM_SUBJECT to be set after the owner completes Telegram login and confirms their identity. Preview Telegram OIDC credentials remain a separate pending setup. JPEG, PNG and WebP files are validated and stripped of metadata server-side; HEIC is converted to JPEG in the browser when supported.
 
 ## Release boundary
 
-This work is in a draft pull request. Production main and the live site have not been changed. Keep Preview and Production databases separate. Do not merge the PR until the owner has reviewed the preview and the remaining Preview authentication/admin setup is ready.
+The owner explicitly instructed applying this implementation to the new production Pages site. Preview and Production remain isolated, each with its own D1 database and KV namespace. Production has schema, Telegram OIDC credentials, Turnstile secret and storage binding configured. `ADMIN_TELEGRAM_SUBJECT` must be set only after the owner signs in through Telegram and confirms the account. No user material is published automatically.
