@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ error: "service_not_ready" }, 503);
   const url = new URL(request.url);
   const mine = url.searchParams.get("mine") === "1";
-  let where = "WHERE r.status IN ('active', 'full') AND r.expires_at > ?";
+  let where = "WHERE r.status IN ('active', 'full') AND r.expires_at > ? AND (r.recurrence = 'weekdays' OR datetime(r.departure_at) > CURRENT_TIMESTAMP)";
   let values = [new Date().toISOString()];
   if (mine) {
     const user = await getSessionUser(request, env);
