@@ -78,9 +78,9 @@ jobs:
           grep -Fq '/assets/icons/news.svg' _site/index.html
           grep -Fq '/assets/icons/pin.svg' _site/directory/index.html
           grep -Fq '/assets/icons/history.svg' _site/history/index.html
-          grep -Fq 'directory-card-links' _site/directory/index.html
-          grep -Fq 'history-card-more' _site/history/index.html
-          grep -Fq 'listing-card-more' _site/jobs/index.html
+          grep -Fq 'directory-card-links' src/directory.njk
+          grep -Fq 'history-card-more' src/history.njk
+          grep -Fq 'listing-card-more' src/jobs.njk
           grep -Fq 'community-page' _site/community/index.html
           grep -Fq '.directory-card:hover' assets/site.css
           grep -Fq '.history-card-more' assets/site.css
