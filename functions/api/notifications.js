@@ -1,5 +1,6 @@
 import { json } from "../../_lib/auth.js";
 import { getSessionUser } from "../../_lib/session.js";
+import { isSameOrigin } from "../../_lib/rides.js";
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ error: "service_not_ready" }, 503);
@@ -24,6 +25,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPatch({ request, env }) {
+  if (!isSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
   if (!env.DB) return json({ error: "service_not_ready" }, 503);
   const user = await getSessionUser(request, env);
   if (!user) return json({ error: "authentication_required" }, 401);
