@@ -23,6 +23,7 @@ permalink: /account/index.html
       <div class="account-profile-links" aria-label="Разделы личного кабинета">
         <a href="/community/#submit-form"><span class="account-link-icon" aria-hidden="true">＋</span><span><b>Добавить новость</b><small>Поделиться событием или историей</small></span><span class="account-link-arrow" aria-hidden="true">›</span></a>
         <a href="/rides/"><span class="account-link-icon" aria-hidden="true">⌁</span><span><b>Мои поездки</b><small>Попутчики и предложения поездок</small></span><span class="account-link-arrow" aria-hidden="true">›</span></a>
+        <a id="owner-panel-link" href="/owner/" hidden><span class="account-link-icon" aria-hidden="true">⚙</span><span><b>Управление сайтом</b><small>Вакансии и предложения жителей</small></span><span class="account-link-arrow" aria-hidden="true">›</span></a>
       </div>
       <div class="actions account-session-actions"><button class="btn ghost" type="button" id="account-logout">Выйти из аккаунта</button></div>
     </div>
@@ -486,6 +487,10 @@ permalink: /account/index.html
       accountState.textContent = 'Не удалось завершить сеанс. Попробуйте ещё раз.';
     }
   });
+
+  fetch('/api/admin/jobs', { credentials: 'same-origin', cache: 'no-store' })
+    .then(response => { if (response.ok) { const link = document.getElementById('owner-panel-link'); if (link) link.hidden = false; } })
+    .catch(() => {});
 
   load();
 })();
