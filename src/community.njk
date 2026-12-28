@@ -58,7 +58,7 @@ permalink: /community/index.html
           avatar.addEventListener('error', () => {
             const fallback = document.createElement('span');
             fallback.className = 'community-author-avatar community-author-fallback';
-            fallback.textContent = (item.author_name || 'Ч').trim().split(/\\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU') || 'Ч';
+            fallback.textContent = (item.author_name || 'Ч').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toLocaleUpperCase('ru-RU') || 'Ч';
             avatar.replaceWith(fallback);
           }, { once: true });
           author.append(avatar);
