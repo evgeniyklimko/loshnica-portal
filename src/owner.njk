@@ -27,6 +27,7 @@ permalink: /owner/index.html
       <button class="btn ghost" type="button" data-filter="expired" aria-pressed="false">Срок истёк</button>
       <button class="btn ghost" type="button" data-filter="archived" aria-pressed="false">Снятые</button>
     </div>
+    <div id="owner-jobs-summary" class="owner-jobs-summary" aria-label="Сводка по объявлениям" aria-live="polite"></div>
     <p id="owner-jobs-count" class="field-hint" aria-live="polite"></p>
     <div id="owner-jobs-list" class="moderation-list"></div>
   </section>
@@ -43,6 +44,7 @@ permalink: /owner/index.html
   const addForm = document.getElementById("owner-add-form");
   const list = document.getElementById("owner-jobs-list");
   const count = document.getElementById("owner-jobs-count");
+  const summary = document.getElementById("owner-jobs-summary");
   const refreshButton = document.getElementById("owner-jobs-refresh");
   let items = [];
   let activeFilter = "all";
@@ -81,6 +83,25 @@ permalink: /owner/index.html
 
   function render() {
     list.replaceChildren();
+    const totals = {
+      all: items.length,
+      pending: items.filter(item => ["pending", "needs_info"].includes(item.status)).length,
+      active: items.filter(item => item.status === "published" && !item.expired).length,
+      expired: items.filter(item => item.status === "published" && Boolean(item.expired)).length,
+      archived: items.filter(item => ["archived", "rejected"].includes(item.status)).length
+    };
+    summary.replaceChildren();
+    [
+      ["Всего", totals.all],
+      ["На модерации", totals.pending],
+      ["Активные", totals.active],
+      ["Срок истёк", totals.expired],
+      ["Снятые", totals.archived]
+    ].forEach(([label, value]) => {
+      const tile = make("div", "owner-jobs-summary-item");
+      tile.append(make("span", "field-hint", label), make("strong", "", String(value)));
+      summary.append(tile);
+    });
     const visible = filteredItems();
     count.textContent = "Показано " + visible.length + " из " + items.length + " объявлений. " +
       "Срок публикации: три календарных месяца после публикации или продления.";
