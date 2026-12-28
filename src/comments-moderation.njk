@@ -83,6 +83,16 @@ permalink: /moderation/comments/index.html
       card.append(actions);
     } else {
       if (item.hidden_at) card.append(make('p', 'moderation-meta', 'Скрыт: ' + dateText(item.hidden_at) + (item.hidden_note ? ' · ' + item.hidden_note : '')));
+      else {
+        const noteLabel = make('label', 'comment-moderation-note-label', 'Причина скрытия (необязательно)');
+        const note = document.createElement('textarea');
+        note.rows = 2;
+        note.maxLength = 1000;
+        note.placeholder = 'Кратко для внутреннего журнала';
+        note.setAttribute('aria-label', 'Причина скрытия комментария');
+        noteLabel.append(note);
+        card.append(noteLabel);
+      }
       const actions = make('div', 'moderation-actions comment-moderation-actions');
       addButton(actions, item.hidden_at ? 'Восстановить' : 'Скрыть', item.hidden_at ? 'restored' : 'hidden', item.hidden_at ? 'btn' : 'btn ghost');
       card.append(actions);
@@ -158,7 +168,11 @@ permalink: /moderation/comments/index.html
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Не удалось сохранить решение.');
-      card.remove();
+      if (!report && list === publishedList) {
+        await loadList('/api/admin/comments?status=published', publishedList, (item, target) => renderComment(item, target, true), 'Опубликованных комментариев пока нет.');
+      } else {
+        card.remove();
+      }
       state.textContent = report ? 'Решение по жалобе сохранено.' : 'Решение по комментарию сохранено.';
     } catch (error) {
       feedback.textContent = error.message;
