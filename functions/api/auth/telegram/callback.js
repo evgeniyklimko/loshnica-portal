@@ -1,5 +1,6 @@
 import { cookie, getCookie, htmlError, randomToken, sha256Hex } from "../../../_lib/auth.js";
 import { verifyTelegramIdToken } from "../../../_lib/telegram-oidc.js";
+import { getPublicOrigin } from "../../../_lib/public-origin.js";
 
 const STATE_COOKIE = "tg_oidc_state";
 const SESSION_COOKIE = "loshnica_session";
@@ -11,11 +12,18 @@ export async function onRequestGet({ request, env }) {
     return htmlError("Вход через Telegram ещё не настроен.");
   }
 
+  let publicOrigin;
+  try {
+    publicOrigin = getPublicOrigin(request, env);
+  } catch {
+    return htmlError("Настройки входа временно недоступны.");
+  }
+
   const url = new URL(request.url);
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   const stateCookie = getCookie(request, STATE_COOKIE);
-  if (!state || !code || !stateCookie || state !== stateCookie || url.origin !== env.PUBLIC_ORIGIN) {
+  if (!state || !code || !stateCookie || state !== stateCookie || url.origin !== publicOrigin) {
     return new Response("Некорректный или устаревший запрос входа. Вернитесь на сайт и попробуйте снова.", {
       status: 400,
       headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "set-cookie": clearStateCookie }
@@ -43,7 +51,7 @@ export async function onRequestGet({ request, env }) {
     });
   }
 
-  const redirectUri = env.PUBLIC_ORIGIN + "/api/auth/telegram/callback";
+  const redirectUri = publicOrigin + "/api/auth/telegram/callback";
   let tokenData;
   try {
     const basic = btoa(String(env.TELEGRAM_CLIENT_ID) + ":" + String(env.TELEGRAM_CLIENT_SECRET));
@@ -127,7 +135,7 @@ export async function onRequestGet({ request, env }) {
     ).bind(sessionId, user.id, tokenHash, expiresAt).run();
 
     const headers = new Headers({
-      "location": env.PUBLIC_ORIGIN + "/submit/?login=ok",
+      "location": publicOrigin + "/submit/?login=ok",
       "cache-control": "no-store"
     });
     headers.append("set-cookie", clearStateCookie);
