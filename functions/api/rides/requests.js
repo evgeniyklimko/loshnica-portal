@@ -1,0 +1,91 @@
+import { json } from "../../_lib/auth.js";
+import { getSessionUser } from "../../_lib/session.js";
+import { cleanText, isSameOrigin } from "../../_lib/rides.js";
+
+export async function onRequestGet({ request, env }) {
+  if (!env.DB) return json({ error: "service_not_ready" }, 503);
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "authentication_required" }, 401);
+  try {
+    const result = await env.DB.prepare(
+      "SELECT rr.id, rr.ride_id, rr.requester_id, rr.requested_seats, rr.message, rr.status, " +
+      "rr.created_at, rr.updated_at, rr.responded_at, r.mode, r.origin, r.destination, " +
+      "r.departure_at, r.fare, r.seats AS listing_seats, r.author_id, " +
+      "requester.display_name AS requester_name, owner.display_name AS owner_name, " +
+      "c.id AS conversation_id, c.status AS conversation_status " +
+      "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
+      "JOIN users requester ON requester.id = rr.requester_id " +
+      "JOIN users owner ON owner.id = r.author_id " +
+      "LEFT JOIN ride_conversations c ON c.request_id = rr.id " +
+      "WHERE rr.requester_id = ? OR r.author_id = ? " +
+      "ORDER BY rr.updated_at DESC LIMIT 100"
+    ).bind(user.id, user.id).all();
+    const items = (result.results || []).map(item => ({
+      ...item,
+      direction: item.requester_id === user.id ? "outgoing" : "incoming",
+      can_respond: item.author_id === user.id && item.status === "pending",
+      can_cancel: (item.requester_id === user.id || item.author_id === user.id) &&
+        ["pending", "accepted"].includes(item.status)
+    }));
+    return json({ items });
+  } catch {
+    return json({ error: "ride_requests_unavailable" }, 503);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.DB) return json({ error: "service_not_ready" }, 503);
+  if (!isSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "authentication_required" }, 401);
+
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: "invalid_payload" }, 400);
+  }
+  const rideId = cleanText(body.ride_id, 64);
+  const seats = Number(body.requested_seats ?? 1);
+  const message = cleanText(body.message, 500);
+  if (!rideId || !Number.isInteger(seats) || seats < 1 || seats > 8) {
+    return json({ error: "invalid_request", message: "Проверьте объявление и количество мест." }, 400);
+  }
+  if (typeof body.message === "string" && body.message.trim().length > 500) {
+    return json({ error: "message_too_long" }, 400);
+  }
+
+  try {
+    const limit = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM ride_requests WHERE requester_id = ? " +
+      "AND created_at >= datetime('now', '-1 hour')"
+    ).bind(user.id).first();
+    if ((limit?.count || 0) >= 5) {
+      return json({ error: "rate_limit", message: "Не более пяти новых откликов в час." }, 429);
+    }
+    const id = crypto.randomUUID();
+    const inserted = await env.DB.prepare(
+      "INSERT INTO ride_requests (id, ride_id, requester_id, requested_seats, message) " +
+      "SELECT ?, r.id, ?, ?, ? FROM rides r " +
+      "WHERE r.id = ? AND r.author_id <> ? AND r.status = 'active' " +
+      "AND r.expires_at > CURRENT_TIMESTAMP AND r.seats >= ?"
+    ).bind(id, user.id, seats, message, rideId, user.id, seats).run();
+    if ((inserted.meta?.changes ?? 0) !== 1) {
+      const ride = await env.DB.prepare(
+        "SELECT id, author_id, status, expires_at, seats FROM rides WHERE id = ?"
+      ).bind(rideId).first();
+      if (!ride) return json({ error: "ride_not_found" }, 404);
+      if (ride.author_id === user.id) return json({ error: "own_ride" }, 409);
+      if (ride.status !== "active" || new Date(ride.expires_at).getTime() <= Date.now()) {
+        return json({ error: "ride_unavailable" }, 409);
+      }
+      return json({ error: "not_enough_seats" }, 409);
+    }
+    return json({ ok: true, id, status: "pending" }, 201);
+  } catch (error) {
+    const message = String(error?.message || "");
+    if (message.includes("idx_ride_requests_one_active") || message.includes("UNIQUE constraint failed")) {
+      return json({ error: "duplicate_active_request", message: "У вас уже есть активный отклик на это объявление." }, 409);
+    }
+    return json({ error: "ride_request_failed" }, 503);
+  }
+}
