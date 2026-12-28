@@ -57,6 +57,7 @@ jobs:
           done
           grep -q "Управление вакансиями" _site/owner/index.html
           grep -q 'CACHE_NAME = CACHE_PREFIX + "v8"' _site/sw.js
+          grep -q 'window.confirm(message)' _site/owner/index.html
           grep -q '"/owner"' _site/sw.js
           node --input-type=module <<'NODE'
           import { readFileSync, existsSync } from "node:fs";
