@@ -31,7 +31,9 @@ layout: layout.njk
     return node;
   };
   const dateText = value => {
-    const date = new Date(value);
+    const normalized = typeof value === 'string' && value.includes(' ') && !value.endsWith('Z')
+      ? value.replace(' ', 'T') + 'Z' : value;
+    const date = new Date(normalized);
     return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ru-RU');
   };
 
