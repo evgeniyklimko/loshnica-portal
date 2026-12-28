@@ -224,7 +224,7 @@
 - Общий Preview других веток продолжает использовать канонический origin `https://feature-rides-v1.loshnica.pages.dev`, заданный в Preview `PUBLIC_ORIGIN`.
 - Для ветки панели владельца `feature/admin-vacancy-management` действует изолированный Preview origin `https://feature-admin-vacancy-manage.loshnica.pages.dev`. Он явно распознаётся серверным helper `functions/_lib/public-origin.js` и используется только при точном совпадении origin запроса.
 - Для этой ветки начало входа, callback, обмен authorization code и возврат в личный кабинет остаются на одном и том же branch alias. Это сохраняет state cookie на том же host и не меняет общий Preview `PUBLIC_ORIGIN`.
-- Временные адреса вида `<deployment-id>.loshnica.pages.dev` не используются как callback. Если вход начат с такого адреса, он перенаправляется на соответствующий канонический origin.
+- Временные адреса вида `<deployment-id>.loshnica.pages.dev` не используются как callback. Для ветки владельческой панели helper использует системную переменную Pages `CF_PAGES_BRANCH` и перенаправляет любой deployment URL этой ветки на стабильный branch alias; другие Preview-ветки продолжают использовать общий канонический origin.
 - Для проверки владельческой Preview-ветки в Telegram Login / BotFather должны быть заранее добавлены два точных Allowed URLs: `https://feature-admin-vacancy-manage.loshnica.pages.dev` и `https://feature-admin-vacancy-manage.loshnica.pages.dev/api/auth/telegram/callback`.
 - Критерии приёмки: Production и общая Preview-конфигурация остаются без изменений; state cookie доступна callback на владельческом branch alias; вход с временного deployment URL перенаправляется на соответствующий канонический origin.
 
