@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#315d4a"/>
-  <path d="M56 334 178 192l80 94 63-74 135 122v70H56z" fill="#b8cfae"/>
-  <path d="M56 365 190 244l77 83 63-66 126 104v45H56z" fill="#e7eee5"/>
+  <rect width="512" height="512" rx="112" fill="#173c31"/>
+  <path d="M56 334 178 192l80 94 63-74 135 122v70H56z" fill="#b8c8b0"/>
+  <path d="M56 365 190 244l77 83 63-66 126 104v45H56z" fill="#fbf8df"/>
   <path d="M92 174h328v24H92z" fill="#f3e7c7"/>
   <text x="256" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="54" font-weight="800" fill="#fff">Л</text>
 </svg>
