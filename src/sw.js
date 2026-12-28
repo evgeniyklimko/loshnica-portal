@@ -1,7 +1,7 @@
 const CACHE_PREFIX = "loshnica-public-";
-const CACHE_NAME = CACHE_PREFIX + "v4";
+const CACHE_NAME = CACHE_PREFIX + "v5";
 const OFFLINE_URL = "/offline/";
-const SHELL_URLS = [OFFLINE_URL, "/assets/site.css", "/assets/app-icon.svg", "/assets/loshnica-splash.svg", "/manifest.webmanifest"];
+const SHELL_URLS = [OFFLINE_URL, "/assets/site.css", "/assets/app-icon.svg", "/assets/apple-touch-icon.png", "/assets/loshnica-splash.svg", "/manifest.webmanifest"];
 
 function isPrivatePath(pathname) {
   return ["/api/", "/admin", "/moderation", "/moderator", "/submit", "/rides", "/account", "/profile", "/auth", "/notifications"]
