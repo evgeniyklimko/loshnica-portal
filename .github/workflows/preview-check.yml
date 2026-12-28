@@ -71,6 +71,9 @@ jobs:
           grep -Fq 'addLink.href = "#submit-form"' src/owner.njk
           grep -q 'CACHE_NAME = CACHE_PREFIX + "v8"' _site/sw.js
           grep -q 'window.confirm(message)' _site/owner/index.html
+          grep -Fq 'panel.hidden = true' src/owner.njk
+          grep -Fq 'addForm.hidden = true' src/owner.njk
+          grep -Fq 'Сеанс завершился. Войдите через Telegram' src/owner.njk
           grep -q '"/owner"' _site/sw.js
           grep -Fq 'if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)' functions/api/submissions.js
           grep -Fq "getPublicOrigin(request, env)" functions/api/my-submissions.js
