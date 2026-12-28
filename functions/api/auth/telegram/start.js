@@ -27,6 +27,18 @@ export async function onRequestGet({ request, env }) {
     });
   }
 
+  const requestedReturn = new URL(request.url).searchParams.get("return_to");
+  let returnTo = "/submit/?login=ok";
+  if (requestedReturn) {
+    try {
+      const target = new URL(requestedReturn, publicOrigin);
+      const forbidden = target.pathname.startsWith("/api/auth/telegram/");
+      if (target.origin === publicOrigin && target.pathname.startsWith("/") && !forbidden) {
+        returnTo = target.pathname + target.search;
+      }
+    } catch {}
+  }
+
   const state = randomToken(32);
   const nonce = randomToken(32);
   const codeVerifier = randomToken(48);
@@ -63,7 +75,10 @@ export async function onRequestGet({ request, env }) {
     headers: {
       "location": authUrl.toString(),
       "cache-control": "no-store",
-      "set-cookie": cookie("tg_oidc_state", state, { path: "/api/auth/telegram", maxAge: 300 })
+      "set-cookie": [
+        cookie("tg_oidc_state", state, { path: "/api/auth/telegram", maxAge: 300 }),
+        cookie("tg_oidc_return_to", encodeURIComponent(returnTo), { path: "/api/auth/telegram", maxAge: 300 })
+      ]
     }
   });
 }
