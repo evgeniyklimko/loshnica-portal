@@ -8,7 +8,7 @@ export async function onRequestGet({ request, env }) {
   if (!moderator) return json({ error: "moderator_access_required" }, 403);
   try {
     const result = await env.DB.prepare(
-      rideSelectSql(false) +
+      rideSelectSql(true) +
       "WHERE r.author_id <> ? AND r.status IN ('pending', 'active', 'full') " +
       "ORDER BY CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END, r.created_at ASC LIMIT 100"
     ).bind(moderator.id).all();
