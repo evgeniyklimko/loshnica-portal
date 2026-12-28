@@ -45,11 +45,17 @@ export async function verifyTelegramIdToken(idToken, { clientId, nonce }) {
 
   if (claims.iss !== "https://oauth.telegram.org") throw new Error("Invalid token issuer");
   if (!audienceValid) throw new Error("Invalid token audience");
-  if (Array.isArray(claims.aud) && claims.azp && claims.azp !== String(clientId)) {
+  if (claims.azp !== undefined && claims.azp !== String(clientId)) {
     throw new Error("Invalid authorized party");
+  }
+  if (Array.isArray(claims.aud) && claims.aud.length > 1 && claims.azp !== String(clientId)) {
+    throw new Error("Missing or invalid authorized party");
   }
   if (!Number.isFinite(claims.exp) || claims.exp <= now) throw new Error("Expired Telegram ID token");
   if (!Number.isFinite(claims.iat) || claims.iat > now + 60) throw new Error("Invalid token issue time");
+  if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 60)) {
+    throw new Error("Token is not yet valid");
+  }
   if (claims.nonce !== nonce) throw new Error("Invalid OIDC nonce");
   if (typeof claims.sub !== "string" || !claims.sub) throw new Error("Missing Telegram subject");
 
