@@ -85,6 +85,11 @@ jobs:
           grep -Fq '.directory-card:hover' assets/site.css
           grep -Fq '.history-card-more' assets/site.css
           grep -Fq 'prefers-reduced-motion:reduce' assets/site.css
+          grep -Fq 'account-profile-summary' src/account.njk
+          grep -Fq 'account-published-count' src/account.njk
+          grep -Fq 'account-profile-stats' assets/site.css
+          grep -Fq 'account-profile-links' src/account.njk
+          grep -Fq 'account-link-arrow' assets/site.css
           grep -Fq 'font-family:"Nunito"' assets/site.css
           grep -Fq "hero-home" _site/index.html
           grep -Fq "Авторская иллюстрация сельского пейзажа Лошницы" _site/index.html
