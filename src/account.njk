@@ -30,6 +30,11 @@ permalink: /account/index.html
       <div><p class="eyebrow">ИСТОРИЯ ОТПРАВЛЕНИЙ</p><h2>Мои материалы</h2></div>
       <span id="materials-count" class="field-hint"></span>
     </div>
+    <div class="actions" id="materials-filters" aria-label="Фильтр материалов">
+      <button class="btn" type="button" data-filter="active" aria-pressed="true">Текущие</button>
+      <button class="btn ghost" type="button" data-filter="archived" aria-pressed="false">Архив</button>
+      <button class="btn ghost" type="button" data-filter="all" aria-pressed="false">Все</button>
+    </div>
     <div id="materials-state" class="empty">Сначала войдите через Telegram.</div>
     <div id="materials-list" class="cards"></div>
   </section>
@@ -105,15 +110,22 @@ permalink: /account/index.html
     }
   }
 
-  async function loadMaterials() {
-    const response = await fetch('/api/my-submissions', { credentials: 'same-origin', cache: 'no-store' });
-    if (response.status === 401) throw new Error('Сеанс завершился. Войдите снова.');
-    if (!response.ok) throw new Error('Не удалось загрузить список материалов.');
-    const data = await response.json();
-    const items = data.items || [];
-    count.textContent = 'Всего: ' + items.length;
+  let allMaterials = [];
+  let activeFilter = 'active';
+
+  function renderMaterials() {
+    const items = allMaterials.filter(item => {
+      if (activeFilter === 'archived') return item.status === 'archived';
+      if (activeFilter === 'active') return item.status !== 'archived';
+      return true;
+    });
+    count.textContent = items.length + ' из ' + allMaterials.length;
     list.replaceChildren();
-    listState.textContent = items.length ? '' : 'Вы пока ничего не отправляли. Можно начать с первой новости или объявления.';
+    listState.textContent = items.length ? '' : activeFilter === 'archived'
+      ? 'В архиве пока пусто. Отозванные вами материалы будут храниться здесь.'
+      : activeFilter === 'active'
+        ? 'Активных материалов нет. Все отправленные материалы можно посмотреть в архиве или начать с нового.'
+        : 'Вы пока ничего не отправляли. Можно начать с первой новости или объявления.';
     items.forEach(item => {
       const card = document.createElement('article');
       card.className = 'card card-content';
@@ -156,6 +168,27 @@ permalink: /account/index.html
       list.append(card);
     });
   }
+
+  async function loadMaterials() {
+    const response = await fetch('/api/my-submissions', { credentials: 'same-origin', cache: 'no-store' });
+    if (response.status === 401) throw new Error('Сеанс завершился. Войдите снова.');
+    if (!response.ok) throw new Error('Не удалось загрузить список материалов.');
+    const data = await response.json();
+    allMaterials = data.items || [];
+    renderMaterials();
+  }
+
+  document.getElementById('materials-filters').addEventListener('click', event => {
+    const button = event.target.closest('button[data-filter]');
+    if (!button) return;
+    activeFilter = button.dataset.filter;
+    document.querySelectorAll('#materials-filters button').forEach(option => {
+      const selected = option === button;
+      option.classList.toggle('ghost', !selected);
+      option.setAttribute('aria-pressed', String(selected));
+    });
+    renderMaterials();
+  });
 
   list.addEventListener('click', async event => {
     const button = event.target.closest('button[data-withdraw-id]');
