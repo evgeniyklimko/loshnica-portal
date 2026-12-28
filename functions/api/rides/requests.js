@@ -118,7 +118,8 @@ export async function onRequestPost({ request, env }) {
       ).bind(rideId).first();
       if (!ride) return json({ error: "ride_not_found" }, 404);
       if (ride.author_id === user.id) return json({ error: "own_ride" }, 409);
-      if (ride.status !== "active" || new Date(ride.expires_at).getTime() <= Date.now() ||\n          (ride.recurrence !== "weekdays" && new Date(ride.departure_at).getTime() <= Date.now())) {
+      if (ride.status !== "active" || new Date(ride.expires_at).getTime() <= Date.now() ||
+          (ride.recurrence !== "weekdays" && new Date(ride.departure_at).getTime() <= Date.now())) {
         return json({ error: "ride_unavailable" }, 409);
       }
       const limit = await env.DB.prepare(
