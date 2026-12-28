@@ -17,6 +17,7 @@ export function parseRideInput(body) {
   const departureAt = cleanText(body?.departure_at, 40);
   const recurrence = cleanText(body?.recurrence, 20) || "none";
   const seats = Number(body?.seats ?? 1);
+  const timezoneOffset = Number(body?.timezone_offset_minutes ?? 0);
   const departure = new Date(departureAt);
 
   if (!["driver", "passenger"].includes(mode)) return { error: "Выберите, едете вы за рулём или ищете машину." };
@@ -26,6 +27,7 @@ export function parseRideInput(body) {
     return { error: "Дата поездки должна быть в пределах ближайших 90 дней." };
   }
   if (!Number.isInteger(seats) || seats < 1 || seats > 8) return { error: "Количество мест должно быть от 1 до 8." };
+  if (!Number.isInteger(timezoneOffset) || timezoneOffset < -840 || timezoneOffset > 840) return { error: "Некорректный часовой пояс." };
   if (contact.length < 2) return { error: "Укажите способ связи." };
   if (!["none", "weekdays"].includes(recurrence)) return { error: "Некорректная периодичность поездки." };
 
@@ -39,7 +41,7 @@ export function parseRideInput(body) {
       pets: body?.pets === true ? 1 : 0,
       parcel: body?.parcel === true ? 1 : 0,
       contact, contact_public: body?.contact_public === true ? 1 : 0,
-      recurrence, expires_at: expiresAt
+      recurrence, timezone_offset_minutes: timezoneOffset, expires_at: expiresAt
     }
   };
 }
