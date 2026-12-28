@@ -85,7 +85,7 @@ jobs:
           grep -Fq "Замечание редакции" src/account.njk
           grep -Fq 'function showLoginRequired' src/account.njk
           grep -Fq 'profile.hidden = true' src/account.njk
-          grep -Fq 'document.getElementById(\'materials-filters\').hidden = true' src/account.njk
+          grep -Fq "document.getElementById('materials-filters').hidden = true" src/account.njk
           grep -Fq 'showLoginRequired();' src/account.njk
           grep -Fq "['archived', 'rejected'].includes(item.status)" src/account.njk
           grep -Fq "!['archived', 'rejected'].includes(item.status)" src/account.njk
