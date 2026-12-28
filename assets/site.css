@@ -186,3 +186,10 @@
 .ride-terms-form button{margin:10px 8px 0 0;min-height:46px}
 
 .ride-status-matched{background:#e5efe3;color:#315d4a}
+
+.ride-outcome{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.ride-outcome h4{margin:0 0 7px;font-size:1.02rem}
+.ride-outcome .ride-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ride-outcome button{min-height:46px}
+.ride-outcome button[hidden]{display:none}
+@media(max-width:600px){.ride-outcome .ride-actions{display:grid}.ride-outcome button{width:100%}}
