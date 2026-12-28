@@ -8,4 +8,6 @@ permalink: /submit/index.html
   <p class="lead">Отправка новостей теперь находится в общем разделе «Новости от жителей».</p>
   <p><a class="btn" href="/community/#submit-form">Перейти к форме «Предложить новость»</a></p>
 </div>
-<script>window.location.replace("/community/#submit-form");</script>
+<script>const params = new URLSearchParams(location.search);
+  const query = params.has("category") ? "?" + params.toString() : "";
+  window.location.replace("/community/" + query + "#submit-form");</script>
