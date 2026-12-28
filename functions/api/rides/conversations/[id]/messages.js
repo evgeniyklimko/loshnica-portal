@@ -28,7 +28,12 @@ export async function onRequestGet({ request, env, params }) {
       "UPDATE ride_messages SET read_at = CURRENT_TIMESTAMP WHERE conversation_id = ? " +
       "AND sender_id <> ? AND read_at IS NULL"
     ).bind(params.id, user.id).run();
-    return json({ items: (result.results || []).reverse() });
+    return json({
+      items: (result.results || []).reverse().map(item => {
+        const { sender_id, ...visible } = item;
+        return { ...visible, is_mine: sender_id === user.id };
+      })
+    });
   } catch {
     return json({ error: "messages_unavailable" }, 503);
   }
