@@ -248,6 +248,13 @@ permalink: /owner/index.html
     if (!button) return;
     const card = button.closest(".moderation-card");
     const action = button.dataset.action;
+    if (action === "archive" || action === "reject") {
+      const title = card.querySelector("h2")?.textContent || "это объявление";
+      const message = action === "archive"
+        ? "Снять с публикации объявление «" + title + "»? Оно исчезнет из публичного списка, но останется в истории."
+        : "Отклонить объявление «" + title + "»? Автор получит уведомление, запись останется в истории.";
+      if (!window.confirm(message)) return;
+    }
     if (action === "save") {
       const inputs = card.querySelectorAll(".owner-job-edit input, .owner-job-edit textarea");
       update(card, { title: inputs[0].value, body: inputs[1].value, place: inputs[2].value }, button);
