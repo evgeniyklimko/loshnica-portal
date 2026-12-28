@@ -34,6 +34,11 @@ export async function onRequestPatch({ request, env, params }) {
         "published_at = CASE WHEN ? = 'published' THEN ? ELSE published_at END WHERE id = ?"
       ).bind(status, note || null, now, status, now, params.id),
       env.DB.prepare(
+        "UPDATE users SET honorary_resident_awarded_at = COALESCE(honorary_resident_awarded_at, ?) " +
+        "WHERE id = (SELECT author_id FROM submissions WHERE id = ? AND status = 'published') " +
+        "AND (SELECT COUNT(*) FROM submissions s WHERE s.author_id = users.id AND s.status = 'published') >= 5"
+      ).bind(now, params.id),
+      env.DB.prepare(
         "INSERT INTO community_moderation_events (id, submission_id, actor_id, action, note) " +
         "VALUES (?, ?, ?, ?, ?)"
       ).bind(crypto.randomUUID(), params.id, moderator.id, status, note || null)
