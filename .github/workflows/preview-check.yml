@@ -1,0 +1,50 @@
+name: Проверка сборки портала
+
+on:
+  pull_request:
+    branches:
+      - main
+      - feature/mobile-navigation-accessibility
+    paths:
+      - "src/**"
+      - "functions/**"
+      - "assets/**"
+      - "docs/**"
+      - ".eleventy.js"
+      - "package.json"
+      - ".github/workflows/preview-check.yml"
+  push:
+    branches:
+      - feature/admin-vacancy-management
+    paths:
+      - "src/**"
+      - "functions/**"
+      - "assets/**"
+      - "docs/**"
+      - ".eleventy.js"
+      - "package.json"
+      - ".github/workflows/preview-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Eleventy production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v4
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Установить зависимости
+        run: npm install --no-audit --no-fund
+      - name: Собрать сайт
+        run: npm run build
