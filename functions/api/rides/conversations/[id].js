@@ -224,7 +224,19 @@ export async function onRequestPatch({ request, env, params }) {
       ),
       env.DB.prepare(
         "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
-      )
+      ),
+      env.DB.prepare(
+        "INSERT INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
+        "SELECT ?, CASE WHEN c.driver_id = ? THEN c.passenger_id ELSE c.driver_id END, ?, " +
+        "'ride_terms', 'ride_conversation', c.id, 'Изменились условия поездки', " +
+        "'Проверьте маршрут, время и другие условия. Подтверждения нужно поставить заново.', " +
+        "'ride_terms:' || c.id || ':' || c.terms_version " +
+        "FROM ride_conversations c WHERE c.id = ? AND c.terms_version = ?"
+      ).bind(crypto.randomUUID(), user.id, user.id, params.id, row.terms_version + 1),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 OR EXISTS (SELECT 1 FROM notifications WHERE dedupe_key = 'ride_terms:' || ? || ':' || ?) " +
+        "THEN 1 ELSE abs(-9223372036854775808) END"
+      ).bind(params.id, row.terms_version + 1)
     ]);
     return json({ ok: true, terms_version: row.terms_version + 1, confirmations_reset: true });
   } catch (error) {
