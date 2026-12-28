@@ -7,6 +7,8 @@
     <clipPath id="shield"><path d="M256 38 430 100v132c0 111-70 190-174 242C152 422 82 343 82 232V100Z"/></clipPath>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="13" y="13" width="486" height="486" rx="101" fill="none" stroke="#d8bd83" stroke-width="9"/>
+  <rect x="25" y="25" width="462" height="462" rx="90" fill="none" stroke="#f7f0d7" stroke-width="3" opacity=".92"/>
   <path d="M256 38 430 100v132c0 111-70 190-174 242C152 422 82 343 82 232V100Z" fill="#f7f3df" stroke="#e5d7ac" stroke-width="12"/>
   <g clip-path="url(#shield)">
     <rect x="82" y="82" width="348" height="350" fill="#dce8d5"/>
@@ -27,4 +29,5 @@
   </g>
   <path d="M256 38 430 100v132c0 111-70 190-174 242C152 422 82 343 82 232V100Z" fill="none" stroke="#f7f0d7" stroke-width="10"/>
   <path d="M256 58 410 113v117c0 98-59 168-154 218-95-50-154-120-154-218V113Z" fill="none" stroke="#c6a86e" stroke-width="4" opacity=".9"/>
+  <rect x="13" y="13" width="486" height="486" rx="101" fill="none" stroke="#f0dfb2" stroke-width="2" opacity=".9"/>
 </svg>
