@@ -2,6 +2,20 @@ import { json } from "../../_lib/auth.js";
 import { getSessionUser } from "../../_lib/session.js";
 import { cleanText, isSameOrigin } from "../../_lib/rides.js";
 
+function nextWeekdayDeparture(value, offsetMinutes = 0) {
+  const base = new Date(value).getTime();
+  if (!Number.isFinite(base)) return value;
+  const offset = Number(offsetMinutes) || 0;
+  let localMs = base + offset * 60000;
+  const nowLocalMs = Date.now() + offset * 60000;
+  const localDate = new Date(localMs);
+  while (localMs <= nowLocalMs || localDate.getUTCDay() === 0 || localDate.getUTCDay() === 6) {
+    localDate.setUTCDate(localDate.getUTCDate() + 1);
+    localMs = localDate.getTime();
+  }
+  return new Date(localMs - offset * 60000).toISOString();
+}
+
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ error: "service_not_ready" }, 503);
   const user = await getSessionUser(request, env);
@@ -10,7 +24,7 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(
       "SELECT rr.id, rr.ride_id, rr.requester_id, rr.requested_seats, rr.message, rr.status, " +
       "rr.created_at, rr.updated_at, rr.responded_at, r.mode, r.origin, r.destination, " +
-      "r.departure_at, r.fare, r.seats AS listing_seats, r.author_id, " +
+      "r.departure_at, r.recurrence, r.timezone_offset_minutes, r.fare, r.seats AS listing_seats, r.author_id, " +
       "requester.display_name AS requester_name, owner.display_name AS owner_name, " +
       "c.id AS conversation_id, c.status AS conversation_status, c.driver_outcome, c.passenger_outcome, " +
       "json_extract(c.terms_snapshot, '$.departure_at') AS agreed_departure_at " +
@@ -23,8 +37,13 @@ export async function onRequestGet({ request, env }) {
     ).bind(user.id, user.id).all();
     const items = (result.results || []).map(item => {
       const { requester_id, author_id, ...visible } = item;
+      const effectiveDeparture = item.agreed_departure_at ||
+        (item.recurrence === "weekdays"
+          ? nextWeekdayDeparture(item.departure_at, item.timezone_offset_minutes)
+          : item.departure_at);
       return {
         ...visible,
+        departure_at: effectiveDeparture,
         direction: requester_id === user.id ? "outgoing" : "incoming",
         can_respond: author_id === user.id && item.status === "pending",
         can_cancel: (requester_id === user.id || author_id === user.id) &&
