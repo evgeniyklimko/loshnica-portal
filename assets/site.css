@@ -98,3 +98,5 @@
 
 /* Telegram avatars on member and listing cards */
 .community-author{display:flex;align-items:center;gap:9px;min-height:36px}.community-author-avatar{display:block;flex:0 0 34px;width:34px;height:34px;border-radius:50%;object-fit:cover;background:#edf3eb;border:1px solid #dce8dc}.community-author-fallback{display:grid;place-items:center;color:#315d4a;font-size:.78rem;font-weight:800;background:linear-gradient(145deg,#dcebd8,#a9c5a4)}
+
+.ride-author.community-author{margin:12px 0;color:var(--muted);font-size:.9rem}
