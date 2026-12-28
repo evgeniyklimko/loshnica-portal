@@ -108,11 +108,12 @@ export async function onRequestPatch({ request, env, params }) {
         "WHERE id = (SELECT author_id FROM submissions WHERE id = ? AND status = 'published') " +
         "AND (SELECT COUNT(*) FROM submissions s WHERE s.author_id = users.id AND s.status = 'published') >= 5"
       ).bind(now, params.id));
+      const wasAlreadyPublished = existing.status === "published";
       statements.push(env.DB.prepare(
         "INSERT INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
         "SELECT ?, s.author_id, ?, 'submission_status', 'submission', s.id, " +
-        "'Ваше объявление о работе опубликовано или продлено', " +
-        "'Срок показа объявления продлён ещё на три месяца. Откройте личный кабинет для подробностей.', " +
+        (wasAlreadyPublished ? "'Срок показа объявления продлён'" : "'Ваше объявление о работе опубликовано'") + ", " +
+        (wasAlreadyPublished ? "'Срок показа продлён ещё на три месяца. Откройте личный кабинет для подробностей.'" : "'Объявление опубликовано и доступно в разделе объявлений. Откройте личный кабинет для подробностей.'") + ", " +
         "'job_published:' || s.id || ':' || ? FROM submissions s WHERE s.id = ? AND s.status = 'published'"
       ).bind(crypto.randomUUID(), admin.id, now, params.id));
     } else if (status === "archived" || status === "rejected") {
