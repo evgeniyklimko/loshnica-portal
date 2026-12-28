@@ -83,6 +83,10 @@ jobs:
           grep -Fq "moderator_note = NULL" functions/api/my-submissions.js
           grep -Fq "INSERT INTO moderation_events" functions/api/my-submissions.js
           grep -Fq "Замечание редакции" src/account.njk
+          grep -Fq 'function showLoginRequired' src/account.njk
+          grep -Fq 'profile.hidden = true' src/account.njk
+          grep -Fq 'document.getElementById(\'materials-filters\').hidden = true' src/account.njk
+          grep -Fq 'showLoginRequired();' src/account.njk
           grep -Fq "['archived', 'rejected'].includes(item.status)" src/account.njk
           grep -Fq "!['archived', 'rejected'].includes(item.status)" src/account.njk
           grep -Fq "account-moderator-note" src/account.njk
