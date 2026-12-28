@@ -30,7 +30,7 @@ permalink: /account/index.html
       <div><p class="eyebrow">ИСТОРИЯ ОТПРАВЛЕНИЙ</p><h2>Мои материалы</h2></div>
       <span id="materials-count" class="field-hint"></span>
     </div>
-    <div class="actions" id="materials-filters" aria-label="Фильтр материалов">
+    <div class="actions" id="materials-filters" aria-label="Фильтр материалов" hidden>
       <button class="btn" type="button" data-filter="active" aria-pressed="true">Текущие</button>
       <button class="btn ghost" type="button" data-filter="archived" aria-pressed="false">Архив</button>
       <button class="btn ghost" type="button" data-filter="all" aria-pressed="false">Все</button>
@@ -103,6 +103,7 @@ permalink: /account/index.html
         document.getElementById('account-role-actions').append(moderationLink);
       }
       accountState.textContent = 'Вы вошли через Telegram.';
+      document.getElementById('materials-filters').hidden = false;
       await loadMaterials();
     } catch (error) {
       accountState.textContent = error.message || 'Личный кабинет временно недоступен.';
