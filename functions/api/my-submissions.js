@@ -11,12 +11,19 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(
       "SELECT s.id, s.category, s.title, s.body, s.place, s.event_date, s.status, " +
       "s.created_at, s.updated_at, s.published_at, s.moderator_note, " +
-      "(SELECT COUNT(*) FROM submission_photos p WHERE p.submission_id = s.id) AS photo_count " +
+      "(SELECT COUNT(*) FROM submission_photos p WHERE p.submission_id = s.id) AS photo_count, " +
+      "COALESCE((SELECT json_group_array(json_object('id', p.id, 'position', p.position, 'content_type', p.content_type, 'size_bytes', p.size_bytes)) " +
+      "FROM submission_photos p WHERE p.submission_id = s.id ORDER BY p.position), '[]') AS photos " +
       "FROM submissions s WHERE s.author_id = ? " +
       "ORDER BY s.created_at DESC LIMIT 100"
     ).bind(user.id).all();
 
-    return json({ items: result.results || [] });
+    const items = (result.results || []).map(item => {
+      let photos = [];
+      try { photos = JSON.parse(item.photos || "[]"); } catch { photos = []; }
+      return { ...item, photos };
+    });
+    return json({ items });
   } catch {
     return json({ error: "my_submissions_unavailable" }, 503);
   }
