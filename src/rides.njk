@@ -9,8 +9,25 @@ permalink: /rides/index.html
   <h1>Попутчики</h1>
   <p class="lead">Едете из Лошницы в Борисов или Минск? Ищете машину домой? Здесь жители могут найти друг друга и договориться напрямую.</p>
   <div class="rides-intro">
-    <div><strong>🚗 Еду за рулём</strong><span>Предложите свободные места в машине.</span></div>
-    <div><strong>🙋 Ищу машину</strong><span>Оставьте запрос на поездку.</span></div>
+    <div class="rides-intro-copy">
+      <span class="rides-intro-emoji" aria-hidden="true">🛣️</span>
+      <div>
+        <h2>Какую поездку вы планируете?</h2>
+        <p>Выберите подходящий вариант. Мы подставим его в форму, чтобы осталось только указать маршрут и время.</p>
+      </div>
+    </div>
+    <div class="ride-choice-list" role="group" aria-label="Тип поездки">
+      <button class="ride-choice is-selected" type="button" data-ride-mode="driver" aria-pressed="true">
+        <span class="ride-choice-icon" aria-hidden="true">🚗</span>
+        <span><strong>Еду за рулём</strong><small>Есть свободные места? Предложите соседям поехать вместе.</small></span>
+        <span class="ride-choice-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="ride-choice" type="button" data-ride-mode="passenger" aria-pressed="false">
+        <span class="ride-choice-icon" aria-hidden="true">🙋</span>
+        <span><strong>Ищу машину</strong><small>Нужна поездка? Оставьте запрос и найдите попутчика.</small></span>
+        <span class="ride-choice-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
   </div>
 
   <section class="rides-form-panel" id="ride-form-panel">
@@ -19,7 +36,7 @@ permalink: /rides/index.html
     <form id="ride-form" hidden>
       <div class="ride-form-grid">
         <label class="field-label">Что вам нужно?
-          <select name="mode" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
+          <select class="ride-mode-value" name="mode" aria-label="Тип поездки" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
         </label>
         <label class="field-label">Откуда
           <input name="origin" maxlength="120" placeholder="Например, Лошница" required>
@@ -143,10 +160,29 @@ permalink: /rides/index.html
   const formStatus = document.getElementById('ride-form-status');
   const rideModeSelect = form.querySelector('[name="mode"]');
   const rideSeatsLabel = document.getElementById('ride-seats-label');
+  const rideChoices = Array.from(document.querySelectorAll('[data-ride-mode]'));
+  const rideFormPanel = document.getElementById('ride-form-panel');
   function updateRideFormLabels() {
     rideSeatsLabel.textContent = rideModeSelect.value === 'driver' ? 'Свободных мест в машине' : 'Количество пассажиров';
+    rideChoices.forEach(choice => {
+      const selected = choice.dataset.rideMode === rideModeSelect.value;
+      choice.classList.toggle('is-selected', selected);
+      choice.setAttribute('aria-pressed', String(selected));
+    });
   }
   rideModeSelect.addEventListener('change', updateRideFormLabels);
+  rideChoices.forEach(choice => {
+    choice.addEventListener('click', () => {
+      rideModeSelect.value = choice.dataset.rideMode;
+      updateRideFormLabels();
+      rideFormPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const heading = rideFormPanel.querySelector('h2');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+    });
+  });
   updateRideFormLabels();
   const publicList = document.getElementById('rides-list');
   const ownList = document.getElementById('rides-own-list');
