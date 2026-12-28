@@ -133,7 +133,7 @@ export async function onRequestPatch({ request, env, params }) {
         "AND r4.status = 'active' AND datetime(r4.expires_at) > CURRENT_TIMESTAMP)"
       ).bind(user.id, user.id, user.id, user.id, user.id, user.id, params.id, user.id, user.id, user.id, user.id),
       env.DB.prepare(
-        "INSERT INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
+        "INSERT OR IGNORE INTO notifications (id, recipient_id, actor_id, type, resource_type, resource_id, title, body, dedupe_key) " +
         "SELECT ?, CASE WHEN c.driver_id = ? THEN c.passenger_id ELSE c.driver_id END, ?, " +
         "'ride_confirmation', 'ride_conversation', c.id, 'Договорённость подтверждена', " +
         "'Обе стороны подтвердили условия поездки.', 'ride_confirmation:' || c.id || ':' || c.terms_version " +
@@ -143,8 +143,10 @@ export async function onRequestPatch({ request, env, params }) {
       ).bind(crypto.randomUUID(), user.id, user.id, params.id, user.id, user.id),
       env.DB.prepare(
         "SELECT CASE WHEN changes() = 1 OR EXISTS (SELECT 1 FROM ride_conversations WHERE id = ? AND status <> 'confirmed') " +
+        "OR EXISTS (SELECT 1 FROM ride_conversations WHERE id = ? AND status = 'confirmed' " +
+        "AND EXISTS (SELECT 1 FROM notifications WHERE dedupe_key = 'ride_confirmation:' || ride_conversations.id || ':' || ride_conversations.terms_version)) " +
         "THEN 1 ELSE abs(-9223372036854775808) END"
-      ).bind(params.id)
+      ).bind(params.id, params.id)
       ]);
       if ((updated?.[0]?.meta?.changes ?? 0) !== 1) return json({ error: "agreement_conflict", message: "Места уже заняты или состояние отклика изменилось. Обновите список." }, 409);
       const current = await env.DB.prepare(
