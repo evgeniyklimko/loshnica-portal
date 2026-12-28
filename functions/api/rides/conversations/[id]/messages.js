@@ -14,10 +14,6 @@ export async function onRequestGet({ request, env, params }) {
     ).bind(params.id, user.id, user.id).first();
     if (!conversation) return json({ error: "not_found" }, 404);
 
-    await env.DB.prepare(
-      "UPDATE ride_messages SET read_at = CURRENT_TIMESTAMP WHERE conversation_id = ? " +
-      "AND sender_id <> ? AND read_at IS NULL"
-    ).bind(params.id, user.id).run();
     const query = before
       ? env.DB.prepare(
           "SELECT id, sender_id, body, created_at, read_at FROM ride_messages " +
@@ -28,8 +24,17 @@ export async function onRequestGet({ request, env, params }) {
           "WHERE conversation_id = ? ORDER BY created_at DESC LIMIT 50"
         ).bind(params.id);
     const result = await query.all();
+    const page = result.results || [];
+    const incomingIds = page.filter(item => item.sender_id !== user.id && !item.read_at).map(item => item.id);
+    if (incomingIds.length) {
+      const placeholders = incomingIds.map(() => "?").join(", ");
+      await env.DB.prepare(
+        "UPDATE ride_messages SET read_at = CURRENT_TIMESTAMP WHERE conversation_id = ? " +
+        "AND sender_id <> ? AND read_at IS NULL AND id IN (" + placeholders + ")"
+      ).bind(params.id, user.id, ...incomingIds).run();
+    }
     return json({
-      items: (result.results || []).reverse().map(item => {
+      items: page.reverse().map(item => {
         const { sender_id, ...visible } = item;
         return { ...visible, is_mine: sender_id === user.id };
       })
