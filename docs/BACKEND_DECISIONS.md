@@ -50,7 +50,7 @@ The health endpoint is GET /api/health. It reveals only readiness flags and a ta
 
 ## Photo storage: Workers KV
 
-R2 is deliberately not used. User photographs are stored in a dedicated Workers KV namespace for the Preview environment: `loshnica-uploads-preview` (namespace ID `7996b454193c48c3b9b32e56ed94b015`). The namespace is bound as `UPLOADS` only in the Preview environment through `wrangler.jsonc`. Production has no photo-storage binding and remains unchanged until Preview is tested and the owner approves release.
+R2 is deliberately not used. User photographs are stored in separate private Workers KV namespaces: Preview `loshnica-uploads-preview` (ID `7996b454193c48c3b9b32e56ed94b015`) and Production `loshnica-uploads` (ID `1f2fc562ace74535a1aa154f38d2f442`). Each is bound as `UPLOADS` only in its matching Pages environment through `wrangler.jsonc`.
 
 Workers KV is available on Cloudflare Workers Free. Current published allowance: 1 GB stored per namespace, 1,000 writes/deletes per day, 100,000 reads per day, and a 25 MiB maximum value. The form continues to limit each photo to 8 MiB and each submission to five photos. Exceeding a free allowance causes operations to fail rather than silently switching to a paid tier. KV is eventually consistent across locations, so a newly uploaded photo may take time to appear at a different edge location; the application uses unique object keys and does not rely on overwriting an existing key.
 
