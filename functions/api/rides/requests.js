@@ -12,7 +12,8 @@ export async function onRequestGet({ request, env }) {
       "rr.created_at, rr.updated_at, rr.responded_at, r.mode, r.origin, r.destination, " +
       "r.departure_at, r.fare, r.seats AS listing_seats, r.author_id, " +
       "requester.display_name AS requester_name, owner.display_name AS owner_name, " +
-      "c.id AS conversation_id, c.status AS conversation_status " +
+      "c.id AS conversation_id, c.status AS conversation_status, c.driver_outcome, c.passenger_outcome, " +
+      "json_extract(c.terms_snapshot, '$.departure_at') AS agreed_departure_at " +
       "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
       "JOIN users requester ON requester.id = rr.requester_id " +
       "JOIN users owner ON owner.id = r.author_id " +
@@ -28,7 +29,11 @@ export async function onRequestGet({ request, env }) {
         can_respond: author_id === user.id && item.status === "pending",
         can_cancel: (requester_id === user.id || author_id === user.id) &&
           ["pending", "accepted"].includes(item.status) &&
-          ["active", "confirmed", null].includes(item.conversation_status)
+          ["active", "confirmed", null].includes(item.conversation_status) &&
+          !(item.status === "accepted" && (
+            item.driver_outcome || item.passenger_outcome ||
+            (item.agreed_departure_at && new Date(item.agreed_departure_at).getTime() <= Date.now())
+          ))
       };
     });
     return json({ items });
