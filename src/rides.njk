@@ -96,6 +96,14 @@ permalink: /rides/index.html
           <button class="btn ghost" type="button" id="ride-edit-terms-cancel">Отмена</button>
           <p id="ride-terms-status" class="field-hint" role="status"></p>
         </form>
+        <div class="ride-outcome" id="ride-outcome-panel" hidden>
+          <h4>После поездки</h4>
+          <p id="ride-outcome-state" class="field-hint" role="status"></p>
+          <div class="ride-actions">
+            <button type="button" class="btn" data-trip-outcome="mark_completed">Поездка состоялась</button>
+            <button type="button" class="btn ghost" data-trip-outcome="mark_not_completed">Поездка не состоялась</button>
+          </div>
+        </div>
       </section>
       <div id="ride-chat-messages" class="ride-chat-messages" aria-live="polite"></div>
       <form id="ride-chat-form" class="ride-chat-form">
@@ -396,6 +404,24 @@ permalink: /rides/index.html
     editTermsButton.hidden = !['active','confirmed'].includes(item.status);
     termsForm.hidden = true;
     termsStatus.textContent = '';
+    const outcomePanel = document.getElementById('ride-outcome-panel');
+    const outcomeState = document.getElementById('ride-outcome-state');
+    outcomePanel.hidden = !['confirmed','completed','no_show'].includes(item.status);
+    const outcomeLabel = value => value === 'completed' ? 'Поездка состоялась' : value === 'not_completed' ? 'Поездка не состоялась' : 'Ожидается';
+    if (item.status === 'completed') outcomeState.textContent = 'Обе стороны подтвердили, что поездка состоялась.';
+    else if (item.status === 'no_show') outcomeState.textContent = 'Обе стороны подтвердили, что поездка не состоялась.';
+    else if (item.my_outcome && item.other_outcome && item.my_outcome !== item.other_outcome)
+      outcomeState.textContent = 'Ваши отметки различаются. Уточните результат друг с другом в переписке.';
+    else if (item.my_outcome || item.other_outcome)
+      outcomeState.textContent = 'Ваша отметка: ' + outcomeLabel(item.my_outcome) + '. Отметка второй стороны: ' + outcomeLabel(item.other_outcome) + '.';
+    else outcomeState.textContent = 'После согласованного времени каждый участник сможет отдельно отметить результат.';
+    outcomePanel.querySelectorAll('[data-trip-outcome]').forEach(button => {
+      button.hidden = ['completed','no_show'].includes(item.status);
+      button.disabled = button.dataset.tripOutcome === (item.my_outcome === 'completed' ? 'mark_completed' : item.my_outcome === 'not_completed' ? 'mark_not_completed' : '');
+      button.textContent = button.dataset.tripOutcome === item.my_outcome
+        ? (item.my_outcome === 'completed' ? 'Вы отметили: состоялась' : 'Вы отметили: не состоялась')
+        : (button.dataset.tripOutcome === 'mark_completed' ? 'Поездка состоялась' : 'Поездка не состоялась');
+    });
     await loadMessages();
     chatPanel.scrollIntoView({behavior:'smooth',block:'start'});
   }
@@ -617,6 +643,27 @@ permalink: /rides/index.html
 
   document.getElementById('ride-chat-close').addEventListener('click',() => {
     chatPanel.hidden = true; activeConversationId = null;
+  });
+
+  document.getElementById('ride-outcome-panel').addEventListener('click',async event => {
+    const button = event.target.closest('[data-trip-outcome]');
+    if (!button || !activeConversationId) return;
+    button.disabled = true;
+    const outcomeState = document.getElementById('ride-outcome-state');
+    outcomeState.textContent = 'Сохраняем вашу отметку…';
+    try {
+      const response = await fetch('/api/rides/conversations/' + encodeURIComponent(activeConversationId),{
+        method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({action:button.dataset.tripOutcome})
+      });
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.message || 'Не удалось сохранить отметку.');
+      await loadConversations();
+      await openConversation(activeConversationId);
+    } catch(error) {
+      outcomeState.textContent = error.message;
+      button.disabled = false;
+    }
   });
 
   confirmButton.addEventListener('click',async () => {
