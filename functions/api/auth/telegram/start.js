@@ -1,4 +1,5 @@
 import { cookie, htmlError, randomToken, sha256Base64Url, sha256Hex } from "../../../_lib/auth.js";
+import { getPublicOrigin } from "../../../_lib/public-origin.js";
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB || !env.TELEGRAM_CLIENT_ID || !env.TELEGRAM_CLIENT_SECRET || !env.PUBLIC_ORIGIN) {
@@ -7,7 +8,7 @@ export async function onRequestGet({ request, env }) {
 
   let publicOrigin;
   try {
-    publicOrigin = new URL(env.PUBLIC_ORIGIN).origin;
+    publicOrigin = getPublicOrigin(request, env);
   } catch {
     return htmlError("Настройки входа временно недоступны.");
   }
@@ -15,8 +16,8 @@ export async function onRequestGet({ request, env }) {
     return htmlError("Для входа требуется защищённое HTTPS-соединение.");
   }
 
-  // Pin OAuth initiation to the configured Preview/Production origin. Pages deployment-specific
-  // URLs are temporary and cannot reliably share the state cookie with the canonical callback.
+  // Use the canonical Production/Preview origin, except for the explicitly isolated owner-panel
+  // branch alias. The state cookie and callback must stay on the same host.
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== publicOrigin) {
     const canonicalUrl = new URL(requestUrl.pathname + requestUrl.search, publicOrigin);
