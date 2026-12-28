@@ -260,6 +260,7 @@
       clearPreview();
       if (window.turnstile) window.turnstile.reset();
       status.textContent = 'Готово! Материал отправлен на модерацию. Он появится на сайте только после ручной публикации редактором.';
+      window.dispatchEvent(new CustomEvent('loshnica:submission-created', { detail: { category: payload.get('category') } }));
     } catch (error) {
       status.textContent = error.message || 'Не удалось отправить материал.';
       status.classList.add('is-warning');
