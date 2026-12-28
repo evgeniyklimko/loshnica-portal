@@ -1,0 +1,71 @@
+---
+layout: layout.njk
+title: Модерация поездок
+description: Проверка объявлений о поездках жителей Лошницы.
+permalink: /moderation/rides/index.html
+---
+<div class="wrap page">
+  <p class="eyebrow">РЕДАКЦИЯ ЛОШНИЦЫ</p>
+  <h1>Модерация поездок</h1>
+  <p class="lead">Проверяйте объявления о поездках до появления в публичном списке.</p>
+  <div id="ride-moderation-state" class="submission-notice" role="status" aria-live="polite">Проверяем доступ…</div>
+  <div id="ride-moderation-list" class="moderation-list"></div>
+</div>
+<script>
+(() => {
+  const state=document.getElementById('ride-moderation-state');
+  const list=document.getElementById('ride-moderation-list');
+  const api="/api/admin/rides";
+  const dateText=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleString('ru-RU');};
+  const make=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=value??'';return n;};
+  function render(item){
+    const card=document.createElement('article');card.className='moderation-card';card.dataset.id=item.id;
+    card.append(make('div','moderation-meta',(item.mode==='driver'?'Водитель':'Пассажир')+' · '+dateText(item.departure_at)));
+    card.append(make('h2','',item.origin+' → '+item.destination));
+    card.append(make('p','moderation-author',(item.author_name||'Участник')+' · '+(item.author_badge||'Гость')));
+    const details=['Места: '+item.seats,item.fare||'Договорная'];
+    if(item.via)details.push('Через: '+item.via);
+    if(item.luggage)details.push('Багаж');
+    if(item.child_seat)details.push('Детское кресло');
+    if(item.pets)details.push('Животные');
+    if(item.parcel)details.push('Посылка');
+    card.append(make('p','moderation-body',details.join(' · ')));
+    card.append(make('p','field-hint','Контакт: '+(item.contact||'скрыт автором')+' · Повтор: '+(item.recurrence==='weekdays'?'по будням':'однократно')));
+    const note=document.createElement('textarea');note.rows=2;note.maxLength=1000;note.placeholder='Комментарий автору (необязательно)';
+    card.append(note);
+    const actions=document.createElement('div');actions.className='moderation-actions';
+    if(item.status==='pending'){
+      const publish=make('button','btn','Опубликовать');publish.type='button';publish.dataset.status='active';actions.append(publish);
+      const reject=make('button','btn ghost','Отклонить');reject.type='button';reject.dataset.status='rejected';actions.append(reject);
+    }else{
+      const archive=make('button','btn ghost','Скрыть / архивировать');archive.type='button';archive.dataset.status='archived';actions.append(archive);
+    }
+    card.append(actions,make('p','moderation-feedback',''));list.append(card);
+  }
+  async function load(){
+    try{
+      const response=await fetch(api,{credentials:'same-origin'});
+      if(response.status===401||response.status===403){state.textContent='Доступ закрыт. Войдите в аккаунт с соответствующими полномочиями.';return;}
+      if(!response.ok)throw new Error('Очередь поездок временно недоступна.');
+      const data=await response.json();const items=data.items||[];
+      state.textContent=items.length?'Поездок на рассмотрении или в работе: '+items.length:'Сейчас поездок для модерации нет.';
+      list.replaceChildren();items.forEach(render);
+    }catch(error){state.textContent=error.message||'Не удалось загрузить очередь.';}
+  }
+  list.addEventListener('click',async event=>{
+    const button=event.target.closest('button[data-status]');if(!button)return;
+    const card=button.closest('[data-id]');const feedback=card.querySelector('.moderation-feedback');
+    button.disabled=true;feedback.textContent='Сохраняем решение…';
+    try{
+      const response=await fetch(api+'/'+encodeURIComponent(card.dataset.id),{
+        method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
+        body:JSON.stringify({status:button.dataset.status,note:card.querySelector('textarea').value})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||'Не удалось сохранить решение.');
+      card.remove();state.textContent=list.children.length?'Решение сохранено.':'Очередь пуста.';
+    }catch(error){feedback.textContent=error.message;button.disabled=false;}
+  });
+  load();
+})();
+</script>
