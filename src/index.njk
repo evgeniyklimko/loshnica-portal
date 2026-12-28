@@ -4,7 +4,34 @@ title: Жизнь рядом
 description: Местные новости, события, объявления и истории людей. Всё важное о жизни Лошницы.
 permalink: /
 ---
-<div class="wrap"><section class="hero"><div><p class="eyebrow">СВОИ НОВОСТИ · ПОЛЕЗНОЕ · ИСТОРИИ</p><h1>Жизнь рядом</h1><p class="lead">Местные новости, события, объявления и истории людей. Всё важное о жизни Лошницы, без лишнего шума.</p><div class="actions"><a class="btn" href="/news/">Читать новости</a><a class="btn ghost" href="/submit/">Предложить материал</a></div></div><div class="hero-art" role="img" aria-label="Иллюстрация зелёного белорусского агрогородка"><span>ЛОШНИЦА</span><small>НАШ ДОМ. НАША ИСТОРИЯ.</small></div></section>
-<section class="section"><p class="eyebrow">ПОРТАЛ ДЛЯ СВОИХ</p><h2>Всё важное о жизни вокруг</h2><div class="cards"><a class="card" href="/news/"><b>Новости</b><p>События и полезные изменения в Лошнице.</p></a><a class="card" href="/history/"><b>История края</b><p>Люди, места и события, которые нас сформировали.</p></a><a class="card" href="/announcements/"><b>Объявления</b><p>Важная информация, предложения и поиск.</p></a></div></section>
-<section class="section"><div class="section-title"><div><p class="eyebrow">СВЕЖИЕ МАТЕРИАЛЫ</p><h2>Последние публикации</h2></div><a href="/news/">Все новости →</a></div>{% set posts = collections.posts %}{% if posts.length %}<div class="cards">{% for post in posts %}<a class="card" href="{{ post.url }}"><small>{{ post.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ post.data.title }}</b><p>{{ post.data.description }}</p></a>{% endfor %}</div>{% else %}<div class="empty">Новые материалы появятся здесь после подготовки редакцией.</div>{% endif %}</section>
-<section class="section"><div class="cards"><a class="card" href="/directory/"><b>Справочник</b><p>Адреса, телефоны и контакты местных организаций.</p></a><a class="card" href="/jobs/"><b>Работа и услуги</b><p>Вакансии и предложения поблизости.</p></a><a class="card" href="/submit/"><b>Есть что рассказать?</b><p>Присылайте новости, фотографии и воспоминания.</p></a></div></section></div>
+<div class="wrap">
+<section class="hero">
+  <div>
+    <p class="eyebrow">СВОИ НОВОСТИ · ПОЛЕЗНОЕ · ИСТОРИИ</p>
+    <h1>Лошница.<br><em>Жизнь рядом.</em></h1>
+    <p class="lead">Место, где важное не теряется в общей ленте. Новости, люди, события и память нашего края.</p>
+    <div class="actions"><a class="btn" href="/news/">Смотреть новости</a><a class="btn ghost" href="/submit/">Предложить материал</a></div>
+  </div>
+  <div class="hero-art" role="img" aria-label="Иллюстрация белорусского агрогородка"><span class="village-sun"></span><span class="village-house"></span><span class="village-tree"></span><span class="hero-stamp">НАШ ДОМ · НАША ИСТОРИЯ</span></div>
+</section>
+<section class="section">
+  <p class="eyebrow">ПОРТАЛ ДЛЯ СВОИХ</p><h2>Всё важное о жизни вокруг</h2>
+  <div class="cards">
+    <a class="card category-card" href="/news/"><span class="symbol">📰</span><b>Новости Лошницы</b><p>Что происходит сегодня и что действительно важно жителям.</p></a>
+    <a class="card category-card" href="/history/"><span class="symbol">🏡</span><b>История и память</b><p>Люди, места и события, из которых складывается история края.</p></a>
+    <a class="card category-card" href="/announcements/"><span class="symbol">📌</span><b>Объявления</b><p>Полезная информация, предложения и поиск нужного.</p></a>
+  </div>
+</section>
+<section class="section">
+  <div class="section-title"><div><p class="eyebrow">СВЕЖЕЕ НА ПОРТАЛЕ</p><h2>Последние публикации</h2></div><a href="/news/">Все материалы →</a></div>
+  {% set posts = collections.posts %}
+  {% if posts.length %}<div class="cards">{% for post in posts %}<a class="card" href="{{ post.url }}">{% if post.data.image %}<img class="card-image" src="{{ post.data.image }}" alt="{{ post.data.image_alt or post.data.title }}">{% endif %}<div class="card-content"><small>{{ post.date | date("dd.LL.yyyy", "Europe/Minsk") }} · {{ post.data.category or "Материал" }}</small><b>{{ post.data.title }}</b><p>{{ post.data.description }}</p></div></a>{% endfor %}</div>{% else %}<div class="empty">Новые материалы появятся здесь после подготовки редакцией.</div>{% endif %}
+</section>
+<section class="section">
+  <div class="cards">
+    <a class="card category-card" href="/directory/"><span class="symbol">🧭</span><b>Справочник</b><p>Контакты и полезные адреса рядом.</p></a>
+    <a class="card category-card" href="/jobs/"><span class="symbol">🤝</span><b>Работа и услуги</b><p>Вакансии, предложения и местные мастера.</p></a>
+    <a class="card category-card" href="/rides/"><span class="symbol">🚗</span><b>Попутчики</b><p>Найти поездку, предложить свободные места и договориться в личном чате.</p></a>
+  </div>
+</section>
+</div>
