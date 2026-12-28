@@ -44,7 +44,8 @@ export async function onRequestPatch({ request, env, params }) {
   try {
     const row = await env.DB.prepare(
       "SELECT c.id, c.ride_id, c.driver_id, c.passenger_id, c.status, c.terms_version, " +
-      "c.driver_confirmed_at, c.passenger_confirmed_at, " +
+      "c.driver_confirmed_at, c.passenger_confirmed_at, c.driver_outcome, c.passenger_outcome, " +
+      "json_extract(c.terms_snapshot, '$.departure_at') AS agreed_departure_at, " +
       "r.mode, r.seats AS listing_seats, rr.requested_seats AS requested_seats, " +
       "r.status AS ride_status, r.expires_at " +
       "FROM ride_conversations c JOIN ride_requests rr ON rr.id = c.request_id " +
@@ -147,7 +148,8 @@ export async function onRequestPatch({ request, env, params }) {
         "AND r.status = 'active' AND datetime(r.expires_at) > CURRENT_TIMESTAMP) THEN 'active' ELSE 'cancelled' END, " +
         "confirmed_at = NULL, closed_at = CASE WHEN EXISTS (SELECT 1 FROM rides r WHERE r.id = ride_conversations.ride_id " +
         "AND r.status = 'active' AND datetime(r.expires_at) > CURRENT_TIMESTAMP) THEN NULL ELSE CURRENT_TIMESTAMP END, " +
-        "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) AND status IN ('active', 'confirmed')"
+        "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) " +
+        "AND status IN ('active', 'confirmed') AND driver_outcome IS NULL AND passenger_outcome IS NULL"
       ).bind(user.id, user.id, params.id, user.id, user.id).run();
       if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
       const current = await env.DB.prepare(
@@ -159,6 +161,10 @@ export async function onRequestPatch({ request, env, params }) {
 
     if (row.ride_status !== "active" || new Date(row.expires_at).getTime() <= Date.now()) {
       return json({ error: "ride_unavailable", message: "Объявление закрыто или срок его действия истёк." }, 409);
+    }
+    if (row.driver_outcome || row.passenger_outcome ||
+        !row.agreed_departure_at || new Date(row.agreed_departure_at).getTime() <= Date.now()) {
+      return json({ error: "trip_already_due", message: "После согласованного времени поездки или отметки результата менять условия нельзя." }, 409);
     }
     const parsed = parseTerms(body, row.mode, row.listing_seats, row.requested_seats);
     if (parsed.error) return json({ error: "invalid_terms", message: parsed.error }, 400);
