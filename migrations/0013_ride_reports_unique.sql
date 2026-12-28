@@ -1,3 +1,2 @@
--- A person may report a specific ride only once, including under concurrent requests.
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ride_reports_one_per_user
-  ON ride_reports(ride_id, reporter_id);
+-- The unique index is already created by 0006_ride_report_unique.sql.
+-- Keep this migration file as a compatibility marker; do not create a duplicate index.
