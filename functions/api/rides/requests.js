@@ -22,6 +22,7 @@ export async function onRequestGet({ request, env }) {
   if (!user) return json({ error: "authentication_required" }, 401);
   try {
     const result = await env.DB.prepare(
+      "SELECT * FROM (" +
       "SELECT rr.id, rr.ride_id, rr.requester_id, rr.requested_seats, rr.message, rr.status, " +
       "rr.created_at, rr.updated_at, rr.responded_at, r.mode, r.origin, r.destination, " +
       "r.departure_at, r.recurrence, r.timezone_offset_minutes, r.fare, r.seats AS listing_seats, r.author_id, " +
@@ -32,9 +33,21 @@ export async function onRequestGet({ request, env }) {
       "JOIN users requester ON requester.id = rr.requester_id " +
       "JOIN users owner ON owner.id = r.author_id " +
       "LEFT JOIN ride_conversations c ON c.request_id = rr.id " +
-      "WHERE rr.requester_id = ? OR r.author_id = ? " +
-      "ORDER BY rr.updated_at DESC LIMIT 100"
-    ).bind(user.id, user.id).all();
+      "WHERE rr.requester_id = ? " +
+      "UNION ALL " +
+      "SELECT rr.id, rr.ride_id, rr.requester_id, rr.requested_seats, rr.message, rr.status, " +
+      "rr.created_at, rr.updated_at, rr.responded_at, r.mode, r.origin, r.destination, " +
+      "r.departure_at, r.recurrence, r.timezone_offset_minutes, r.fare, r.seats AS listing_seats, r.author_id, " +
+      "requester.display_name AS requester_name, owner.display_name AS owner_name, " +
+      "c.id AS conversation_id, c.status AS conversation_status, c.driver_outcome, c.passenger_outcome, " +
+      "json_extract(c.terms_snapshot, '$.departure_at') AS agreed_departure_at " +
+      "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
+      "JOIN users requester ON requester.id = rr.requester_id " +
+      "JOIN users owner ON owner.id = r.author_id " +
+      "LEFT JOIN ride_conversations c ON c.request_id = rr.id " +
+      "WHERE r.author_id = ? AND rr.requester_id <> ?" +
+      ") ORDER BY updated_at DESC LIMIT 100"
+    ).bind(user.id, user.id, user.id).all();
     const items = (result.results || []).map(item => {
       const { requester_id, author_id, ...visible } = item;
       const effectiveDeparture = item.agreed_departure_at ||
