@@ -4,28 +4,31 @@ title: Личный кабинет
 description: Ваш профиль, отправленные материалы и их статус на портале Лошницы.
 permalink: /account/index.html
 ---
+<link rel="stylesheet" href="/assets/account-profile.css">
 <div class="wrap page">
-  <p class="eyebrow">ВАШ ПРОФИЛЬ И МАТЕРИАЛЫ</p>
+  <p class="eyebrow account-page-eyebrow">ВАШ ПРОФИЛЬ И МАТЕРИАЛЫ</p>
   <h1>Личный кабинет</h1>
   <p class="lead">Здесь собраны ваши предложения редакции и объявления. Статус показывает, на каком этапе находится каждый материал.</p>
 
-  <section class="account-panel" aria-live="polite">
-    <strong>Ваш профиль</strong>
-    <p id="account-state">Проверяем вход через Telegram…</p>
+  <section class="account-panel account-profile-panel" aria-live="polite">
+    <div class="account-profile-heading"><span class="account-profile-mark" aria-hidden="true">Л</span><div><strong>Личный профиль</strong><p id="account-state">Проверяем вход через Telegram…</p></div></div>
     <div id="account-profile" hidden>
-      <div class="account-identity"><div class="profile-avatar-wrap"><img id="account-avatar" class="profile-avatar" alt="" referrerpolicy="no-referrer" hidden><span id="account-avatar-fallback" class="profile-avatar-fallback" aria-hidden="true">Л</span></div><div class="account-identity-text"><p><b id="account-name"></b></p><p id="account-username" class="field-hint"></p></div></div>
-      <p id="account-badge" class="field-hint"></p>
-      <p id="account-progress" class="field-hint"></p>
-      <div id="account-role-actions" class="actions"></div>
-      <div class="actions">
-        <a class="btn" href="/community/#submit-form">Предложить новость</a>
-        <a class="btn ghost" href="/rides/">Мои поездки</a>
-        <button class="btn ghost" type="button" id="account-logout">Выйти</button>
+      <div class="account-profile-summary">
+        <div class="account-identity account-profile-identity"><div class="profile-avatar-wrap"><img id="account-avatar" class="profile-avatar" alt="" referrerpolicy="no-referrer" hidden><span id="account-avatar-fallback" class="profile-avatar-fallback" aria-hidden="true">Л</span></div><div class="account-identity-text"><p><b id="account-name"></b></p><p id="account-username" class="field-hint"></p></div></div>
+        <p id="account-badge" class="field-hint account-member-badge"></p>
       </div>
+      <div class="account-profile-stats" aria-label="Статистика профиля"><div><span>Опубликовано</span><strong id="account-published-count">0</strong><small>материалов</small></div><div><span>Мой статус</span><strong id="account-stat-role">Житель</strong><small>Лошницы</small></div></div>
+      <p id="account-progress" class="field-hint account-member-progress"></p>
+      <div id="account-role-actions" class="actions"></div>
+      <div class="account-profile-links" aria-label="Разделы личного кабинета">
+        <a href="/community/#submit-form"><span class="account-link-icon" aria-hidden="true">＋</span><span><b>Добавить новость</b><small>Поделиться событием или историей</small></span><span class="account-link-arrow" aria-hidden="true">›</span></a>
+        <a href="/rides/"><span class="account-link-icon" aria-hidden="true">⌁</span><span><b>Мои поездки</b><small>Попутчики и предложения поездок</small></span><span class="account-link-arrow" aria-hidden="true">›</span></a>
+      </div>
+      <div class="actions account-session-actions"><button class="btn ghost" type="button" id="account-logout">Выйти из аккаунта</button></div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section account-materials-section">
     <div class="section-title">
       <div><p class="eyebrow">ИСТОРИЯ ОТПРАВЛЕНИЙ</p><h2>Мои материалы</h2></div>
       <span id="materials-count" class="field-hint"></span>
@@ -90,7 +93,9 @@ permalink: /account/index.html
         avatar.onerror = () => { avatar.hidden = true; avatarFallback.hidden = false; };
         avatar.src = user.avatar_url;
       }
-      document.getElementById('account-badge').textContent = 'Статус: ' + user.badge;
+      document.getElementById('account-badge').textContent = user.badge;
+      document.getElementById('account-published-count').textContent = String(Number(user.published_count) || 0);
+      document.getElementById('account-stat-role').textContent = user.honorary_resident ? 'Почётный' : (user.participant_type || 'Житель');
       const remaining = Math.max(0, 5 - (Number(user.published_count) || 0));
       document.getElementById('account-progress').textContent = user.honorary_resident
         ? 'Звание «Почётный житель» получено. Опубликовано материалов: ' + user.published_count + '.'
