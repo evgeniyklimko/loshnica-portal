@@ -823,3 +823,25 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 .comment-report-card .moderation-body{font-weight:700}
 .comment-queue-section .empty{padding:18px;border:1px dashed #cbd8c9;border-radius:14px;color:#587064;background:#fafbf6}
 @media(max-width:600px){.comment-queue-section{margin:22px 0}.comment-report-quote{padding:12px}}
+
+
+/* Unified internal listing cards and page identity */
+.page-eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 14px}
+.page-eyebrow img{display:block;flex:0 0 20px;opacity:.88}
+.directory-card .card-content,.history-card .card-content,.listing-card .card-content{padding:18px 20px 2px}
+.directory-card,.history-card,.listing-card{height:100%;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.directory-card:hover,.history-card:hover,.listing-card:hover{transform:translateY(-3px);border-color:#b8c9b5;box-shadow:0 14px 30px #163a2e12}
+.directory-card-category,.history-card-date{display:inline-block;margin-bottom:8px;color:#71866e;font-size:.82rem;font-weight:750;letter-spacing:.04em}
+.directory-card-links{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:16px;padding-top:13px;border-top:1px solid #e8ede3}
+.directory-card-link,.history-card-more,.listing-card-more{font-size:.9rem;font-weight:800;color:var(--green)}
+.history-card .card-image{border-radius:0}
+.history-card-more,.listing-card-more{display:inline-block;margin-top:15px}
+.history-card p,.listing-card p{line-height:1.55}
+.community-page .community-card,.jobs-page .resident-listing{padding:clamp(17px,2.5vw,24px);border:1px solid #dce5d8;border-radius:22px;background:#fff;box-shadow:0 7px 22px #163a2e09}
+.community-page .community-feed,.jobs-page .community-feed{display:grid;gap:16px}
+.community-page .community-card h2,.jobs-page .resident-listing h3{margin:8px 0 12px;color:var(--forest);font-size:clamp(1.2rem,2.4vw,1.55rem);line-height:1.25}
+@media(max-width:600px){
+ .directory-card .card-content,.history-card .card-content,.listing-card .card-content{padding:16px 17px 2px}
+ .community-page .community-card,.jobs-page .resident-listing{padding:16px;border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){.directory-card,.history-card,.listing-card{transition:none}.directory-card:hover,.history-card:hover,.listing-card:hover{transform:none}}
