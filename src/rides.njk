@@ -17,7 +17,7 @@ permalink: /rides/index.html
       </div>
     </div>
     <div class="ride-choice-list" aria-label="Выберите, что хотите сделать">
-      <button class="ride-choice is-selected" type="button" data-ride-mode="driver" aria-pressed="true">
+      <button class="ride-choice" type="button" data-ride-mode="driver" aria-pressed="false">
         <span class="ride-choice-icon" aria-hidden="true">🚘</span>
         <span><strong>Еду за рулём</strong><small>Есть свободные места. Найду попутчиков.</small></span>
         <span class="ride-choice-arrow" aria-hidden="true">›</span>
@@ -35,8 +35,8 @@ permalink: /rides/index.html
     <p id="ride-account-state" class="field-hint">Проверяем вход через Telegram…</p>
     <form id="ride-form" hidden>
       <div class="ride-form-grid">
-        <select name="mode" class="ride-mode-value" aria-label="Тип поездки" tabindex="-1" hidden>
-          <option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option>
+        <select name="mode" class="ride-mode-value" aria-label="Тип поездки" tabindex="-1" required hidden>
+          <option value="" selected disabled>Сначала выберите свою роль</option><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option>
         </select>
         <label class="field-label">Откуда
           <input name="origin" maxlength="120" placeholder="Например, Лошница" required>
