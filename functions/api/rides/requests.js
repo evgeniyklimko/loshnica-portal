@@ -70,8 +70,9 @@ export async function onRequestPost({ request, env }) {
       "INSERT INTO ride_requests (id, ride_id, requester_id, requested_seats, message) " +
       "SELECT ?, r.id, ?, ?, ? FROM rides r " +
       "WHERE r.id = ? AND r.author_id <> ? AND r.status = 'active' " +
-      "AND datetime(r.expires_at) > CURRENT_TIMESTAMP AND r.seats >= ?"
-    ).bind(id, user.id, seats, message, rideId, user.id, seats).run();
+      "AND datetime(r.expires_at) > CURRENT_TIMESTAMP " +
+      "AND ((r.mode = 'driver' AND r.seats >= ?) OR (r.mode = 'passenger' AND ? >= r.seats))"
+    ).bind(id, user.id, seats, message, rideId, user.id, seats, seats).run();
     if ((inserted.meta?.changes ?? 0) !== 1) {
       const ride = await env.DB.prepare(
         "SELECT id, author_id, status, expires_at, seats FROM rides WHERE id = ?"
