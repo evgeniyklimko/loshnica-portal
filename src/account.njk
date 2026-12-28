@@ -307,7 +307,7 @@ permalink: /account/index.html
     const button = event.target.closest('button[data-filter]');
     if (!button) return;
     activeFilter = button.dataset.filter;
-    document.querySelectorAll('#materials-filters button').forEach(option => {
+    document.querySelectorAll('#materials-filters button[data-filter]').forEach(option => {
       const selected = option === button;
       option.classList.toggle('ghost', !selected);
       option.setAttribute('aria-pressed', String(selected));
