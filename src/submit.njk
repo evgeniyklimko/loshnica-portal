@@ -17,7 +17,7 @@ permalink: /submit/index.html
       <input id="account-display-name" maxlength="60" minlength="2">
       <label class="field-label" for="account-badge">Ваш статус на сайте</label>
       <select id="account-badge">
-        <option>Житель</option><option>Дачник</option><option>Водитель</option><option>Гость</option>
+        <option>Гость</option><option>Житель Лошницы</option>
       </select>
       <button class="btn" type="button" id="account-save">Сохранить профиль</button>
       <button class="btn ghost" type="button" id="account-logout">Выйти</button>
@@ -116,7 +116,7 @@ permalink: /submit/index.html
       accountUser = data.user;
       accountMessage.textContent = 'Вы вошли как ' + accountUser.display_name + '. Номер телефона сайту не передаётся.';
       accountName.value = accountUser.display_name;
-      accountBadge.value = accountUser.badge;
+      accountBadge.value = accountUser.participant_type || 'Гость';
       accountControls.hidden = false;
     } catch (error) {
       accountMessage.textContent = error.message || 'Не удалось проверить вход.';
@@ -147,11 +147,14 @@ permalink: /submit/index.html
       const response = await fetch('/api/auth/me', {
         method: 'PATCH', credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ display_name: accountName.value, badge: accountBadge.value })
+        body: JSON.stringify({ display_name: accountName.value, participant_type: accountBadge.value })
       });
       if (!response.ok) throw new Error('Не удалось сохранить профиль.');
+      const saved = await response.json();
+      accountUser = saved.user || accountUser;
       accountFeedback.textContent = 'Профиль сохранён.';
-      accountMessage.textContent = 'Вы вошли как ' + accountName.value + '.';
+      accountMessage.textContent = 'Вы вошли как ' + accountUser.display_name + '. Ваше обозначение: ' + accountUser.badge + '.';
+      accountBadge.value = accountUser.participant_type || 'Гость';
     } catch (error) {
       accountFeedback.textContent = error.message;
     }
