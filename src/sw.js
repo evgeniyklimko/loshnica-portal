@@ -1,10 +1,10 @@
 const CACHE_PREFIX = "loshnica-public-";
-const CACHE_NAME = CACHE_PREFIX + "v3";
+const CACHE_NAME = CACHE_PREFIX + "v4";
 const OFFLINE_URL = "/offline/";
 const SHELL_URLS = [OFFLINE_URL, "/assets/site.css", "/assets/app-icon.svg", "/assets/loshnica-splash.svg", "/manifest.webmanifest"];
 
 function isPrivatePath(pathname) {
-  return ["/api/", "/admin", "/moderation", "/moderator", "/submit", "/rides", "/account", "/profile", "/auth"]
+  return ["/api/", "/admin", "/moderation", "/moderator", "/submit", "/rides", "/account", "/profile", "/auth", "/notifications"]
     .some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
 }
 function mayCache(response) {
