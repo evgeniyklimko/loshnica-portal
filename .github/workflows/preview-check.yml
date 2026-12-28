@@ -56,6 +56,11 @@ jobs:
             test -s "$path"
           done
           grep -q "Управление вакансиями" _site/owner/index.html
+          grep -Fq '>Добавить новость</a>' _site/index.html
+          grep -Fq '<h1>Добавить новость</h1>' _site/community/index.html
+          grep -Fq '>Добавить новость</a>' _site/community/index.html
+          grep -Fq '<a href="/community/">Добавить новость</a>' _site/index.html
+          ! grep -Fq 'Новости от жителей' _site/community/index.html
           grep -Fq "Добавить первое объявление" _site/owner/index.html
           grep -Fq "owner-jobs-summary" _site/owner/index.html
           grep -Fq '["На модерации", totals.pending]' _site/owner/index.html
