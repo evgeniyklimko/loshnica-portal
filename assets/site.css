@@ -176,3 +176,11 @@
 .ride-chat-form textarea{width:100%;min-height:76px;padding:12px;border:1px solid #cbd8cd;border-radius:12px;font:inherit;font-size:16px;resize:vertical}
 .ride-chat-form button{justify-self:start;min-height:46px}
 @media(max-width:600px){.ride-chat-panel{padding:15px}.ride-chat-panel .section-title{align-items:flex-start;flex-direction:row}.ride-chat-panel .section-title .btn{min-height:42px;padding:8px 12px}.ride-message{max-width:94%}.ride-request-form button,.ride-chat-form button{width:100%}}
+
+.ride-agreement{margin:14px 0;padding:16px;border:1px solid #d5e2d5;border-radius:14px;background:#f7faf5}
+.ride-agreement h4{margin:0 0 7px;font-size:1.05rem}
+.ride-agreement-state{margin:8px 0;color:#315d4a;font-size:.92rem;font-weight:650}
+.ride-terms-form{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ride-terms-form[hidden]{display:none}
+.ride-terms-form input{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px solid #cbd8cd;border-radius:10px;background:#fff;font:inherit;font-size:16px}
+.ride-terms-form button{margin:10px 8px 0 0;min-height:46px}
