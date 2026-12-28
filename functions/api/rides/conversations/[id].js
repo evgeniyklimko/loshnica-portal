@@ -179,9 +179,13 @@ export async function onRequestPatch({ request, env, params }) {
         "WHEN (SELECT mode FROM rides WHERE id = ride_requests.ride_id) = 'driver' THEN ? " +
         "ELSE requested_seats END, updated_at = CURRENT_TIMESTAMP " +
         "WHERE id = (SELECT request_id FROM ride_conversations WHERE id = ? " +
-        "AND (driver_id = ? OR passenger_id = ?) AND status IN ('active', 'confirmed')) " +
+        "AND (driver_id = ? OR passenger_id = ?) AND status IN ('active', 'confirmed') " +
+        "AND terms_version = ? AND driver_outcome IS NULL AND passenger_outcome IS NULL " +
+        "AND datetime(json_extract(terms_snapshot, '$.departure_at')) > CURRENT_TIMESTAMP " +
+        "AND EXISTS (SELECT 1 FROM rides r WHERE r.id = ride_conversations.ride_id " +
+        "AND r.status = 'active' AND datetime(r.expires_at) > CURRENT_TIMESTAMP)) " +
         "AND status = 'accepted'"
-      ).bind(terms.seats, params.id, user.id, user.id),
+      ).bind(terms.seats, params.id, user.id, user.id, row.terms_version),
       env.DB.prepare(
         "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
       ),
@@ -192,10 +196,14 @@ export async function onRequestPatch({ request, env, params }) {
         "terms_version = terms_version + 1, driver_confirmed_at = NULL, " +
         "passenger_confirmed_at = NULL, confirmed_at = NULL, status = 'active', " +
         "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) " +
-        "AND status IN ('active', 'confirmed')"
+        "AND status IN ('active', 'confirmed') AND terms_version = ? " +
+        "AND driver_outcome IS NULL AND passenger_outcome IS NULL " +
+        "AND datetime(json_extract(terms_snapshot, '$.departure_at')) > CURRENT_TIMESTAMP " +
+        "AND EXISTS (SELECT 1 FROM rides r WHERE r.id = ride_conversations.ride_id " +
+        "AND r.status = 'active' AND datetime(r.expires_at) > CURRENT_TIMESTAMP)"
       ).bind(
         terms.origin, terms.destination, terms.departure_at, terms.fare, terms.seats,
-        params.id, user.id, user.id
+        params.id, user.id, user.id, row.terms_version
       ),
       env.DB.prepare(
         "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
