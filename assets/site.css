@@ -845,3 +845,39 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
  .community-page .community-card,.jobs-page .resident-listing{padding:16px;border-radius:18px}
 }
 @media(prefers-reduced-motion:reduce){.directory-card,.history-card,.listing-card{transition:none}.directory-card:hover,.history-card:hover,.listing-card:hover{transform:none}}
+
+
+/* Resident account profile: centered identity, compact stats and app-like links */
+.account-profile-panel{position:relative;overflow:hidden;padding:clamp(20px,4vw,34px);border:1px solid #dce9d5;border-radius:26px;background:linear-gradient(145deg,#f0f8eb 0%,#f8fbf5 54%,#fff 100%);box-shadow:0 16px 38px #244b3910}
+.account-profile-panel:before{content:"";position:absolute;inset:0 0 auto;height:7px;background:linear-gradient(90deg,#91bd82,#c9e6bb 55%,#e7f2df)}
+.account-profile-heading{display:flex;align-items:center;gap:12px;padding-bottom:15px;border-bottom:1px solid #dfe9da}
+.account-profile-heading>div{min-width:0}
+.account-profile-heading strong{display:block;color:#244b39;font-size:1.04rem}
+.account-profile-heading p{margin:3px 0 0;font-size:.86rem}
+.account-profile-mark{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:#dcefd3;color:#28613c;font-family:Georgia,serif;font-size:1.35rem;font-weight:800}
+.account-profile-summary{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(210px,.9fr);align-items:center;gap:clamp(16px,4vw,38px);max-width:760px;margin:26px auto 18px;padding:20px clamp(14px,3vw,28px);border:1px solid #edf0e9;border-radius:22px;background:#fff;box-shadow:0 8px 26px #1c3e2d0b}
+.account-profile-identity{justify-content:center;flex-direction:column;gap:10px;margin:0;text-align:center}
+.account-profile-identity .profile-avatar-wrap,.account-profile-identity .profile-avatar,.account-profile-identity .profile-avatar-fallback{width:104px;height:104px;flex-basis:104px}
+.account-profile-identity .profile-avatar{border:4px solid #d9edcf;box-shadow:0 0 0 5px #f1f8ed}
+.account-profile-identity .profile-avatar-fallback{border:4px solid #d9edcf;font-size:2rem}
+.account-profile-identity .account-identity-text #account-name{font-size:clamp(1.2rem,3vw,1.55rem);color:#1f3328}
+.account-profile-identity .account-identity-text .field-hint{font-size:.9rem}
+.account-member-badge{display:inline-flex;margin:5px 0 0!important;padding:5px 12px;border-radius:99px;background:#edf6e9;color:#356b43!important;font-size:.82rem;font-weight:800}
+.account-profile-stats{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.account-profile-stats>div{display:grid;align-content:center;gap:5px;min-height:110px;padding:12px;text-align:center}
+.account-profile-stats>div+div{border-left:1px solid #e1e8de}
+.account-profile-stats span,.account-profile-stats small{color:#7a887d;font-size:.8rem}
+.account-profile-stats strong{color:#263b2d;font-size:clamp(1.65rem,4vw,2.1rem);line-height:1.05}
+.account-profile-stats small{font-size:.75rem}
+.account-member-progress{max-width:760px;margin:0 auto 18px!important;padding:12px 15px;border-radius:12px;background:#f4f8f1;color:#526b56!important;font-size:.9rem}
+.account-profile-links{display:grid;gap:9px;max-width:760px;margin:0 auto 18px}
+.account-profile-links>a{display:flex;align-items:center;gap:13px;min-height:70px;padding:12px 15px;border:1px solid #e5ece1;border-radius:15px;background:#fff;color:var(--ink);text-decoration:none;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.account-profile-links>a:hover{background:#f8fbf5;border-color:#c5d9bd;transform:translateY(-1px)}
+.account-profile-links>a>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.account-profile-links b{font-size:.96rem}
+.account-profile-links small{color:var(--muted);font-size:.82rem}
+.account-link-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#edf6e9;color:#347147;font-size:1.5rem;font-weight:800}
+.account-link-arrow{margin-left:auto;color:#39734a;font-size:1.7rem}
+.account-profile-panel>.actions{justify-content:center}
+@media(max-width:620px){.account-profile-summary{grid-template-columns:1fr;gap:16px;margin:18px auto 14px;padding:18px 12px}.account-profile-identity .profile-avatar-wrap,.account-profile-identity .profile-avatar,.account-profile-identity .profile-avatar-fallback{width:92px;height:92px;flex-basis:92px}.account-profile-stats>div{min-height:88px}.account-profile-panel{padding:20px 15px;border-radius:21px}.account-profile-links>a{min-height:68px}}
+@media(prefers-reduced-motion:reduce){.account-profile-links>a{transition:none}.account-profile-links>a:hover{transform:none}}
