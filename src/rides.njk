@@ -577,6 +577,7 @@ permalink: /rides/index.html
       const result = await response.json().catch(()=>({}));
       if (!response.ok) throw new Error(result.message || 'Не удалось отправить поездку ('+response.status+').');
       form.reset();
+      updateRideFormLabels();
       formStatus.textContent='Поездка отправлена. После проверки она появится в общем списке.';
       if (window.turnstile) window.turnstile.reset();
       await loadOwn();
