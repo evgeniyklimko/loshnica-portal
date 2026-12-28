@@ -47,8 +47,10 @@ permalink: /moderator/index.html
     photos.className = 'moderation-photos';
     String(item.photo_ids || '').split(',').filter(Boolean).forEach(photoId => {
       const image = document.createElement('img');
-      image.src = '/api/moderator/submissions/' + encodeURIComponent(item.id) +
-        '/photos/' + encodeURIComponent(photoId);
+      image.src = item.status === 'published'
+        ? '/api/community/photos/' + encodeURIComponent(photoId)
+        : '/api/moderator/submissions/' + encodeURIComponent(item.id) +
+          '/photos/' + encodeURIComponent(photoId);
       image.alt = 'Фотография к материалу';
       image.loading = 'lazy';
       photos.append(image);
