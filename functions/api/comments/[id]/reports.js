@@ -24,8 +24,9 @@ export async function onRequestPost({ request, env, params }) {
 
   try {
     const comment = await env.DB.prepare(
-      "SELECT id, author_id FROM comments " +
-      "WHERE id = ? AND status = 'published' AND hidden_at IS NULL LIMIT 1"
+      "SELECT c.id, c.author_id FROM comments c " +
+      "JOIN users u ON u.id = c.author_id AND u.status = 'active' " +
+      "WHERE c.id = ? AND c.status = 'published' AND c.hidden_at IS NULL LIMIT 1"
     ).bind(params.id).first();
     if (!comment) return json({ error: "comment_not_found" }, 404);
     if (comment.author_id === user.id) return json({ error: "cannot_report_own_comment" }, 403);
