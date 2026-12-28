@@ -34,6 +34,7 @@ permalink: /account/index.html
       <button class="btn" type="button" data-filter="active" aria-pressed="true">Текущие</button>
       <button class="btn ghost" type="button" data-filter="archived" aria-pressed="false">Архив</button>
       <button class="btn ghost" type="button" data-filter="all" aria-pressed="false">Все</button>
+      <button class="btn ghost account-refresh" type="button" id="materials-refresh">Обновить список</button>
     </div>
     <div id="materials-state" class="empty">Сначала войдите через Telegram.</div>
     <div id="materials-list" class="cards account-materials"></div>
@@ -313,6 +314,23 @@ permalink: /account/index.html
     });
     renderMaterials();
   });
+  document.getElementById('materials-refresh').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true;
+    const original = button.textContent;
+    button.textContent = 'Обновляем…';
+    try {
+      await loadMaterials();
+      button.textContent = 'Обновлено';
+      window.setTimeout(() => { button.textContent = original; button.disabled = false; }, 900);
+    } catch (error) {
+      button.textContent = original;
+      button.disabled = false;
+      listState.textContent = error.message || 'Не удалось обновить материалы.';
+    }
+  });
+
 
   list.addEventListener('click', async event => {
     const editButton = event.target.closest('button[data-edit-id]');
