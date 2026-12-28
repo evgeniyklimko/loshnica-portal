@@ -10,6 +10,12 @@ permalink: /moderation/index.html
   <p class="lead">Здесь появляются новости, объявления, истории и фотографии, которые присылают читатели. На сайт они попадают только после вашего решения.</p>
   <div id="moderation-state" class="submission-notice" role="status" aria-live="polite">Проверяем доступ к редакционной панели…</div>
   <div id="moderation-list" class="moderation-list"></div>
+  <section class="moderation-users-section">
+    <h2>Почётные жители и права модерации</h2>
+    <p class="field-hint">Пять опубликованных материалов открывают общественную модерацию автоматически. Здесь можно отозвать или восстановить эти полномочия. Сам статус «Почётный житель» за участником сохраняется.</p>
+    <div id="moderation-users-state" class="submission-notice" role="status">Загружаем участников…</div>
+    <div id="moderation-users-list" class="moderation-list"></div>
+  </section>
 </div>
 <script>
 (() => {
@@ -99,6 +105,75 @@ permalink: /moderation/index.html
     }
   });
 
+
+  const usersState = document.getElementById('moderation-users-state');
+  const usersList = document.getElementById('moderation-users-list');
+
+  async function loadUsers() {
+    try {
+      const response = await fetch('/api/admin/users', { credentials: 'same-origin' });
+      if (!response.ok) throw new Error('Не удалось загрузить список участников.');
+      const data = await response.json();
+      usersList.replaceChildren();
+      const items = data.items || [];
+      usersState.textContent = 'Активных участников: ' + items.length;
+      items.forEach(user => {
+        const card = document.createElement('article');
+        card.className = 'moderation-card';
+        const title = document.createElement('h3');
+        title.textContent = user.display_name + (user.telegram_username ? ' · @' + user.telegram_username : '');
+        const count = Number(user.published_count) || 0;
+        const honorary = Boolean(user.honorary_resident_awarded_at);
+        const detail = document.createElement('p');
+        detail.className = 'field-hint';
+        detail.textContent = honorary
+          ? 'Почётный житель. Опубликовано сейчас: ' + count + '.'
+          : 'Опубликовано: ' + count + ' из 5 для получения звания. Порог ещё не достигнут.';
+        const status = document.createElement('p');
+        status.className = 'field-hint';
+        status.textContent = user.community_moderator_revoked_at
+          ? 'Общественная модерация отозвана.'
+          : honorary ? 'Общественная модерация активна.' : 'Полномочия пока не открыты.';
+        card.append(title, detail, status);
+        if (honorary) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'btn ' + (user.community_moderator_revoked_at ? '' : 'ghost');
+          button.dataset.userId = user.id;
+          button.dataset.revoked = user.community_moderator_revoked_at ? 'false' : 'true';
+          button.textContent = user.community_moderator_revoked_at ? 'Восстановить права' : 'Отозвать права';
+          card.append(button);
+        }
+        usersList.append(card);
+      });
+    } catch (error) {
+      usersState.textContent = error.message || 'Список участников временно недоступен.';
+    }
+  }
+
+  usersList.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-user-id]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/admin/users/' + encodeURIComponent(button.dataset.userId), {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          revoked: button.dataset.revoked === 'true',
+          note: button.dataset.revoked === 'true' ? 'Отозвано администратором' : 'Восстановлено администратором'
+        })
+      });
+      if (!response.ok) throw new Error('Не удалось изменить права участника.');
+      await loadUsers();
+    } catch (error) {
+      usersState.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+
   load();
+  loadUsers();
 })();
 </script>

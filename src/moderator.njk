@@ -1,0 +1,151 @@
+---
+layout: layout.njk
+title: Общественная модерация
+description: Очередь материалов для почётных жителей Лошницы.
+permalink: /moderator/index.html
+---
+<div class="wrap page moderation-page">
+  <p class="eyebrow">СООБЩЕСТВО ЛОШНИЦЫ</p>
+  <h1>Модерация материалов</h1>
+  <p class="lead">Здесь можно помочь редакции: просматривать материалы других участников, публиковать подходящие, отклонять неподходящие и скрывать устаревшие публикации. Свои материалы модерировать нельзя.</p>
+  <div id="community-moderator-state" class="submission-notice" role="status" aria-live="polite">Проверяем полномочия…</div>
+  <div id="community-moderator-list" class="moderation-list"></div>
+  <p class="section"><a class="btn ghost" href="/submit/">В личный кабинет</a></p>
+</div>
+<script>
+(() => {
+  const state = document.getElementById('community-moderator-state');
+  const list = document.getElementById('community-moderator-list');
+  const dateText = value => {
+    if (!value) return 'Дата не указана';
+    const date = new Date(value.replace(' ', 'T') + (value.endsWith('Z') ? '' : 'Z'));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('ru-RU');
+  };
+
+  function makeText(tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = value || '';
+    return node;
+  }
+
+  function renderItem(item) {
+    const card = document.createElement('article');
+    card.className = 'moderation-card';
+    card.dataset.id = item.id;
+
+    const meta = document.createElement('div');
+    meta.className = 'moderation-meta';
+    meta.append(
+      makeText('span', '', item.category),
+      makeText('span', '', dateText(item.created_at))
+    );
+    card.append(meta, makeText('h2', '', item.title),
+      makeText('p', 'moderation-author', (item.author_name || 'Участник') + ' · ' + (item.author_badge || 'Гость')));
+
+    const photos = document.createElement('div');
+    photos.className = 'moderation-photos';
+    String(item.photo_ids || '').split(',').filter(Boolean).forEach(photoId => {
+      const image = document.createElement('img');
+      image.src = item.status === 'published'
+        ? '/api/community/photos/' + encodeURIComponent(photoId)
+        : '/api/moderator/submissions/' + encodeURIComponent(item.id) +
+          '/photos/' + encodeURIComponent(photoId);
+      image.alt = 'Фотография к материалу';
+      image.loading = 'lazy';
+      photos.append(image);
+    });
+    if (photos.childElementCount) card.append(photos);
+
+    card.append(
+      makeText('p', 'moderation-body', item.body),
+      makeText('p', 'field-hint', 'Место: ' + (item.place || 'не указано') +
+        ' · Дата события: ' + (item.event_date || 'не указана'))
+    );
+
+    const noteLabel = makeText('label', 'field-label', 'Комментарий к решению');
+    const note = document.createElement('textarea');
+    note.rows = 2;
+    note.maxLength = 1000;
+    note.placeholder = 'Краткая причина или пояснение автору';
+    card.append(noteLabel, note);
+
+    const actions = document.createElement('div');
+    actions.className = 'moderation-actions';
+    if (item.status === 'published') {
+      const hide = makeText('button', 'btn ghost', 'Скрыть публикацию');
+      hide.type = 'button';
+      hide.dataset.action = 'archived';
+      actions.append(hide);
+    } else {
+      const publish = makeText('button', 'btn', 'Опубликовать');
+      publish.type = 'button';
+      publish.dataset.action = 'published';
+      const reject = makeText('button', 'btn ghost', 'Отклонить');
+      reject.type = 'button';
+      reject.dataset.action = 'rejected';
+      actions.append(publish, reject);
+    }
+    card.append(actions, makeText('p', 'moderation-feedback', ''));
+    list.append(card);
+  }
+
+  async function load() {
+    try {
+      const response = await fetch('/api/moderator/submissions', { credentials: 'same-origin' });
+      if (response.status === 401) {
+        state.textContent = 'Для входа в общественную модерацию сначала войдите через Telegram.';
+        return;
+      }
+      if (response.status === 403) {
+        state.textContent = 'Доступ открывается автоматически после пяти опубликованных материалов. Если вы уже достигли этого условия, обновите страницу позднее.';
+        return;
+      }
+      if (!response.ok) throw new Error('Не удалось загрузить очередь.');
+      const data = await response.json();
+      state.textContent = 'Ваши опубликованные материалы: ' + data.moderator.published_count +
+        '. В очереди и публичной ленте показываются только чужие материалы.';
+      const items = data.items || [];
+      if (!items.length) {
+        state.append(makeText('p', 'field-hint', 'Сейчас нет материалов, требующих решения.'));
+        return;
+      }
+      list.replaceChildren();
+      items.forEach(renderItem);
+    } catch (error) {
+      state.textContent = error.message || 'Общественная модерация временно недоступна.';
+    }
+  }
+
+  list.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const card = button.closest('[data-id]');
+    const feedback = card.querySelector('.moderation-feedback');
+    button.disabled = true;
+    feedback.textContent = 'Сохраняем решение…';
+    try {
+      const response = await fetch('/api/moderator/submissions/' + encodeURIComponent(card.dataset.id), {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          status: button.dataset.action,
+          note: card.querySelector('textarea').value
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error === 'cannot_moderate_own_material'
+        ? 'Нельзя модерировать собственный материал.'
+        : 'Не удалось сохранить решение (' + response.status + ').');
+      card.remove();
+      if (!list.children.length) state.textContent = 'Спасибо за помощь! Сейчас очередь пуста.';
+    } catch (error) {
+      feedback.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+
+  load();
+})();
+</script>
