@@ -184,3 +184,5 @@
 .ride-terms-form[hidden]{display:none}
 .ride-terms-form input{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px solid #cbd8cd;border-radius:10px;background:#fff;font:inherit;font-size:16px}
 .ride-terms-form button{margin:10px 8px 0 0;min-height:46px}
+
+.ride-status-matched{background:#e5efe3;color:#315d4a}
