@@ -4,19 +4,8 @@
   <p class="lead">Поделитесь новостью, фотографиями, объявлением или историей из жизни Лошницы. Материал сначала попадёт в редакционную очередь, а на сайте появится только после ручной публикации.</p>
 
   <section class="account-panel" id="account-panel" aria-live="polite">
-    <strong>Личный кабинет участника</strong>
-    <p id="account-message">Проверяем, выполнен ли вход…</p>
-    <div id="account-controls" hidden>
-      <label class="field-label" for="account-display-name">Как показывать ваше имя</label>
-      <input id="account-display-name" maxlength="60" minlength="2">
-      <label class="field-label" for="account-badge">Ваш статус на сайте</label>
-      <select id="account-badge">
-        <option>Гость</option><option>Житель Лошницы</option>
-      </select>
-      <button class="btn" type="button" id="account-save">Сохранить профиль</button>
-      <button class="btn ghost" type="button" id="account-logout">Выйти</button>
-      <p id="account-feedback" class="field-hint" role="status"></p>
-    </div>
+    <strong>Отправка от вашего имени</strong>
+    <p id="account-message">Проверяем вход через Telegram…</p>
   </section>
 
   <div class="submission-notice" id="submission-readiness" role="status" aria-live="polite">
@@ -84,10 +73,6 @@
 <script>
 (() => {
   const accountMessage = document.getElementById('account-message');
-  const accountControls = document.getElementById('account-controls');
-  const accountName = document.getElementById('account-display-name');
-  const accountBadge = document.getElementById('account-badge');
-  const accountFeedback = document.getElementById('account-feedback');
   const readiness = document.getElementById('submission-readiness');
   const form = document.getElementById('submission-form');
   const categorySelect = document.getElementById('submission-category');
@@ -105,33 +90,26 @@
 
   async function loadAccount() {
     try {
-      const response = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
       if (response.status === 401) {
-        accountMessage.innerHTML = 'Чтобы отправлять материалы, войдите через Telegram. <a class="btn" href="/api/auth/telegram/start">Войти через Telegram</a>';
+        accountMessage.innerHTML = 'Чтобы отправить новость, войдите через Telegram. <a class="btn" href="/api/auth/telegram/start">Войти через Telegram</a>';
         return;
       }
-      if (!response.ok) throw new Error('Вход временно недоступен.');
+      if (!response.ok) {
+        accountMessage.textContent = response.status === 503
+          ? 'Вход через Telegram пока не настроен. Отправка временно недоступна.'
+          : 'Не удалось проверить вход. Попробуйте обновить страницу.';
+        return;
+      }
       const data = await response.json();
       accountUser = data.user;
-      accountMessage.textContent = 'Вы вошли как ' + accountUser.display_name + '. Ваше обозначение: ' + accountUser.badge + '.';
-      accountName.value = accountUser.display_name;
-      accountBadge.value = accountUser.participant_type || 'Гость';
-      const progress = document.createElement('p');
-      progress.className = 'field-hint';
-      progress.textContent = accountUser.honorary_resident
-        ? 'Почётный житель. Опубликовано материалов: ' + accountUser.published_count + '.'
-        : 'До звания «Почётный житель» осталось опубликованных материалов: ' + Math.max(0, 5 - (accountUser.published_count || 0)) + '.';
-      accountControls.append(progress);
-      if (accountUser.community_moderator) {
-        const moderatorLink = document.createElement('a');
-        moderatorLink.href = '/moderator/';
-        moderatorLink.className = 'btn';
-        moderatorLink.textContent = 'Модерация материалов';
-        accountControls.append(moderatorLink);
-      }
-      accountControls.hidden = false;
-    } catch (error) {
-      accountMessage.textContent = error.message || 'Не удалось проверить вход.';
+      accountMessage.textContent = 'Вы вошли как ' + accountUser.display_name + ' · ' + accountUser.badge + '. ';
+      const accountLink = document.createElement('a');
+      accountLink.href = '/account/';
+      accountLink.textContent = 'Настройки профиля и мои материалы';
+      accountMessage.append(accountLink);
+    } catch {
+      accountMessage.textContent = 'Не удалось проверить вход. Попробуйте обновить страницу.';
     }
   }
 
@@ -152,35 +130,6 @@
       readiness.textContent = 'Не удалось проверить готовность формы. Попробуйте обновить страницу.';
     }
   }
-
-  document.getElementById('account-save').addEventListener('click', async () => {
-    accountFeedback.textContent = 'Сохраняем профиль…';
-    try {
-      const response = await fetch('/api/auth/me', {
-        method: 'PATCH', credentials: 'same-origin',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ display_name: accountName.value, participant_type: accountBadge.value })
-      });
-      if (!response.ok) throw new Error('Не удалось сохранить профиль.');
-      const saved = await response.json();
-      accountUser = saved.user || accountUser;
-      accountFeedback.textContent = 'Профиль сохранён.';
-      accountMessage.textContent = 'Вы вошли как ' + accountUser.display_name + '. Ваше обозначение: ' + accountUser.badge + '.';
-      accountBadge.value = accountUser.participant_type || 'Гость';
-    } catch (error) {
-      accountFeedback.textContent = error.message;
-    }
-  });
-
-  document.getElementById('account-logout').addEventListener('click', async () => {
-    try {
-      const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-      if (!response.ok) throw new Error();
-      location.reload();
-    } catch {
-      accountFeedback.textContent = 'Не удалось завершить сеанс. Попробуйте ещё раз.';
-    }
-  });
 
   function clearPreview() {
     objectUrls.forEach(url => URL.revokeObjectURL(url));
