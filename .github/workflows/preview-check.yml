@@ -49,13 +49,13 @@ jobs:
       - name: Собрать сайт
         run: npm run build
       - name: Проверить панель владельца и PWA
+        shell: bash
         run: |
-          test -s _site/owner/index.html
+          set -euxo pipefail
+          for path in _site/owner/index.html _site/manifest.webmanifest _site/sw.js _site/assets/app-icon.svg _site/assets/apple-touch-icon.png; do
+            test -s "$path"
+          done
           grep -q "Управление вакансиями" _site/owner/index.html
-          test -s _site/manifest.webmanifest
-          test -s _site/sw.js
-          test -s _site/assets/app-icon.svg
-          test -s _site/assets/apple-touch-icon.png
           grep -q 'loshnica-public-v8' _site/sw.js
           grep -q '"/owner"' _site/sw.js
           node --input-type=module <<'NODE'
@@ -66,4 +66,5 @@ jobs:
             const path = "_site" + icon.src;
             if (!existsSync(path)) throw new Error("Не найдена иконка: " + icon.src);
           }
+          console.log("PWA manifest и все его иконки найдены.");
           NODE
