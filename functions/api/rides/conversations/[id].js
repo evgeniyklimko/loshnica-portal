@@ -154,19 +154,34 @@ export async function onRequestPatch({ request, env, params }) {
     const parsed = parseTerms(body, row.mode, row.listing_seats, row.requested_seats);
     if (parsed.error) return json({ error: "invalid_terms", message: parsed.error }, 400);
     const terms = parsed.value;
-    const updated = await env.DB.prepare(
-      "UPDATE ride_conversations SET " +
-      "terms_snapshot = json_set(terms_snapshot, '$.origin', ?, '$.destination', ?, " +
-      "'$.departure_at', ?, '$.fare', ?, '$.requested_seats', ?), " +
-      "terms_version = terms_version + 1, driver_confirmed_at = NULL, " +
-      "passenger_confirmed_at = NULL, confirmed_at = NULL, status = 'active', " +
-      "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) " +
-      "AND status IN ('active', 'confirmed')"
-    ).bind(
-      terms.origin, terms.destination, terms.departure_at, terms.fare, terms.seats,
-      params.id, user.id, user.id
-    ).run();
-    if ((updated.meta?.changes ?? 0) !== 1) return json({ error: "invalid_status_transition" }, 409);
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE ride_requests SET requested_seats = CASE " +
+        "WHEN (SELECT mode FROM rides WHERE id = ride_requests.ride_id) = 'driver' THEN ? " +
+        "ELSE requested_seats END, updated_at = CURRENT_TIMESTAMP " +
+        "WHERE id = (SELECT request_id FROM ride_conversations WHERE id = ? " +
+        "AND (driver_id = ? OR passenger_id = ?) AND status IN ('active', 'confirmed')) " +
+        "AND status = 'accepted'"
+      ).bind(terms.seats, params.id, user.id, user.id),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      ),
+      env.DB.prepare(
+        "UPDATE ride_conversations SET " +
+        "terms_snapshot = json_set(terms_snapshot, '$.origin', ?, '$.destination', ?, " +
+        "'$.departure_at', ?, '$.fare', ?, '$.requested_seats', ?), " +
+        "terms_version = terms_version + 1, driver_confirmed_at = NULL, " +
+        "passenger_confirmed_at = NULL, confirmed_at = NULL, status = 'active', " +
+        "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) " +
+        "AND status IN ('active', 'confirmed')"
+      ).bind(
+        terms.origin, terms.destination, terms.departure_at, terms.fare, terms.seats,
+        params.id, user.id, user.id
+      ),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      )
+    ]);
     return json({ ok: true, terms_version: row.terms_version + 1, confirmations_reset: true });
   } catch (error) {
     if (String(error?.message || "").toLowerCase().includes("integer overflow")) {
