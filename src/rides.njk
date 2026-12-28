@@ -713,7 +713,7 @@ permalink: /rides/index.html
         body:JSON.stringify({action:confirmButton.dataset.action})
       });
       const result = await response.json().catch(()=>({}));
-      if (!response.ok) throw new Error('Не удалось изменить подтверждение. Обновите страницу и попробуйте снова.');
+      if (!response.ok) throw new Error(result.message || 'Не удалось изменить подтверждение. Обновите страницу и попробуйте снова.');
       await loadConversations();
       await openConversation(activeConversationId);
     } catch(error) { agreementState.textContent = error.message; }
