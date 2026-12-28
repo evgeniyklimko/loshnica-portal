@@ -53,7 +53,8 @@ export async function onRequestDelete({ request, env, params }) {
         "INSERT INTO moderation_events (id, submission_id, actor_kind, actor_id, action, note) " +
         "SELECT ?, id, 'author', ?, 'edited', 'Автор удалил фотографию; материал отправлен на повторную модерацию' " +
         "FROM submissions WHERE id = ? AND author_id = ? AND status = 'pending' AND updated_at = ? AND changes() = 1"
-      ).bind(crypto.randomUUID(), user.id, photo.submission_id, user.id, now)
+      ).bind(crypto.randomUUID(), user.id, photo.submission_id, user.id, now),
+      env.DB.prepare("SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END")
     ]);
     if ((results?.[0]?.meta?.changes ?? 0) !== 1 || (results?.[1]?.meta?.changes ?? 0) !== 1 ||
         (results?.[2]?.meta?.changes ?? 0) !== 1) {
