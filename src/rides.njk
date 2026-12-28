@@ -196,7 +196,8 @@ permalink: /rides/index.html
     if (item.via) card.append(make('p','ride-via','Через: ' + item.via));
     card.append(make('p','ride-date','🕒 ' + dateText(item) + (item.time_flexible ? ' · время можно согласовать' : '')));
     const details = [];
-    if (item.mode === 'driver') details.push('Мест: ' + item.seats);
+    if (item.mode === 'driver') details.push('Свободных мест: ' + item.seats);
+    else details.push('Пассажиров: ' + item.seats);
     details.push(item.fare || 'Договорная');
     if (item.luggage) details.push('Багаж');
     if (item.child_seat) details.push('Детское кресло');
