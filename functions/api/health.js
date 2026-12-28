@@ -1,13 +1,22 @@
 import { json } from "../_lib/auth.js";
 
 export async function onRequestGet({ env }) {
+  const missingConfiguration = [];
+  if (!env.DB) missingConfiguration.push("DB");
+  if (!env.TELEGRAM_CLIENT_ID) missingConfiguration.push("TELEGRAM_CLIENT_ID");
+  if (!env.TELEGRAM_CLIENT_SECRET) missingConfiguration.push("TELEGRAM_CLIENT_SECRET");
+  if (!env.UPLOADS) missingConfiguration.push("UPLOADS");
+  if (!env.TURNSTILE_SITE_KEY) missingConfiguration.push("TURNSTILE_SITE_KEY");
+  if (!env.TURNSTILE_SECRET_KEY) missingConfiguration.push("TURNSTILE_SECRET_KEY");
+
   if (!env.DB) {
     return json({
       status: "not_ready",
       database: "not_configured",
       auth_ready: false,
       uploads_ready: false,
-      turnstile_ready: false
+      turnstile_ready: false,
+      missing_configuration: missingConfiguration
     }, 503);
   }
 
@@ -31,7 +40,8 @@ export async function onRequestGet({ env }) {
       schema_tables: tableCount,
       auth_ready: Boolean(env.TELEGRAM_CLIENT_ID && env.TELEGRAM_CLIENT_SECRET),
       uploads_ready: Boolean(env.UPLOADS),
-      turnstile_ready: Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY)
+      turnstile_ready: Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY),
+      missing_configuration: missingConfiguration
     }, tableCount === 7 ? 200 : 503);
   } catch {
     return json({
@@ -39,7 +49,8 @@ export async function onRequestGet({ env }) {
       database: "query_failed",
       auth_ready: false,
       uploads_ready: false,
-      turnstile_ready: false
+      turnstile_ready: false,
+      missing_configuration: missingConfiguration
     }, 503);
   }
 }
