@@ -37,7 +37,7 @@ export async function onRequestPatch({ request, env, params }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
   const action = typeof body?.action === "string" ? body.action : "";
-  if (!["confirm", "withdraw_confirmation", "update_terms"].includes(action)) {
+  if (!["confirm", "withdraw_confirmation", "update_terms", "mark_completed", "mark_not_completed"].includes(action)) {
     return json({ error: "invalid_action" }, 400);
   }
 
@@ -53,6 +53,51 @@ export async function onRequestPatch({ request, env, params }) {
     if (!row) return json({ error: "not_found" }, 404);
     if (!["active", "confirmed"].includes(row.status)) {
       return json({ error: "invalid_status_transition" }, 409);
+    }
+
+    if (action === "mark_completed" || action === "mark_not_completed") {
+      if (row.status !== "confirmed") {
+        return json({ error: "trip_not_confirmed", message: "Сначала обе стороны должны подтвердить договорённость." }, 409);
+      }
+      const departure = await env.DB.prepare(
+        "SELECT datetime(json_extract(terms_snapshot, '$.departure_at')) AS departure_at " +
+        "FROM ride_conversations WHERE id = ?"
+      ).bind(params.id).first();
+      if (!departure?.departure_at || new Date(departure.departure_at + "Z").getTime() > Date.now()) {
+        return json({ error: "trip_not_due", message: "Отметить результат можно после согласованного времени поездки." }, 409);
+      }
+      const outcome = action === "mark_completed" ? "completed" : "not_completed";
+      await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE ride_conversations SET " +
+          "driver_outcome = CASE WHEN driver_id = ? THEN ? ELSE driver_outcome END, " +
+          "driver_outcome_at = CASE WHEN driver_id = ? THEN CURRENT_TIMESTAMP ELSE driver_outcome_at END, " +
+          "passenger_outcome = CASE WHEN passenger_id = ? THEN ? ELSE passenger_outcome END, " +
+          "passenger_outcome_at = CASE WHEN passenger_id = ? THEN CURRENT_TIMESTAMP ELSE passenger_outcome_at END, " +
+          "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (driver_id = ? OR passenger_id = ?) " +
+          "AND status = 'confirmed'"
+        ).bind(user.id, outcome, user.id, user.id, outcome, user.id, params.id, user.id, user.id),
+        env.DB.prepare(
+          "UPDATE ride_conversations SET status = CASE " +
+          "WHEN driver_outcome = 'completed' AND passenger_outcome = 'completed' THEN 'completed' " +
+          "WHEN driver_outcome = 'not_completed' AND passenger_outcome = 'not_completed' THEN 'no_show' " +
+          "ELSE 'confirmed' END, closed_at = CASE " +
+          "WHEN (driver_outcome = 'completed' AND passenger_outcome = 'completed') OR " +
+          "(driver_outcome = 'not_completed' AND passenger_outcome = 'not_completed') " +
+          "THEN CURRENT_TIMESTAMP ELSE closed_at END, updated_at = CURRENT_TIMESTAMP " +
+          "WHERE id = ? AND status = 'confirmed'"
+        ).bind(params.id),
+        env.DB.prepare(
+          "UPDATE ride_requests SET status = 'completed', updated_at = CURRENT_TIMESTAMP " +
+          "WHERE id = (SELECT request_id FROM ride_conversations WHERE id = ? AND status = 'completed') " +
+          "AND status = 'accepted'"
+        ).bind(params.id)
+      ]);
+      const current = await env.DB.prepare(
+        "SELECT status, driver_outcome, passenger_outcome, driver_outcome_at, passenger_outcome_at " +
+        "FROM ride_conversations WHERE id = ?"
+      ).bind(params.id).first();
+      return json({ ok: true, ...current });
     }
 
     if (action === "confirm") {
