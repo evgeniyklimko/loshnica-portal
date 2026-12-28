@@ -744,6 +744,26 @@ permalink: /rides/index.html
     finally { submit.disabled = false; }
   });
 
+  let interactionRefreshBusy = false;
+  async function refreshRideInteractions() {
+    if (!signedIn || document.visibilityState !== 'visible' || interactionRefreshBusy) return;
+    interactionRefreshBusy = true;
+    try {
+      await loadRequests();
+      await loadConversations();
+      if (activeConversationId) await loadMessages();
+    } catch (error) {
+      if (activeConversationId) chatStatus.textContent = 'Связь временно прервалась. Попробуем обновить снова.';
+    } finally {
+      interactionRefreshBusy = false;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshRideInteractions();
+  });
+  window.setInterval(refreshRideInteractions, 25000);
+
   [search,modeFilter,dateFilter].forEach(input=>input.addEventListener('input',renderPublic));
   loadPublic(); loadAccount();
 })();
