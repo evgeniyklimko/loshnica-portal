@@ -54,7 +54,8 @@ export function rideSelectSql(publicOnly = true) {
     "r.fare, r.luggage, r.child_seat, r.pets, r.parcel, " +
     (publicOnly ? "CASE WHEN r.contact_public = 1 THEN r.contact ELSE NULL END AS contact, " : "r.contact, ") +
     "r.contact_public, r.recurrence, r.expires_at, " +
-    "CASE WHEN r.status IN ('active', 'full') AND datetime(r.expires_at) <= CURRENT_TIMESTAMP THEN 'expired' " +
+    "CASE WHEN r.status NOT IN ('active', 'full') THEN r.status " +
+    "WHEN datetime(r.expires_at) <= CURRENT_TIMESTAMP THEN 'expired' " +
     "WHEN r.mode = 'driver' AND (r.seats - COALESCE((SELECT SUM(rrc.requested_seats) " +
     "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
     "WHERE cc.ride_id = r.id AND cc.status = 'confirmed'), 0)) <= 0 THEN 'full' " +
