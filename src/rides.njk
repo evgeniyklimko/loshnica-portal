@@ -69,6 +69,7 @@ permalink: /rides/index.html
 
   <section class="section rides-interactions" id="ride-interactions">
     <div class="section-title"><h2>Отклики и переписка</h2><span class="field-hint">Договоритесь внутри Лошницы</span></div>
+    <div id="ride-alert-summary" class="ride-alert-summary" role="status" aria-live="polite">Проверяем новые отклики и сообщения…</div>
     <p id="ride-requests-state" class="empty">Войдите через Telegram, чтобы видеть отклики и сообщения.</p>
     <div id="ride-requests-list" class="rides-list"></div>
     <h3 class="rides-subheading">Мои диалоги</h3>
@@ -147,6 +148,16 @@ permalink: /rides/index.html
   const requestsState = document.getElementById('ride-requests-state');
   const conversationsList = document.getElementById('ride-conversations-list');
   const conversationsState = document.getElementById('ride-conversations-state');
+  const alertSummary = document.getElementById('ride-alert-summary');
+  let pendingIncomingRequests = 0;
+  let unreadRideMessages = 0;
+  function updateRideAlertSummary() {
+    const parts = [];
+    if (pendingIncomingRequests) parts.push('Ожидают вашего ответа: ' + pendingIncomingRequests);
+    if (unreadRideMessages) parts.push('Новых сообщений: ' + unreadRideMessages);
+    alertSummary.textContent = parts.length ? parts.join(' · ') : 'Новых откликов и сообщений нет.';
+    alertSummary.classList.toggle('has-alerts', parts.length > 0);
+  }
   const chatPanel = document.getElementById('ride-chat-panel');
   const chatTitle = document.getElementById('ride-chat-title');
   const chatMessages = document.getElementById('ride-chat-messages');
@@ -336,6 +347,8 @@ permalink: /rides/index.html
       if (!response.ok) throw new Error('Не удалось загрузить отклики.');
       const data = await response.json();
       const items = data.items || [];
+      pendingIncomingRequests = items.filter(item => item.direction === 'incoming' && item.status === 'pending').length;
+      updateRideAlertSummary();
       requestsList.replaceChildren();
       items.forEach(item => requestsList.append(renderRequest(item)));
       requestsState.hidden = items.length > 0;
@@ -350,6 +363,8 @@ permalink: /rides/index.html
       if (!response.ok) throw new Error('Не удалось загрузить диалоги.');
       const data = await response.json();
       const items = data.items || [];
+      unreadRideMessages = items.reduce((total, item) => total + Number(item.unread_count || 0), 0);
+      updateRideAlertSummary();
       conversationsList.replaceChildren();
       items.forEach(item => {
         const card = document.createElement('article');
