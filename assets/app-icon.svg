@@ -1,7 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#173c31"/>
-  <path d="M56 334 178 192l80 94 63-74 135 122v70H56z" fill="#b8c8b0"/>
-  <path d="M56 365 190 244l77 83 63-66 126 104v45H56z" fill="#fbf8df"/>
-  <path d="M92 174h328v24H92z" fill="#f3e7c7"/>
-  <text x="256" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="54" font-weight="800" fill="#fff">Л</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Моя Лошница</title>
+  <desc id="desc">Авторский знак портала: щит с солнцем, домами, деревом и дорогой.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#496f59"/><stop offset="1" stop-color="#203f34"/></linearGradient>
+    <linearGradient id="field" x2="0" y2="1"><stop stop-color="#c5d3ae"/><stop offset="1" stop-color="#91ad83"/></linearGradient>
+    <clipPath id="shield"><path d="M256 38 430 100v132c0 111-70 190-174 242C152 422 82 343 82 232V100Z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M256 38 430 100v132c0 111-70 190-174 242C152 422 82 343 82 232V100Z" fill="#f7f3df" stroke="#e5d7ac" stroke-width="12"/>
+  <g clip-path="url(#shield)">
+    <rect x="82" y="82" width="348" height="350" fill="#dce8d5"/>
+    <circle cx="342" cy="155" r="44" fill="#e9c987"/>
+    <path d="M70 274 158 192l64 57 70-76 160 116v156H70Z" fill="#789878"/>
+    <path d="m75 300 92-64 70 49 69-49 140 92v126H75Z" fill="#b3c39c"/>
+    <path d="M90 321 172 273l64 34 71-45 133 77v118H90Z" fill="url(#field)"/>
+    <g stroke="#725a43" stroke-width="7" stroke-linejoin="round">
+      <path d="m125 286 43-38 44 38v56h-87Z" fill="#f8f2df"/>
+      <path d="m116 287 52-49 53 49" fill="#a96c51"/>
+      <path d="m245 272 43-39 47 39v59h-90Z" fill="#f8f2df"/>
+      <path d="m235 273 53-50 58 50" fill="#a96c51"/>
+    </g>
+    <g fill="#4d6c4e"><circle cx="115" cy="212" r="37"/><circle cx="143" cy="185" r="42"/><circle cx="178" cy="214" r="34"/></g>
+    <path d="M0 416c95-58 150-37 204-9 49 25 86 23 140-3 54-26 99-26 168 11v95H0Z" fill="#355c43"/>
+    <path d="M220 470c-18-53 1-85 39-111 32-22 35-49 9-76" fill="none" stroke="#f5edcf" stroke-width="29" stroke-linecap="round"/>
+    <path d="M220 470c-18-53 1-85 39-111 32-22 35-49 9-76" fill="none" stroke="#b6a78b" stroke-width="19" stroke-linecap="round"/>
+  </g>
+  <path d="M256 38 430 100v132c0 111-70 190-174 242C152 422 82 343 82 232V100Z" fill="none" stroke="#f7f0d7" stroke-width="10"/>
+  <path d="M256 58 410 113v117c0 98-59 168-154 218-95-50-154-120-154-218V113Z" fill="none" stroke="#c6a86e" stroke-width="4" opacity=".9"/>
 </svg>
