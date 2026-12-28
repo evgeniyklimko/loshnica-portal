@@ -48,7 +48,12 @@ export async function onRequestPatch({ request, env, params }) {
           "UPDATE ride_requests SET status = 'accepted', responded_at = CURRENT_TIMESTAMP, " +
           "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending' AND EXISTS " +
           "(SELECT 1 FROM rides WHERE rides.id = ride_requests.ride_id AND rides.author_id = ? " +
-          "AND rides.status = 'active' AND datetime(rides.expires_at) > CURRENT_TIMESTAMP)"
+          "AND rides.status = 'active' AND datetime(rides.expires_at) > CURRENT_TIMESTAMP " +
+          "AND ((rides.mode = 'driver' AND (rides.seats - COALESCE((SELECT SUM(rrc.requested_seats) " +
+          "FROM ride_conversations cc JOIN ride_requests rrc ON rrc.id = cc.request_id " +
+          "WHERE cc.ride_id = rides.id AND cc.status = 'confirmed'), 0)) >= ride_requests.requested_seats) " +
+          "OR (rides.mode = 'passenger' AND NOT EXISTS (SELECT 1 FROM ride_conversations matched " +
+          "WHERE matched.ride_id = rides.id AND matched.status = 'confirmed'))))"
         ).bind(row.id, user.id),
         env.DB.prepare(
           "INSERT INTO ride_conversations " +
