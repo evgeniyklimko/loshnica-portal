@@ -1,5 +1,6 @@
 import { json } from "../../../_lib/auth.js";
 import { getSessionUser } from "../../../_lib/session.js";
+import { getPublicOrigin } from "../../../_lib/public-origin.js";
 
 export async function onRequestGet({ env, params, request }) {
   if (!env.DB || !env.UPLOADS) return json({ error: "service_not_ready" }, 503);
@@ -26,7 +27,13 @@ export async function onRequestGet({ env, params, request }) {
 
 export async function onRequestDelete({ request, env, params }) {
   if (!env.DB || !env.UPLOADS || !env.PUBLIC_ORIGIN) return json({ error: "service_not_ready" }, 503);
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) return json({ error: "origin_not_allowed" }, 403);
+  let publicOrigin;
+  try {
+    publicOrigin = getPublicOrigin(request, env);
+  } catch {
+    return json({ error: "service_not_ready" }, 503);
+  }
+  if (request.headers.get("origin") !== publicOrigin) return json({ error: "origin_not_allowed" }, 403);
   const user = await getSessionUser(request, env);
   if (!user) return json({ error: "authentication_required" }, 401);
 
