@@ -46,10 +46,10 @@
 
 .form-trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 
-.community-feed{display:grid;gap:18px}.community-card{padding:clamp(18px,3vw,26px);border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 24px #19372b0a}
-.community-card-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
-.community-card h2{margin:12px 0 4px;font-size:1.55rem;line-height:1.2}.community-card-author,.community-card-place{color:var(--muted);font-size:.9rem}
-.community-card-body{margin:18px 0;overflow-wrap:anywhere}
+.announcements-page .community-feed,.jobs-page .community-feed,.community-page .community-feed{display:grid;gap:18px}.announcements-page .community-card,.jobs-page .community-card,.community-page .community-card{padding:clamp(18px,3vw,26px);border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 24px #19372b0a}
+.announcements-page .community-card-meta,.jobs-page .community-card-meta,.community-page .community-card-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+.community-card h2{margin:12px 0 4px;font-size:1.55rem;line-height:1.2}.community-card-author,.announcements-page .community-card-place,.jobs-page .community-card-place,.community-page .community-card-place{color:var(--muted);font-size:.9rem}
+.announcements-page .community-card-body,.jobs-page .community-card-body,.community-page .community-card-body{margin:18px 0;overflow-wrap:anywhere}
 
 .community-card-photos,.moderation-photos{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .community-card-photos img,.moderation-photos img{display:block;width:min(100%,220px);aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--pale)}
@@ -263,10 +263,10 @@
 .community-feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
 .community-card{min-width:0;padding:20px;border:1px solid #e1e9df;border-radius:19px;background:#fff;box-shadow:0 7px 22px rgba(28,57,42,.045)}
 .community-card-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#718075;font-size:.8rem;font-weight:700}
-.community-card h2,.community-card h3{margin:12px 0;color:var(--forest,#315d4a);font-size:1.12rem;line-height:1.4}
-.community-card-author{display:flex;align-items:center;gap:9px;margin:10px 0;color:#637468;font-size:.88rem}
-.community-card-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
-.community-card-photos img{width:100%;max-height:230px;aspect-ratio:4/3;object-fit:cover;border-radius:13px;background:#edf2eb}
+.announcements-page .community-card h2,.announcements-page .community-card h3,.jobs-page .community-card h2,.jobs-page .community-card h3,.community-page .community-card h2,.community-page .community-card h3{margin:12px 0;color:var(--forest,#315d4a);font-size:1.12rem;line-height:1.4}
+.announcements-page .community-card-author,.jobs-page .community-card-author,.community-page .community-card-author{display:flex;align-items:center;gap:9px;margin:10px 0;color:#637468;font-size:.88rem}
+.announcements-page .community-card-photos,.jobs-page .community-card-photos,.community-page .community-card-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.announcements-page .community-card-photos img,.jobs-page .community-card-photos img,.community-page .community-card-photos img{width:100%;max-height:230px;aspect-ratio:4/3;object-fit:cover;border-radius:13px;background:#edf2eb}
 .community-card-body{margin:12px 0;color:#344b3d;line-height:1.65;overflow-wrap:anywhere}
 .community-card-place{margin:10px 0 0;padding-top:10px;border-top:1px solid #edf1eb;color:#718075;font-size:.88rem}
 .community-page .section-title{margin:26px 0 16px}
@@ -274,5 +274,5 @@
 .community-page #submit-form{scroll-margin-top:24px}
 .announcements-page .announcement-actions{display:flex;flex-wrap:wrap;gap:12px;padding-top:8px}
 .jobs-page>.section{padding-top:10px}
-@media(max-width:760px){.community-feed{grid-template-columns:1fr}.listing-section{margin:20px 0;padding:16px;border-radius:18px}.news-page .card-image{height:190px}.community-card{padding:16px}.page>.lead{margin-bottom:24px}}
+@media(max-width:760px){.announcements-page .community-feed,.jobs-page .community-feed,.community-page .community-feed{grid-template-columns:1fr}.listing-section{margin:20px 0;padding:16px;border-radius:18px}.news-page .card-image{height:190px}.community-card{padding:16px}.page>.lead{margin-bottom:24px}}
 @media(prefers-reduced-motion:reduce){.news-page .cards>.card,.history-page .cards>.card{transition:none}.news-page .cards>.card:hover,.history-page .cards>.card:hover{transform:none}}
