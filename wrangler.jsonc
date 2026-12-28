@@ -27,6 +27,12 @@
           "database_name": "loshnica-portal-preview",
           "database_id": "dee98903-c7f1-47b8-be5c-2866a2205260"
         }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "UPLOADS",
+          "id": "7996b454193c48c3b9b32e56ed94b015"
+        }
       ]
     },
     "production": {
