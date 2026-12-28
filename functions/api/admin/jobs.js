@@ -12,8 +12,8 @@ export async function onRequestGet({ request, env }) {
     const result = await env.DB.prepare(
       "SELECT s.id, s.title, s.body, s.place, s.event_date, s.status, " +
       "s.created_at, s.updated_at, s.published_at, " +
-      "datetime(COALESCE(s.published_at, s.updated_at), '+3 months') AS expires_at, " +
-      "CASE WHEN s.status = 'published' AND datetime(COALESCE(s.published_at, s.updated_at)) <= datetime('now', '-3 months') THEN 1 ELSE 0 END AS expired, " +
+      "datetime(COALESCE(s.published_at, s.updated_at), '+3 months', 'floor') AS expires_at, " +
+      "CASE WHEN s.status = 'published' AND datetime(COALESCE(s.published_at, s.updated_at), '+3 months', 'floor') <= datetime('now') THEN 1 ELSE 0 END AS expired, " +
       "u.display_name AS author_name, " +
       "(SELECT COUNT(*) FROM submission_photos p WHERE p.submission_id = s.id) AS photo_count " +
       "FROM submissions s JOIN users u ON u.id = s.author_id " +
