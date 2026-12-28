@@ -174,3 +174,13 @@ jobs:
           grep -Fq '.rides-page .rides-filters' assets/site.css
           grep -Fq 'moderation-users-panel' src/moderation.njk
           grep -Fq '.moderation-page .moderation-users-panel' assets/site.css
+
+          grep -Fq 'comments-heading' src/_includes/post.njk
+          grep -Fq 'comment-count' src/_includes/post.njk
+          grep -Fq 'updateCount' src/_includes/post.njk
+          grep -Fq 'aria-label="Опубликованные комментарии"' src/_includes/post.njk
+          grep -Fq 'comments-moderation-page' src/comments-moderation.njk
+          grep -Fq 'comment-moderation-note-label' src/comments-moderation.njk
+          grep -Fq '.comments-section{margin:clamp' assets/site.css
+          grep -Fq '.comment-form textarea:focus' assets/site.css
+          grep -Fq '.comment-moderation-actions' assets/site.css
