@@ -294,11 +294,11 @@ permalink: /rides/index.html
     if (owner && ['pending','active','full','matched'].includes(item.status)) {
       const actions = document.createElement('div');
       actions.className = 'ride-actions';
-      if (item.status === 'active') {
+      if (item.status === 'active' && item.mode === 'driver') {
         const full = make('button','btn ghost','Мест нет');
         full.type = 'button'; full.dataset.status = 'full'; full.dataset.id = item.id; actions.append(full);
       }
-      const close = make('button','btn ghost','Закрыть поездку');
+      const close = make('button','btn ghost',item.mode === 'passenger' ? 'Нашёл машину, закрыть' : 'Закрыть поездку');
       close.type = 'button'; close.dataset.status = 'closed'; close.dataset.id = item.id; actions.append(close);
       card.append(actions);
     }
