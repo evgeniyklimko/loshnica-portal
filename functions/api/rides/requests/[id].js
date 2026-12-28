@@ -20,7 +20,8 @@ export async function onRequestPatch({ request, env, params }) {
       "SELECT rr.id, rr.ride_id, rr.requester_id, rr.status, r.author_id, r.mode, r.origin, " +
       "r.destination, r.departure_at, r.fare, r.seats, r.expires_at, r.status AS ride_status, " +
       "(datetime(r.expires_at) > CURRENT_TIMESTAMP) AS ride_not_expired " +
-      "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id WHERE rr.id = ? LIMIT 1"
+      "FROM ride_requests rr JOIN rides r ON r.id = rr.ride_id " +
+      "LEFT JOIN ride_conversations c ON c.request_id = rr.id WHERE rr.id = ? LIMIT 1"
     ).bind(params.id).first();
     if (!row) return json({ error: "not_found" }, 404);
 
@@ -75,7 +76,8 @@ export async function onRequestPatch({ request, env, params }) {
     if (row.requester_id !== user.id && row.author_id !== user.id) {
       return json({ error: "not_found" }, 404);
     }
-    if (!["pending", "accepted"].includes(row.status)) {
+    if (!["pending", "accepted"].includes(row.status) ||
+        ["completed", "no_show"].includes(row.conversation_status)) {
       return json({ error: "invalid_status_transition" }, 409);
     }
     await env.DB.batch([
