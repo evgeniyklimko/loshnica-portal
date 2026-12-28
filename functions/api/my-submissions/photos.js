@@ -1,10 +1,17 @@
 import { json } from "../../_lib/auth.js";
 import { getSessionUser } from "../../_lib/session.js";
 import { sanitizeImage } from "../../_lib/images.js";
+import { getPublicOrigin } from "../../_lib/public-origin.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB || !env.UPLOADS || !env.PUBLIC_ORIGIN) return json({ error: "service_not_ready" }, 503);
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) return json({ error: "origin_not_allowed" }, 403);
+  let publicOrigin;
+  try {
+    publicOrigin = getPublicOrigin(request, env);
+  } catch {
+    return json({ error: "service_not_ready" }, 503);
+  }
+  if (request.headers.get("origin") !== publicOrigin) return json({ error: "origin_not_allowed" }, 403);
   if (!request.headers.get("content-type")?.toLowerCase().includes("multipart/form-data")) {
     return json({ error: "multipart_required" }, 415);
   }
