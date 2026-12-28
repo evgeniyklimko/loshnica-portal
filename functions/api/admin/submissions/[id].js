@@ -21,16 +21,21 @@ export async function onRequestPatch({ request, env, params }) {
     if (!existing) return json({ error: "not_found" }, 404);
 
     const now = new Date().toISOString();
-    await env.DB.prepare(
-      "UPDATE submissions SET status = ?, moderator_note = ?, updated_at = ?, " +
-      "published_at = CASE WHEN ? = 'published' THEN ? ELSE published_at END WHERE id = ?"
-    ).bind(status, note || null, now, status, now, id).run();
-
     const eventAction = status === "needs_info" ? "requested_changes" : status;
-    await env.DB.prepare(
-      "INSERT INTO moderation_events (id, submission_id, actor_kind, actor_id, action, note) " +
-      "VALUES (?, ?, 'admin', ?, ?, ?)"
-    ).bind(crypto.randomUUID(), id, user.id, eventAction, note || null).run();
+
+    // Keep the material status and its moderation audit event in one D1 batch.
+    // If either statement fails, the batch is rolled back instead of leaving
+    // a changed publication state without its corresponding audit record.
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE submissions SET status = ?, moderator_note = ?, updated_at = ?, " +
+        "published_at = CASE WHEN ? = 'published' THEN ? ELSE published_at END WHERE id = ?"
+      ).bind(status, note || null, now, status, now, id),
+      env.DB.prepare(
+        "INSERT INTO moderation_events (id, submission_id, actor_kind, actor_id, action, note) " +
+        "VALUES (?, ?, 'admin', ?, ?, ?)"
+      ).bind(crypto.randomUUID(), id, user.id, eventAction, note || null)
+    ]);
 
     return json({ ok: true, id, status });
   } catch {
