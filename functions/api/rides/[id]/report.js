@@ -18,8 +18,10 @@ export async function onRequestPost({ request, env, params }) {
       "INSERT INTO ride_reports (id, ride_id, reporter_id, reason, status) " +
       "SELECT ?, r.id, ?, ?, 'pending' FROM rides r " +
       "WHERE r.id = ? AND r.author_id <> ? AND r.status IN ('active', 'full') " +
-      "AND datetime(r.expires_at) > CURRENT_TIMESTAMP"
-    ).bind(crypto.randomUUID(), user.id, reason, params.id, user.id).run();
+      "AND datetime(r.expires_at) > CURRENT_TIMESTAMP " +
+      "AND (SELECT COUNT(*) FROM ride_reports WHERE reporter_id = ? " +
+      "AND created_at >= datetime('now', '-1 hour')) < 10"
+    ).bind(crypto.randomUUID(), user.id, reason, params.id, user.id, user.id).run();
     if ((inserted.meta?.changes ?? 0) === 1) return json({ ok: true }, 201);
 
     const ride = await env.DB.prepare(
@@ -27,6 +29,13 @@ export async function onRequestPost({ request, env, params }) {
     ).bind(params.id).first();
     if (!ride || !["active", "full"].includes(ride.status)) return json({ error: "not_found" }, 404);
     if (ride.author_id === user.id) return json({ error: "cannot_report_own_ride" }, 403);
+    const limit = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM ride_reports WHERE reporter_id = ? " +
+      "AND created_at >= datetime('now', '-1 hour')"
+    ).bind(user.id).first();
+    if ((limit?.count || 0) >= 10) {
+      return json({ error: "rate_limit", message: "Не более десяти жалоб в час." }, 429);
+    }
     return json({ error: "report_conflict" }, 409);
   } catch (error) {
     const message = String(error?.message || "");
