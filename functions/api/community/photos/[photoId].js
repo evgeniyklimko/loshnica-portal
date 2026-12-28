@@ -12,9 +12,9 @@ export async function onRequestGet({ env, params }) {
     ).bind(params.photoId).first();
     if (!photo) return json({ error: "not_found" }, 404);
 
-    const object = await env.UPLOADS.get(photo.object_key);
+    const object = await env.UPLOADS.get(photo.object_key, { type: "stream" });
     if (!object) return json({ error: "not_found" }, 404);
-    return new Response(object.body, {
+    return new Response(object, {
       headers: {
         "content-type": photo.content_type,
         "content-length": String(photo.size_bytes),
