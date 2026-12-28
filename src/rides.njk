@@ -182,7 +182,7 @@ permalink: /rides/index.html
     node.textContent = value == null ? '' : String(value);
     return node;
   };
-  const statusText = status => ({pending:'На проверке',active:'Актуально',full:'Мест нет',closed:'Закрыто автором',expired:'Истекло',archived:'В архиве',rejected:'Отклонено'})[status] || status;
+  const statusText = status => ({pending:'На проверке',active:'Актуально',full:'Мест нет',matched:'Договорённость найдена',closed:'Закрыто автором',expired:'Истекло',archived:'В архиве',rejected:'Отклонено'})[status] || status;
 
   function rideCard(item, owner = false) {
     const card = document.createElement('article');
@@ -271,7 +271,7 @@ permalink: /rides/index.html
       reportForm.append(reason,sendReport,reportFeedback);
       card.append(reportToggle,reportForm);
     }
-    if (owner && ['pending','active','full'].includes(item.status)) {
+    if (owner && ['pending','active','full','matched'].includes(item.status)) {
       const actions = document.createElement('div');
       actions.className = 'ride-actions';
       if (item.status === 'active') {
