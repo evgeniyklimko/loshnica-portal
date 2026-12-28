@@ -1,5 +1,6 @@
 import { json } from "../_lib/auth.js";
 import { getSessionUser } from "../_lib/session.js";
+import { getPublicOrigin } from "../_lib/public-origin.js";
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ error: "service_not_ready" }, 503);
@@ -32,7 +33,13 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPatch({ request, env }) {
   if (!env.DB || !env.PUBLIC_ORIGIN) return json({ error: "service_not_ready" }, 503);
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) {
+  let publicOrigin;
+  try {
+    publicOrigin = getPublicOrigin(request, env);
+  } catch {
+    return json({ error: "service_not_ready" }, 503);
+  }
+  if (request.headers.get("origin") !== publicOrigin) {
     return json({ error: "origin_not_allowed" }, 403);
   }
 
