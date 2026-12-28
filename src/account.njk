@@ -211,9 +211,13 @@ permalink: /account/index.html
       }
 
       if (item.status === 'needs_info') {
-        const note = document.createElement('p');
-        note.className = 'field-hint';
-        note.textContent = item.moderator_note || 'Редакция запросила уточнения. Если в сообщении нет подробностей, свяжитесь с редакцией через Telegram-канал.';
+        const note = document.createElement('div');
+        note.className = 'account-moderator-note';
+        const noteTitle = document.createElement('strong');
+        noteTitle.textContent = 'Замечание редакции';
+        const noteText = document.createElement('p');
+        noteText.textContent = item.moderator_note || 'Редакция запросила уточнения. Если подробностей нет, свяжитесь с редакцией через Telegram-канал.';
+        note.append(noteTitle, noteText);
         card.append(note);
       }
       if (['pending', 'needs_info'].includes(item.status)) {
