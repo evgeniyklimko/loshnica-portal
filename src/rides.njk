@@ -8,19 +8,36 @@ permalink: /rides/index.html
   <p class="eyebrow">ДОРОГА НАЧИНАЕТСЯ С СОСЕДЕЙ</p>
   <h1>Попутчики</h1>
   <p class="lead">Едете из Лошницы в Борисов или Минск? Ищете машину домой? Здесь жители могут найти друг друга и договориться напрямую.</p>
-  <div class="rides-intro">
-    <div><strong>🚗 Еду за рулём</strong><span>Предложите свободные места в машине.</span></div>
-    <div><strong>🙋 Ищу машину</strong><span>Оставьте запрос на поездку.</span></div>
-  </div>
+  <section class="rides-intro" aria-labelledby="rides-intro-title">
+    <div class="rides-intro-copy">
+      <span class="rides-intro-emoji" aria-hidden="true">🚗 🤝 🙋</span>
+      <div>
+        <h2 id="rides-intro-title">По пути нам по дороге!</h2>
+        <p>«Попутчики» помогают жителям Лошницы находить водителей и пассажиров для совместных поездок. Выберите свою роль, укажите маршрут и договоритесь напрямую. Вместе ехать удобнее!</p>
+      </div>
+    </div>
+    <div class="ride-choice-list" aria-label="Выберите, что хотите сделать">
+      <button class="ride-choice is-selected" type="button" data-ride-mode="driver" aria-pressed="true">
+        <span class="ride-choice-icon" aria-hidden="true">🚘</span>
+        <span><strong>Еду за рулём</strong><small>Есть свободные места. Найду попутчиков.</small></span>
+        <span class="ride-choice-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="ride-choice" type="button" data-ride-mode="passenger" aria-pressed="false">
+        <span class="ride-choice-icon" aria-hidden="true">🙋</span>
+        <span><strong>Ищу машину</strong><small>Нужна поездка. Найду водителя.</small></span>
+        <span class="ride-choice-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </section>
 
   <section class="rides-form-panel" id="ride-form-panel">
     <h2>Добавить поездку</h2>
     <p id="ride-account-state" class="field-hint">Проверяем вход через Telegram…</p>
     <form id="ride-form" hidden>
       <div class="ride-form-grid">
-        <label class="field-label">Что вам нужно?
-          <select name="mode" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
-        </label>
+        <select name="mode" class="ride-mode-value" aria-label="Тип поездки" tabindex="-1">
+          <option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option>
+        </select>
         <label class="field-label">Откуда
           <input name="origin" maxlength="120" placeholder="Например, Лошница" required>
         </label>
@@ -147,6 +164,21 @@ permalink: /rides/index.html
     rideSeatsLabel.textContent = rideModeSelect.value === 'driver' ? 'Свободных мест в машине' : 'Количество пассажиров';
   }
   rideModeSelect.addEventListener('change', updateRideFormLabels);
+  const rideChoiceButtons = [...document.querySelectorAll('[data-ride-mode]')];
+  rideChoiceButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      rideModeSelect.value = button.dataset.rideMode;
+      rideModeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      rideChoiceButtons.forEach(choice => {
+        const selected = choice === button;
+        choice.classList.toggle('is-selected', selected);
+        choice.setAttribute('aria-pressed', String(selected));
+      });
+      const panel = document.getElementById('ride-form-panel');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!signedIn) accountState.setAttribute('data-choice-made', 'true');
+    });
+  });
   updateRideFormLabels();
   const publicList = document.getElementById('rides-list');
   const ownList = document.getElementById('rides-own-list');
