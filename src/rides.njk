@@ -233,14 +233,19 @@ permalink: /rides/index.html
   async function loadAccount() {
     try {
       const response = await fetch('/api/auth/me',{credentials:'same-origin'});
+      const data = await response.json().catch(() => ({}));
       if (response.status === 401) {
         accountState.textContent = 'Чтобы добавить поездку, войдите через Telegram.';
         const link = document.createElement('a'); link.className='btn'; link.href='/api/auth/telegram/start'; link.textContent='Войти через Telegram'; accountState.append(' ',link);
         ownState.textContent = 'Войдите через Telegram, чтобы увидеть свои поездки.';
         return;
       }
-      if (!response.ok) throw new Error('Авторизация временно недоступна.');
-      const data = await response.json();
+      if (response.status === 503 && data.login_configured === false) {
+        accountState.textContent = 'Вход через Telegram ещё не подключён в тестовой версии. Добавление поездок откроется после настройки авторизации.';
+        ownState.textContent = 'Личный список появится после подключения входа через Telegram.';
+        return;
+      }
+      if (!response.ok) throw new Error('Не удалось проверить авторизацию. Попробуйте позже.');
       signedIn = true;
       accountState.textContent = 'Вы вошли как ' + data.user.display_name + '. После отправки поездка попадёт на проверку.';
       form.hidden = false;
