@@ -117,6 +117,10 @@ export async function onRequestPatch({ request, env, params }) {
     }
 
     if (action === "confirm") {
+      if (!row.agreed_departure_at || new Date(row.agreed_departure_at).getTime() <= Date.now() ||
+          row.driver_outcome || row.passenger_outcome) {
+        return json({ error: "trip_already_due", message: "Подтверждать договорённость можно только до согласованного времени поездки." }, 409);
+      }
       const updated = await env.DB.batch([
         env.DB.prepare(
         "UPDATE ride_conversations SET " +
@@ -140,6 +144,8 @@ export async function onRequestPatch({ request, env, params }) {
         "OR ((SELECT mode FROM rides WHERE id = ride_conversations.ride_id) = 'passenger' " +
         "AND NOT EXISTS (SELECT 1 FROM ride_conversations c3 WHERE c3.ride_id = ride_conversations.ride_id " +
         "AND c3.status = 'confirmed' AND c3.id <> ride_conversations.id))) " +
+        "AND driver_outcome IS NULL AND passenger_outcome IS NULL " +
+        "AND datetime(json_extract(terms_snapshot, '$.departure_at')) > CURRENT_TIMESTAMP " +
         "AND EXISTS (SELECT 1 FROM rides r4 WHERE r4.id = ride_conversations.ride_id " +
         "AND r4.status = 'active' AND datetime(r4.expires_at) > CURRENT_TIMESTAMP)"
       ).bind(user.id, user.id, user.id, user.id, user.id, user.id, params.id, user.id, user.id, user.id, user.id),
