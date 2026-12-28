@@ -605,7 +605,15 @@ permalink: /rides/index.html
       try {
         const response = await fetch('/api/rides/requests',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({ride_id:requestSend.dataset.requestSend,requested_seats:seats,message})});
         const result = await response.json().catch(()=>({}));
-        if (!response.ok) throw new Error(result.message || (result.error === 'duplicate_active_request' ? 'У вас уже есть активный отклик.' : 'Не удалось отправить отклик.'));
+        if (!response.ok) {
+          const messages = {
+            duplicate_active_request: 'У вас уже есть активный отклик на это объявление.',
+            not_enough_seats: 'Свободных мест уже недостаточно. Обновите список поездок.',
+            ride_unavailable: 'Время отправления прошло или объявление уже закрыто.',
+            rate_limit: 'Вы отправили много откликов. Попробуйте позже.'
+          };
+          throw new Error(result.message || messages[result.error] || 'Не удалось отправить отклик.');
+        }
         feedback.textContent = 'Отклик отправлен. Автор объявления увидит его в личном кабинете.';
         requestSend.hidden = true;
         await loadRequests();
@@ -658,7 +666,7 @@ permalink: /rides/index.html
       try {
         const response = await fetch('/api/rides/requests/' + encodeURIComponent(button.dataset.id),{method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:button.dataset.requestAction})});
         const result = await response.json().catch(()=>({}));
-        if (!response.ok) throw new Error(result.error === 'invalid_status_transition' ? 'Отклик уже изменился. Обновите список.' : 'Не удалось изменить отклик.');
+        if (!response.ok) throw new Error(result.message || (result.error === 'invalid_status_transition' ? 'Отклик уже изменился. Обновите список.' : result.error === 'ride_unavailable' ? 'Объявление закрыто или время отправления прошло.' : 'Не удалось изменить отклик.'));
         await loadRequests(); await loadConversations();
       } catch(error) { button.disabled = false; requestsState.hidden = false; requestsState.textContent = error.message; }
       return;
