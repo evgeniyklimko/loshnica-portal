@@ -55,7 +55,10 @@
       applyWeather(previewState || describe(data), data.temperature_c);
     } catch {
       if (previewState) {
-        applyWeather(previewState, 1);
+        document.documentElement.dataset.weather = previewState;
+        document.documentElement.dataset.weatherDay = previewState === "night" ? "night" : "day";
+        widget.dataset.weather = previewState;
+        widget.hidden = true;
       } else if (!widget.dataset.weather) {
         widget.hidden = true;
       }
