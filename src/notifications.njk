@@ -5,9 +5,14 @@ description: Личные уведомления о поездках, сообщ
 permalink: /notifications/index.html
 ---
 <div class="wrap page notifications-page">
-  <p class="eyebrow">ВАЖНОЕ ДЛЯ ВАС</p>
-  <h1>Уведомления</h1>
-  <p class="lead">Здесь собраны личные новости портала. Их видите только вы.</p>
+  <section class="notifications-hero" aria-labelledby="notifications-title">
+    <div class="notifications-hero-copy">
+      <p class="eyebrow">ВАЖНОЕ ДЛЯ ВАС</p>
+      <h1 id="notifications-title">Ваши уведомления</h1>
+      <p class="lead">Отклики на поездки, новые сообщения и изменения по вашим материалам собраны в одном месте.</p>
+    </div>
+    <div class="notifications-hero-art" aria-hidden="true"><span>✦</span><i></i><b></b></div>
+  </section>
   <div class="actions notifications-actions">
     <button class="btn ghost" type="button" id="notifications-refresh">Обновить</button>
     <button class="btn" type="button" id="notifications-read-all">Прочитать всё</button>
@@ -27,6 +32,7 @@ permalink: /notifications/index.html
     ride_conversation: '/rides/#ride-interactions',
     submission: '/account/'
   };
+  const symbols = {ride:'↗', ride_request:'⌁', ride_conversation:'✉', submission:'▤'};
   function safeText(value) { return String(value || ''); }
   function date(value) {
     const d = new Date(value);
@@ -38,6 +44,7 @@ permalink: /notifications/index.html
       const me = await fetch('/api/auth/me', {credentials:'same-origin',cache:'no-store'});
       if (me.status === 401) {
         state.innerHTML = 'Войдите через <a href="/api/auth/telegram/start">Telegram</a>, чтобы видеть личные уведомления.';
+        readAll.hidden = true;
         list.replaceChildren();
         return;
       }
@@ -46,6 +53,7 @@ permalink: /notifications/index.html
       if (!response.ok) throw new Error();
       const data = await response.json();
       list.replaceChildren();
+      readAll.hidden = !Number(data.unread || 0);
       if (!data.items.length) {
         state.textContent = 'Пока уведомлений нет. Когда появятся отклики, сообщения или изменения по вашим материалам, они будут здесь.';
         return;
@@ -54,8 +62,23 @@ permalink: /notifications/index.html
       for (const item of data.items) {
         const card = document.createElement('article');
         card.className = 'notification-card' + (item.read_at ? '' : ' is-unread');
+        const icon = document.createElement('span');
+        icon.className = 'notification-symbol';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = symbols[item.resource_type] || '•';
+        const content = document.createElement('div');
+        content.className = 'notification-content';
+        const heading = document.createElement('div');
+        heading.className = 'notification-heading';
         const title = document.createElement('strong');
         title.textContent = safeText(item.title);
+        heading.append(title);
+        if (!item.read_at) {
+          const unread = document.createElement('span');
+          unread.className = 'notification-unread-label';
+          unread.textContent = 'Новое';
+          heading.append(unread);
+        }
         const body = document.createElement('p');
         body.textContent = safeText(item.body);
         const time = document.createElement('time');
@@ -78,13 +101,14 @@ permalink: /notifications/index.html
           const actions = document.createElement('div');
           actions.className = 'actions';
           actions.append(open, mark);
-          card.append(title, body, time, actions);
+          content.append(heading, body, time, actions);
         } else {
           const actions = document.createElement('div');
           actions.className = 'actions';
           actions.append(open);
-          card.append(title, body, time, actions);
+          content.append(heading, body, time, actions);
         }
+        card.append(icon, content);
         list.append(card);
       }
     } catch {
