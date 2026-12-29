@@ -2683,3 +2683,57 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
   .rides-page .rides-form-panel { padding: 17px 15px; border-radius: 21px; }
   .rides-page .ride-options { grid-template-columns: 1fr; gap: 12px; padding: 13px; }
 }
+
+
+/* Header order: Loshnitsa + local temperature + weather symbol + navigation. */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:clamp(10px,1.35vw,20px);
+}
+.topbar-brand{flex:0 0 auto;gap:0}
+.topbar-brand strong{font-size:1.08rem;letter-spacing:.015em;text-transform:uppercase}
+.topbar .weather-temp{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-width:0;
+  min-height:38px;
+  margin:0;
+  padding:0 3px;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.topbar .weather-temp[hidden]{display:none!important}
+.topbar .weather-temp strong{font-size:1.08rem;font-weight:900;color:var(--forest)}
+.topbar .weather-condition-icon{display:inline-grid;place-items:center;width:22px;height:22px;font-size:1.12rem;line-height:1}
+.topbar-nav{flex:1 1 auto;min-width:0;justify-content:space-between}
+.topbar-actions{flex:0 0 auto;margin-left:auto}
+@media(max-width:900px){
+  .topbar{
+    display:grid;
+    grid-template-columns:auto auto minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-items:center;
+    gap:7px 10px;
+  }
+  .topbar-brand{grid-column:1;grid-row:1}
+  .topbar>.weather-temp{grid-column:2;grid-row:1}
+  .topbar-actions{grid-column:3;grid-row:1;margin-left:0}
+  .topbar-nav{grid-column:1/-1;grid-row:2;justify-content:space-between}
+}
+@media(max-width:520px){
+  .topbar{gap:7px 9px}
+  .topbar-brand strong{font-size:.98rem}
+  .topbar .weather-temp{min-height:32px;gap:3px;padding:0}
+  .topbar .weather-temp strong{font-size:.98rem}
+  .topbar .weather-condition-icon{width:19px;height:19px;font-size:1rem}
+  .topbar-actions{justify-self:end}
+}
+@media(max-width:360px){
+  .topbar-nav-link{font-size:.56rem;letter-spacing:-.02em}
+}
