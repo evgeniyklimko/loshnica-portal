@@ -75,6 +75,8 @@ export async function onRequestPost({ request, env }) {
   if (!passed) return json({ error: "challenge_required" }, 403);
   const id = crypto.randomUUID();
   try {
+    // Keep the rate-limit ledger bounded instead of retaining every historical submission forever.
+    await env.DB.prepare("DELETE FROM service_rate_limits WHERE created_at < datetime('now', '-24 hours')").run();
     const limit = await env.DB.prepare(
       "INSERT INTO service_rate_limits (user_id) SELECT ? WHERE (SELECT COUNT(*) FROM service_rate_limits WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
     ).bind(user.id, user.id).run();
