@@ -2089,3 +2089,30 @@ html[data-weather="snow"] .submission-submit:after{
     white-space:normal!important;
   }
 }
+
+
+/* Compact current-weather symbol beside the large temperature. */
+.header .head>.weather-temp{
+  gap:7px;
+}
+.weather-condition-icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:25px;
+  height:25px;
+  color:#ad98d0;
+  font-family:"Segoe UI Symbol","Apple Symbols",sans-serif;
+  font-size:23px;
+  font-weight:600;
+  line-height:1;
+  opacity:.92;
+}
+@media(max-width:760px){
+  .header .head>.weather-temp{gap:4px}
+  .weather-condition-icon{width:21px;height:21px;font-size:20px}
+}
+@media(max-width:430px){
+  .header .head>.weather-temp{gap:2px}
+  .weather-condition-icon{width:17px;height:17px;font-size:17px}
+}
