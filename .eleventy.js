@@ -44,7 +44,11 @@ module.exports = function (eleventyConfig) {
     api.getFilteredByGlob("src/posts/*.md").filter(item => item.data.category === "История").sort((a,b) => b.date - a.date)
   );
   eleventyConfig.addCollection("peoplePosts", api =>
-    api.getFilteredByGlob("src/posts/*.md").filter(item => item.data.category === "Люди и истории").sort((a,b) => b.date - a.date)
+    api.getFilteredByGlob("src/posts/*.md")
+      .filter(item => item.data.category === "Люди и истории")
+      .filter(item => !String(item.data.title || "").trim().toLocaleUpperCase("ru-RU").startsWith("ТЕСТ"))
+      .filter(item => !String(item.page.fileSlug || "").startsWith("demo-people-"))
+      .sort((a,b) => b.date - a.date)
   );
   eleventyConfig.addCollection("announcements", api =>
     api.getFilteredByGlob("src/announcements/*.md").sort((a,b) => b.date - a.date)
