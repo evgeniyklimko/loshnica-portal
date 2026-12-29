@@ -1793,3 +1793,9 @@ html[data-weather="snow"] .submission-submit:after{
 +
 +
 +
+
+
+/* Navigation pictograms: one calm, consistent sage line-art family. */
+.header .head>nav.nav-primary .nav-tile-icon img{width:22px;height:22px;opacity:.9;filter:none}
+@media(max-width:760px){.header .head>nav.nav-primary .nav-tile-icon img{width:21px;height:21px}}
+@media(max-width:430px){.header .head>nav.nav-primary .nav-tile-icon img{width:20px;height:20px}}
