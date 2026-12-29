@@ -5366,3 +5366,41 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
 .services-feed-empty{display:grid;justify-items:center;gap:10px;padding:30px 18px;border:1px dashed #cbd9c7;border-radius:18px;background:#f8faf5;text-align:center}
 .services-feed-empty>span{font-size:2rem}.services-feed-empty p{max-width:480px;margin:0;color:#71816d}.services-feed-empty .btn{border:0;cursor:pointer}
 @media(max-width:520px){.services-category-tools{width:100%;justify-content:space-between}.service-listing{padding:17px}.service-listing-footer{align-items:flex-start}.service-contact{width:100%}.service-listing-details{display:grid;gap:7px}}
+
+/* Keep the village name, weather and main navigation on one continuous header row. */
+@media(max-width:900px){
+  .topbar{
+    grid-template-columns:auto auto minmax(0,1fr);
+    align-items:center;
+    gap:6px 10px;
+  }
+  .topbar-brand{grid-column:1;grid-row:1}
+  .topbar .weather-temp{grid-column:2;grid-row:1;justify-self:center}
+  .topbar-nav{
+    grid-column:3;grid-row:1;
+    justify-content:flex-start;
+    min-width:0;width:100%;
+    overflow-x:auto;overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    padding:0 0 2px;
+  }
+  .topbar-nav::-webkit-scrollbar{display:none}
+  .topbar-nav-link{flex:0 0 auto;min-width:52px}
+  .topbar-more{flex:0 0 52px}
+}
+@media(max-width:520px){
+  .topbar{gap:5px 7px;padding:8px 0}
+  .topbar-brand{gap:0}
+  .topbar-brand>img{display:none}
+  .topbar-brand strong{font-size:.94rem}
+  .topbar-brand small{font-size:.55rem;letter-spacing:.04em}
+  .topbar .weather-temp{margin:0;padding:0 2px}
+  .topbar .weather-temp strong{font-size:.92rem}
+  .topbar-nav{gap:1px}
+  .topbar-nav-link{min-width:49px;min-height:44px;padding:3px 2px;font-size:.61rem}
+  .topbar-nav-icon{width:20px;height:20px}
+  .topbar-nav-icon img{width:18px;height:18px}
+  .topbar-more{flex-basis:49px}
+}
