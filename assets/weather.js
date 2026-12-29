@@ -35,13 +35,20 @@
     return "cloudy";
   }
 
+  const weatherIcons = {
+    sunny: "☀️", cloudy: "☁️", rain: "🌧️", storm: "⛈️",
+    snow: "❄️", sleet: "🌨️", fog: "🌫️", night: "🌙"
+  };
+
   function applyWeather(kind, value) {
     document.documentElement.dataset.weather = kind;
     document.documentElement.dataset.weatherDay = kind === "night" ? "night" : "day";
     widget.dataset.weather = kind;
     widget.hidden = false;
     temperature.textContent = formatTemperature(value);
-    widget.setAttribute("aria-label", "Температура в Лошнице: " + temperature.textContent);
+    const icon = widget.querySelector("[data-weather-icon]");
+    if (icon) icon.textContent = weatherIcons[kind] || "☁️";
+    widget.setAttribute("aria-label", "Погода в Лошнице: " + temperature.textContent);
   }
 
   async function refresh() {

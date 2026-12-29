@@ -24,10 +24,12 @@
 <div class="app-shell">
   <div class="portal-main-column">
     <header class="topbar">
-      <a class="topbar-brand" href="/" aria-label="Лошница, мой дом">
-        <img src="/assets/app-icon.svg" alt="" width="42" height="42">
-        <span><strong>Лошница</strong><small>Мой дом</small></span>
+      <a class="topbar-brand" href="/" aria-label="Лошница">
+        <span><strong>ЛОШНИЦА</strong></span>
       </a>
+      <span class="weather-temp" id="weather-widget" hidden aria-live="polite" aria-label="Погода в Лошнице">
+        <strong data-weather-temperature>—°</strong><span class="weather-condition-icon" data-weather-icon aria-hidden="true">☁️</span>
+      </span>
       <nav class="topbar-nav" aria-label="Основная навигация">
         <a class="topbar-nav-link" href="/" aria-label="Главная">
           <span class="topbar-nav-icon"><img src="/assets/icons/home.svg" alt=""></span><span>Главная</span>
@@ -63,12 +65,7 @@
         </details>
       </nav>
       <div class="topbar-actions">
-        <span class="weather-temp" id="weather-widget" hidden aria-live="polite" aria-label="Температура в Лошнице"><strong data-weather-temperature>—°</strong></span>
-        <a class="topbar-icon-action" href="/search/" aria-label="Поиск по сайту" title="Поиск">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </a>
         <a class="topbar-add" href="/community/#submit-form" aria-label="Добавить новость"><span>+</span><b>Добавить</b></a>
-        <a class="topbar-icon-action" href="/account/" aria-label="Личный кабинет" title="Личный кабинет"><img src="/assets/icons/user.svg" alt=""></a>
       </div>
     </header>
     <main id="main-content" class="main-content">{{ content | safe }}</main>
