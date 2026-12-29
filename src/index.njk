@@ -6,12 +6,13 @@ permalink: /
 ---
 <div class="dashboard-wrap">
   <section class="dashboard-welcome">
-    <div>
+    <div class="welcome-copy">
       <p class="eyebrow">ЛОШНИЦА · ЖИЗНЬ РЯДОМ</p>
       <h1>Добро пожаловать домой<span> ☀</span></h1>
       <p class="dashboard-lead">Всё, чем живёт наш агрогородок: новости соседей, полезные объявления, встречи и истории знакомых мест.</p>
     </div>
     <a class="welcome-action" href="/community/#submit-form"><span>+</span><span><b>Поделиться новостью</b><small>Расскажите, что происходит рядом</small></span></a>
+    <div class="welcome-landscape" aria-hidden="true"><img src="/assets/loshnica-landscape.svg" alt=""></div>
   </section>
 
   {% set newsCount = collections.newsPosts | length %}
