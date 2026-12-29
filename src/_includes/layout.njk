@@ -95,6 +95,10 @@
     if (open) close?.focus();
     else toggle?.focus();
   };
+  const quickSearch = document.querySelector(".global-search");
+  quickSearch?.addEventListener("click", event => {
+    if (window.matchMedia("(max-width: 760px)").matches && event.target !== quickSearch.querySelector("input")) location.assign("/search/");
+  });
   toggle?.addEventListener("click", () => setOpen(true));
   close?.addEventListener("click", () => setOpen(false));
   backdrop?.addEventListener("click", () => setOpen(false));

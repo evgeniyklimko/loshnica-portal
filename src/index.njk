@@ -54,7 +54,7 @@ permalink: /
     <article class="clay-panel latest-panel">
       <div class="panel-heading"><div><p class="eyebrow">СВЕЖЕЕ</p><h2>Последние публикации</h2></div><a class="panel-link" href="/news/">Все материалы ↗</a></div>
       <div class="latest-list">
-        {% for post in collections.posts | slice(0, 4) %}
+        {% for post in collections.latestPosts %}
         <a class="latest-item" href="{{ post.url }}">
           {% if post.data.image %}<img src="{{ post.data.image }}" alt="" loading="lazy">{% else %}<span class="latest-placeholder">Л</span>{% endif %}
           <span class="latest-copy"><small>{{ post.data.category or "Материал" }} · {{ post.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ post.data.title }}</b><em>{{ post.data.description }}</em></span>

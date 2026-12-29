@@ -27,6 +27,7 @@ module.exports = function (eleventyConfig) {
       url: item.url
     }))
   );
+  eleventyConfig.addCollection("latestPosts", api => api.getFilteredByGlob("src/posts/*.md").sort((a,b) => b.date - a.date).slice(0, 4));
   eleventyConfig.addCollection("posts", api =>
     api.getFilteredByGlob("src/posts/*.md").sort((a,b) => b.date - a.date)
   );
