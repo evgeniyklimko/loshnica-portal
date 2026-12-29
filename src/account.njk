@@ -5,10 +5,18 @@ description: Ваш профиль, отправленные материалы 
 permalink: /account/index.html
 ---
 <link rel="stylesheet" href="/assets/account-profile.css">
-<div class="wrap page">
-  <p class="eyebrow account-page-eyebrow">ВАШ ПРОФИЛЬ И МАТЕРИАЛЫ</p>
-  <h1>Личный кабинет</h1>
-  <p class="lead">Здесь собраны ваши предложения редакции и объявления. Статус показывает, на каком этапе находится каждый материал.</p>
+<div class="wrap page account-page">
+  <section class="account-page-hero" aria-labelledby="account-page-title">
+    <div class="account-page-hero-copy">
+      <p class="eyebrow account-page-eyebrow">ВАШ ПРОФИЛЬ И МАТЕРИАЛЫ</p>
+      <h1 id="account-page-title">Личный кабинет</h1>
+      <p class="lead">Ваш профиль, отправленные материалы и их путь на портале Лошницы. Здесь удобно следить за статусами и возвращаться к своим публикациям.</p>
+      <div class="account-page-hero-tags" aria-label="Возможности кабинета">
+        <span>Профиль</span><span>Мои материалы</span><span>История отправлений</span>
+      </div>
+    </div>
+    <div class="account-page-hero-art" aria-hidden="true"><span>Л</span><i></i><b></b></div>
+  </section>
 
   <section class="account-panel account-profile-panel" aria-live="polite">
     <div class="account-profile-heading"><span class="account-profile-mark" aria-hidden="true">Л</span><div><strong>Личный профиль</strong><p id="account-state">Проверяем вход через Telegram…</p></div></div>
