@@ -2737,3 +2737,146 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
 @media(max-width:360px){
   .topbar-nav-link{font-size:.56rem;letter-spacing:-.02em}
 }
+
+
+/* Announcements and community: consistent tactile clay surfaces. */
+.announcements-page .listing-section{
+  margin-top:28px;
+  padding:26px;
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:var(--radius-card);
+  background:linear-gradient(145deg,var(--surface-raised),var(--surface));
+  box-shadow:var(--shadow-card);
+}
+.announcements-page .listing-section:first-of-type{margin-top:24px}
+.announcements-page .listing-section>.eyebrow{margin-bottom:7px;color:var(--forest)}
+.announcements-page .listing-section>h2{
+  margin:0 0 12px;
+  color:var(--ink);
+  font-size:clamp(1.35rem,2.4vw,1.75rem);
+  font-weight:900;
+  letter-spacing:-.025em;
+}
+.announcements-page .listing-section>.field-hint{
+  max-width:760px;
+  color:var(--muted);
+  line-height:1.6;
+}
+.announcements-page .listing-section>.cards{gap:16px}
+.announcements-page .listing-section>.cards>.card{
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:20px;
+  background:var(--surface-raised);
+  box-shadow:var(--shadow-card);
+}
+.announcements-page .listing-section>.cards>.card .card-content{padding:18px}
+.announcements-page .listing-section>.cards>.card b{font-weight:900}
+.announcements-page .listing-section>.community-feed{gap:14px}
+.announcements-page .listing-section>.community-feed>.community-card{
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:20px;
+  background:var(--surface-raised);
+  box-shadow:var(--shadow-card);
+}
+.announcements-page .listing-search{
+  max-width:100%;
+  border-color:rgba(89,105,87,.16);
+  border-radius:var(--radius-control);
+  background:var(--surface-raised);
+  box-shadow:var(--shadow-inset);
+}
+.announcements-page .listing-search:focus{outline:0;border-color:var(--forest);box-shadow:var(--focus-ring)}
+.announcements-page .announcement-actions{margin-top:28px}
+.community-page .section-title{
+  align-items:center;
+  margin:28px 0 18px;
+  padding:18px 20px;
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:var(--radius-panel);
+  background:linear-gradient(145deg,var(--surface-raised),var(--surface));
+  box-shadow:var(--shadow-card);
+}
+.community-page .section-title h2{
+  margin:0;
+  color:var(--ink);
+  font-size:clamp(1.3rem,2.2vw,1.65rem);
+  font-weight:900;
+  letter-spacing:-.025em;
+}
+.community-page .community-feed{gap:16px}
+.community-page .community-card{
+  position:relative;
+  min-width:0;
+  padding:clamp(18px,2.4vw,25px);
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:var(--radius-card);
+  background:linear-gradient(145deg,var(--surface-raised),var(--surface));
+  box-shadow:var(--shadow-card);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.community-page .community-card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(76,112,84,.28);
+  box-shadow:var(--shadow-raised);
+}
+.community-page .community-card-meta>span{
+  background:var(--clay-sage);
+  color:var(--forest-deep);
+}
+.community-page .community-card-author{color:var(--ink-soft)}
+.community-page .community-author-avatar{
+  border:2px solid var(--surface-raised);
+  box-shadow:var(--shadow-card);
+}
+.community-page .community-card-photos img{
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:18px;
+  box-shadow:var(--shadow-card);
+}
+.community-page .submission-notice{
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:var(--radius-panel);
+  background:linear-gradient(145deg,var(--clay-sage),var(--surface));
+  color:var(--ink);
+  box-shadow:var(--shadow-card);
+}
+.community-page .submission-form,
+.community-page .submission-side .card{
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:var(--radius-card);
+  background:linear-gradient(145deg,var(--surface-raised),var(--surface));
+  box-shadow:var(--shadow-card);
+}
+.community-page .submission-form input:not([type=file]):not([type=checkbox]),
+.community-page .submission-form select,
+.community-page .submission-form textarea{
+  border-color:rgba(89,105,87,.16);
+  border-radius:var(--radius-control);
+  background:var(--surface-raised);
+  box-shadow:var(--shadow-inset);
+}
+.community-page .submission-form input:focus,
+.community-page .submission-form select:focus,
+.community-page .submission-form textarea:focus{
+  outline:0;
+  border-color:var(--forest);
+  box-shadow:var(--focus-ring);
+}
+.community-page .upload-box{
+  border-color:rgba(89,105,87,.22);
+  border-radius:20px;
+  background:var(--surface-soft);
+}
+.community-page .submission-status{
+  border-radius:14px;
+  background:var(--surface-soft);
+}
+@media(max-width:760px){
+  .announcements-page .listing-section{padding:18px;margin-top:22px}
+  .announcements-page .listing-section>.cards{gap:13px}
+  .community-page .section-title{align-items:flex-start;gap:12px;padding:15px;flex-direction:column}
+  .community-page .community-card{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .community-page .community-card{transition:none}
+}
