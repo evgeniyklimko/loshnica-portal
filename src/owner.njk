@@ -200,6 +200,21 @@ permalink: /owner/index.html
     });
   }
 
+  function hideProtectedData(message, loginRequired = false) {
+    panel.hidden = true;
+    addForm.hidden = true;
+    items = [];
+    list.replaceChildren();
+    summary.replaceChildren();
+    count.textContent = "";
+    state.replaceChildren(document.createTextNode(message));
+    if (loginRequired) {
+      const loginLink = make("a", "btn", "Войти через Telegram");
+      loginLink.href = "/api/auth/telegram/start";
+      state.append(" ", loginLink);
+    }
+  }
+
   async function load() {
     refreshButton.disabled = true;
     state.textContent = "Загружаем вакансии…";
@@ -207,22 +222,14 @@ permalink: /owner/index.html
       const response = await fetch("/api/admin/jobs", { credentials: "same-origin", cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        panel.hidden = true;
-        addForm.hidden = true;
-        items = [];
-        render();
-        if (response.status === 401) {
-          state.textContent = "Сеанс завершился. Войдите через Telegram и откройте панель снова.";
-          const loginLink = make("a", "btn", "Войти через Telegram");
-          loginLink.href = "/api/auth/telegram/start";
-          state.append(" ", loginLink);
-        } else {
-          state.textContent = response.status === 403
+        const message = response.status === 401
+          ? "Сеанс завершился. Войдите через Telegram и откройте панель снова."
+          : response.status === 403
             ? "Эта панель доступна только владельцу сайта."
             : response.status === 503
               ? "Панель владельца пока не настроена или временно недоступна."
               : "Не удалось загрузить список вакансий.";
-        }
+        hideProtectedData(message, response.status === 401);
         return;
       }
       items = data.items || [];
@@ -242,7 +249,7 @@ permalink: /owner/index.html
       }
       render();
     } catch {
-      state.textContent = "Не удалось связаться с панелью. Проверьте соединение и обновите страницу.";
+      hideProtectedData("Не удалось связаться с панелью. Защищённые данные скрыты. Проверьте соединение и обновите страницу.");
     } finally {
       refreshButton.disabled = false;
     }
@@ -262,8 +269,16 @@ permalink: /owner/index.html
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
+        if (response.status === 401 || response.status === 403 || response.status === 503) {
+          const message = response.status === 401
+            ? "Сеанс завершился. Войдите через Telegram и откройте панель снова."
+            : response.status === 403
+              ? "Эта панель доступна только владельцу сайта."
+              : "Панель владельца временно недоступна. Защищённые данные скрыты.";
+          hideProtectedData(message, response.status === 401);
+          return;
+        }
         const messages = {
-          authentication_required: "Сессия завершилась. Войдите через Telegram и повторите действие.",
           invalid_title: "Заголовок должен содержать от 5 до 120 символов.",
           invalid_body: "Описание должно содержать от 20 до 5000 символов.",
           invalid_status_transition: "Такое изменение статуса сейчас недоступно."
@@ -272,8 +287,8 @@ permalink: /owner/index.html
       }
       await load();
     } catch (error) {
+      hideProtectedData("Не удалось подтвердить состояние панели. Защищённые данные скрыты. Обновите страницу и войдите снова при необходимости.");
       feedback.textContent = error.message || "Не удалось сохранить изменения.";
-      buttons.forEach(item => { item.disabled = false; });
     }
   }
 
