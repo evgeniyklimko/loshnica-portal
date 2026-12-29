@@ -2556,3 +2556,42 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
 @media(max-width:360px){
   .topbar-nav-link{font-size:.56rem;letter-spacing:-.02em}
 }
+
+
+/* Shared interior-page rhythm: match the home dashboard and search page. */
+.page { padding: 10px 0 46px; }
+.page > .eyebrow { margin: 0 0 8px; }
+.page > h1 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: clamp(1.7rem, 3vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+.page > .lead {
+  max-width: 660px;
+  margin: 0 0 22px;
+  color: #465b4e;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.page .section-title { align-items: center; margin: 24px 0 14px; }
+.page .listing-section { margin: 26px 0 0; }
+.page .cards { gap: 16px; }
+.page .empty {
+  border: 1px solid rgba(91,103,87,.14);
+  border-radius: 20px;
+  background: var(--surface);
+  color: #56685d;
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255,255,255,.7);
+}
+@media (min-width: 761px) and (max-width: 1020px) {
+  .page .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .page { padding: 8px 0 34px; }
+  .page > h1 { font-size: clamp(1.65rem, 7vw, 2.15rem); }
+  .page > .lead { margin-bottom: 18px; font-size: .94rem; }
+  .page .section-title { align-items: flex-start; margin-top: 20px; }
+}
