@@ -11,6 +11,39 @@
   const disclaimer = widget.querySelector("[data-weather-disclaimer]");
   let loading = false;
 
+  const previewStates = {
+    sunny: { kind: "sunny", icon: "☀️", label: "Ясно" },
+    cloudy: { kind: "cloudy", icon: "⛅", label: "Облачно" },
+    rain: { kind: "rain", icon: "🌧️", label: "Дождь" },
+    snow: { kind: "snow", icon: "❄️", label: "Снег" },
+    sleet: { kind: "sleet", icon: "🌨️", label: "Мокрый снег" },
+    fog: { kind: "fog", icon: "🌫️", label: "Туман" },
+    storm: { kind: "storm", icon: "⛈️", label: "Гроза" },
+    night: { kind: "night", icon: "🌙", label: "Ясная ночь" }
+  };
+  const host = window.location.hostname;
+  const isPreviewHost = host.endsWith(".loshnica.pages.dev") && host !== "loshnica.pages.dev";
+  const requestedPreviewState = isPreviewHost
+    ? new URLSearchParams(window.location.search).get("weather-preview")
+    : null;
+  const previewState = requestedPreviewState ? previewStates[requestedPreviewState] : null;
+
+  function applyPreviewWithoutWeather() {
+    if (!previewState) return false;
+    document.documentElement.dataset.weather = previewState.kind;
+    document.documentElement.dataset.weatherDay = previewState.kind === "night" ? "night" : "day";
+    widget.dataset.weather = previewState.kind;
+    widget.classList.remove("is-unavailable");
+    widget.hidden = false;
+    icon.textContent = previewState.icon;
+    temperature.textContent = "—";
+    condition.textContent = previewState.label;
+    updated.textContent = "Демо-сцена · данные временно недоступны";
+    widget.setAttribute("aria-label", "Тестовая погодная сцена: " + previewState.label);
+    widget.title = "Режим проверки погодного оформления Preview. На Production этот режим отключён.";
+    return true;
+  }
+
   function describe(data) {
     const code = Number(data.weather_code);
     const snow = Number(data.snowfall_cm || 0);
@@ -61,9 +94,9 @@
         throw new Error("Weather data is incomplete");
       }
 
-      const state = describe(data);
+      const state = previewState || describe(data);
       document.documentElement.dataset.weather = state.kind;
-      document.documentElement.dataset.weatherDay = data.is_day === 0 ? "night" : "day";
+      document.documentElement.dataset.weatherDay = state.kind === "night" ? "night" : (data.is_day === 0 && !previewState ? "night" : "day");
       widget.dataset.weather = state.kind;
       widget.classList.toggle("is-stale", Boolean(data.is_stale));
       widget.classList.remove("is-unavailable");
@@ -76,7 +109,9 @@
       const timeText = Number.isNaN(timestamp.getTime())
         ? ""
         : new Intl.DateTimeFormat("ru-BY", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Minsk" }).format(timestamp);
-      updated.textContent = (data.is_stale ? "Данные с задержкой" : "Обновлено") + (timeText ? " · " + timeText : "");
+      updated.textContent = previewState
+        ? "Демо-сцена" + (timeText ? " · " + timeText : "")
+        : (data.is_stale ? "Данные с задержкой" : "Обновлено") + (timeText ? " · " + timeText : "");
       widget.setAttribute("aria-label", "Погода в Лошнице: " + state.label + ", " + temperature.textContent);
       const provider = data.provider || "open-meteo";
       if (provider === "weatherapi") {
@@ -91,8 +126,8 @@
         widget.title = "Текущая оценка по погодной модели Open-Meteo. " + updated.textContent;
       }
     } catch {
-      if (!widget.dataset.weather) showUnavailable();
-      else updated.textContent = "Нет связи · показаны последние данные";
+      if (!applyPreviewWithoutWeather() && !widget.dataset.weather) showUnavailable();
+      else if (!previewState) updated.textContent = "Нет связи · показаны последние данные";
     } finally {
       loading = false;
     }
