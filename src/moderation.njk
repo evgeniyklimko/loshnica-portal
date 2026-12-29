@@ -11,6 +11,12 @@ permalink: /moderation/index.html
   <p class="lead">Здесь появляются новости, объявления, истории и фотографии, которые присылают читатели. На сайт они попадают только после вашего решения.</p>
   <div id="moderation-state" class="submission-notice" role="status" aria-live="polite">Проверяем доступ к редакционной панели…</div>
   <div id="moderation-list" class="moderation-list"></div>
+  <section class="moderation-services-section">
+    <h2>Услуги мастеров: очередь модерации</h2>
+    <p class="field-hint">Здесь отдельно рассматриваются предложения мастеров и запросы жителей. Контакты видны только редакции, если автор не разрешил публичный показ.</p>
+    <div id="services-moderation-state" class="submission-notice" role="status" aria-live="polite">Загружаем очередь услуг…</div>
+    <div id="services-moderation-list" class="moderation-list"></div>
+  </section>
   <section class="moderation-users-section">
     <h2>Почётные жители и права модерации</h2>
     <p class="field-hint">Пять опубликованных материалов открывают общественную модерацию автоматически. Здесь можно отозвать или восстановить эти полномочия. Сам статус «Почётный житель» за участником сохраняется.</p>
@@ -107,6 +113,77 @@ permalink: /moderation/index.html
   });
 
 
+  const servicesState = document.getElementById('services-moderation-state');
+  const servicesList = document.getElementById('services-moderation-list');
+
+  async function loadServices() {
+    try {
+      const response = await fetch('/api/admin/services', { credentials: 'same-origin', cache: 'no-store' });
+      if (response.status === 401 || response.status === 403) {
+        servicesState.textContent = 'Очередь услуг доступна только владельцу сайта. Войдите в редакционный аккаунт Telegram.';
+        return;
+      }
+      if (!response.ok) throw new Error('Очередь услуг временно недоступна.');
+      const data = await response.json();
+      const items = data.items || [];
+      servicesState.textContent = items.length
+        ? 'Новых услуг и запросов на рассмотрении: ' + items.length
+        : 'Новых услуг и запросов пока нет.';
+      servicesList.innerHTML = items.map(item => `
+        <article class="moderation-card" data-service-id="${escapeHtml(item.id)}">
+          <div class="moderation-meta"><span>${escapeHtml(item.mode === 'provider' ? 'Мастер предлагает услугу' : 'Житель ищет мастера')}</span><span>${escapeHtml(item.category)} · ${escapeHtml(dateText(item.created_at))}</span></div>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p class="moderation-author">${escapeHtml(item.author_name || 'Житель Лошницы')} · ${escapeHtml(item.specialty)}</p>
+          <p class="moderation-body">${escapeHtml(item.body).replace(/\n/g, '<br>')}</p>
+          <dl>
+            <div><dt>Место</dt><dd>${escapeHtml(item.place || 'Не указано')}</dd></div>
+            <div><dt>Зона обслуживания</dt><dd>${escapeHtml(item.service_area || 'Не указана')}</dd></div>
+            <div><dt>Формат</dt><dd>${escapeHtml(item.service_format || 'Не указан')}</dd></div>
+            <div><dt>Цена / бюджет</dt><dd>${escapeHtml(item.price_note || 'Не указано')}</dd></div>
+            <div><dt>Когда удобно</dt><dd>${escapeHtml(item.availability_note || 'Не указано')}</dd></div>
+            <div><dt>Контакт автора</dt><dd>${escapeHtml(item.contact || 'Не указан')} · ${item.contact_public ? 'разрешён публичный показ' : 'только для редакции'}</dd></div>
+          </dl>
+          <label class="field-label" for="service-note-${escapeHtml(item.id)}">Заметка модератора</label>
+          <textarea id="service-note-${escapeHtml(item.id)}" rows="2" maxlength="1000" placeholder="Необязательная заметка"></textarea>
+          <div class="moderation-actions">
+            <button class="btn" type="button" data-service-action="published">Опубликовать</button>
+            <button class="btn ghost" type="button" data-service-action="rejected">Отклонить</button>
+          </div>
+          <p class="moderation-feedback" aria-live="polite"></p>
+        </article>`).join('');
+    } catch (error) {
+      servicesState.textContent = error.message || 'Не удалось загрузить очередь услуг.';
+    }
+  }
+
+  servicesList.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-service-action]');
+    if (!button) return;
+    const card = button.closest('[data-service-id]');
+    const feedback = card.querySelector('.moderation-feedback');
+    button.disabled = true;
+    feedback.textContent = 'Сохраняем решение…';
+    try {
+      const response = await fetch('/api/admin/services/' + encodeURIComponent(card.dataset.serviceId), {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          status: button.dataset.serviceAction,
+          note: card.querySelector('textarea').value
+        })
+      });
+      if (!response.ok) throw new Error('Не удалось сохранить решение (' + response.status + ').');
+      card.remove();
+      servicesState.textContent = servicesList.children.length
+        ? 'Решение сохранено. Остались записи: ' + servicesList.children.length
+        : 'Очередь услуг очищена.';
+    } catch (error) {
+      feedback.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+
   const usersState = document.getElementById('moderation-users-state');
   const usersList = document.getElementById('moderation-users-list');
 
@@ -175,6 +252,7 @@ permalink: /moderation/index.html
   });
 
   load();
+  loadServices();
   loadUsers();
 })();
 </script>

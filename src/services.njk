@@ -33,7 +33,7 @@ permalink: /services/index.html
   <section class="services-discovery" aria-labelledby="services-discovery-title">
     <div class="services-section-heading">
       <div><p class="eyebrow">ВЫБЕРИТЕ НАПРАВЛЕНИЕ</p><h2 id="services-discovery-title">Какую помощь ищете?</h2></div>
-      <span class="services-category-count">12 направлений</span>
+      <div class="services-category-tools"><span class="services-category-count">12 направлений</span><button class="services-category-reset" id="services-category-reset" type="button" hidden>Сбросить выбор</button></div>
     </div>
     <label class="services-search-label" for="services-category-search">Найти категорию или специальность</label>
     <input id="services-category-search" class="services-search" type="search" placeholder="Например, электрик, няня, покос травы…" autocomplete="off">
@@ -78,8 +78,8 @@ permalink: /services/index.html
     <p id="services-no-categories" class="empty" hidden>По вашему запросу ничего не найдено. Попробуйте другое слово.</p>
     <p class="services-note" id="services-mode-note">Выберите направление, чтобы увидеть подходящие предложения или перейти к форме публикации. Мастера и жители могут размещать отдельные предложения и запросы.</p>
   </section>
-  <section class="services-live" aria-labelledby="services-live-title">
-    <div class="services-section-heading"><div><p class="eyebrow">ЖИВЫЕ ПРЕДЛОЖЕНИЯ</p><h2 id="services-live-title">Мастера и запросы жителей</h2></div></div>
+  <section class="services-live" id="services-live" aria-labelledby="services-live-title">
+    <div class="services-section-heading"><div><p class="eyebrow">ЖИВЫЕ ПРЕДЛОЖЕНИЯ</p><h2 id="services-live-title">Мастера и запросы жителей</h2><p class="services-live-hint" id="services-live-hint">Показываем предложения жителей Лошницы.</p></div><span class="services-category-count" id="services-live-count">Обновляем</span></div>
     <div class="services-live-filters">
       <label class="field-label">Показывать<select id="services-live-mode"><option value="">Все записи</option><option value="provider">Мастера предлагают</option><option value="seeker">Жители ищут</option></select></label>
       <label class="field-label">Поиск<input id="services-live-search" type="search" placeholder="Специалист, услуга, место"></label>
@@ -118,18 +118,41 @@ permalink: /services/index.html
 <script>
 (() => {
  const search=document.getElementById("services-category-search"), cards=[...document.querySelectorAll(".services-category-card")], empty=document.getElementById("services-no-categories"), note=document.getElementById("services-mode-note"), modes=[...document.querySelectorAll("[data-service-mode]")], form=document.getElementById("services-form"), account=document.getElementById("services-account-state"), category=document.getElementById("services-form-category"), feed=document.getElementById("services-live-feed"), liveMode=document.getElementById("services-live-mode"), liveSearch=document.getElementById("services-live-search");
- let mode="seeker", items=[];
+ let mode="seeker", items=[], selectedCategory="";
  const esc=v=>String(v||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  function filterCategories(){const q=search.value.trim().toLocaleLowerCase("ru");let n=0;cards.forEach(card=>{const ok=!q||(card.dataset.category+" "+card.dataset.terms).toLocaleLowerCase("ru").includes(q);card.hidden=!ok;if(ok)n++;});empty.hidden=n!==0;}
- function setMode(value){mode=value;modes.forEach(button=>{const active=button.dataset.serviceMode===mode;button.setAttribute("aria-pressed",String(active));button.classList.toggle("ghost",!active);});form.elements.mode.value=mode;note.textContent=mode==="seeker"?"Вы ищете специалиста. Выберите категорию и заполните запрос.":"Вы предлагаете свои услуги. Выберите категорию и расскажите о своей работе.";}
+ function setMode(value){mode=value;modes.forEach(button=>{const active=button.dataset.serviceMode===mode;button.setAttribute("aria-pressed",String(active));button.classList.toggle("ghost",!active);});form.elements.mode.value=mode;liveMode.value=mode==="seeker"?"provider":"seeker";renderFeed();note.textContent=mode==="seeker"?"Вы ищете специалиста. Выберите категорию, посмотрите предложения мастеров или оставьте запрос.":"Вы предлагаете свои услуги. Посмотрите, кто ищет помощь, или расскажите о своей работе.";}
  modes.forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.serviceMode)));
- cards.forEach(card=>card.addEventListener("click",()=>{cards.forEach(item=>item.classList.toggle("is-selected",item===card));category.value=card.dataset.category;document.getElementById("services-publish").scrollIntoView({behavior:"smooth",block:"start"});}));
+ cards.forEach(card=>card.addEventListener("click",()=>{cards.forEach(item=>item.classList.toggle("is-selected",item===card));selectedCategory=card.dataset.category;category.value=selectedCategory;liveMode.value=mode==="seeker"?"provider":"seeker";document.getElementById("services-category-reset").hidden=false;document.getElementById("services-live-hint").textContent=(mode==="seeker"?"Мастера, которые предлагают помощь: ":"Жители, которые ищут исполнителя: ")+selectedCategory;renderFeed();document.getElementById("services-live").scrollIntoView({behavior:"smooth",block:"start"});}));
  search.addEventListener("input",filterCategories);
- function renderFeed(){const q=liveSearch.value.trim().toLocaleLowerCase("ru");const list=items.filter(item=>(!liveMode.value||item.mode===liveMode.value)&&[item.title,item.body,item.specialty,item.category,item.place].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(q));if(!list.length){feed.innerHTML='<p class="empty">Пока нет подходящих опубликованных записей. Вы можете стать первым!</p>';return;}feed.innerHTML=list.map(item=>'<article class="community-card resident-listing"><div class="community-card-meta"><span>'+(item.mode==="provider"?"Мастер предлагает":"Житель ищет")+' · '+esc(item.category)+'</span><time>'+esc(item.specialty)+'</time></div><h3>'+esc(item.title)+'</h3><p class="community-card-body">'+esc(item.body)+'</p>'+(item.place?'<p class="community-card-place">Место: '+esc(item.place)+'</p>':'')+(item.price_note?'<p class="field-hint">Цена: '+esc(item.price_note)+'</p>':'')+'<p class="community-card-author">'+esc(item.author_name||"Житель Лошницы")+'</p>'+(item.public_contact?'<p><a href="'+(/^@/.test(item.public_contact)?"https://t.me/"+encodeURIComponent(item.public_contact.slice(1)):"tel:"+encodeURIComponent(item.public_contact))+'" rel="nofollow">'+esc(item.public_contact)+'</a></p>':'')+'</article>').join("");}
+ function renderFeed(){
+  const q=liveSearch.value.trim().toLocaleLowerCase("ru");
+  const list=items.filter(item=>(!liveMode.value||item.mode===liveMode.value)&&(!selectedCategory||item.category===selectedCategory)&&[item.title,item.body,item.specialty,item.category,item.place,item.service_area].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(q));
+  const count=document.getElementById("services-live-count");
+  count.textContent=list.length+" "+(list.length===1?"запись":list.length>1&&list.length<5?"записи":"записей");
+  if(!list.length){
+    const message=selectedCategory?"Пока нет опубликованных записей в этом направлении. Можно оставить первый запрос или предложение.":"Пока нет опубликованных записей по выбранным условиям.";
+    feed.innerHTML='<div class="services-feed-empty"><span aria-hidden="true">🌱</span><p>'+message+'</p><button class="btn" type="button" data-service-create>Добавить запись</button></div>';
+    return;
+  }
+  const formats={at_customer:"У заказчика",at_provider:"У мастера",mobile:"Выезд",remote:"Дистанционно",mixed:"По договорённости"};
+  feed.innerHTML=list.map(item=>{
+    const avatar=typeof item.author_avatar==="string"&&item.author_avatar.startsWith("https://")?'<img src="'+esc(item.author_avatar)+'" alt="" loading="lazy">':'<span class="service-author-initial">'+esc((item.author_name||"Ж").trim().slice(0,1).toLocaleUpperCase("ru"))+'</span>';
+    const contact=item.public_contact?'<a class="service-contact" href="'+(/^@/.test(item.public_contact)?"https://t.me/"+encodeURIComponent(item.public_contact.slice(1)):"tel:"+encodeURIComponent(item.public_contact))+'" rel="nofollow">'+esc(item.public_contact)+'</a>':"";
+    const details=[
+      item.place||item.service_area?'<span><b>Где:</b> '+esc([item.place,item.service_area].filter(Boolean).join(" · "))+'</span>':"",
+      item.service_format?'<span><b>Формат:</b> '+esc(formats[item.service_format]||"По договорённости")+'</span>':"",
+      item.price_note?'<span><b>Цена:</b> '+esc(item.price_note)+'</span>':"",
+      item.availability_note?'<span><b>Когда:</b> '+esc(item.availability_note)+'</span>':""
+    ].filter(Boolean).join("");
+    const date=item.published_at?String(item.published_at).slice(0,10).split("-").reverse().join("."):"";
+    return '<article class="community-card resident-listing service-listing"><div class="service-listing-top"><span class="service-mode-tag '+(item.mode==="provider"?"is-provider":"is-seeker")+'">'+(item.mode==="provider"?"Предлагаю услугу":"Ищу мастера")+'</span><span class="service-category-label">'+esc(item.category)+'</span></div><h3>'+esc(item.title)+'</h3><p class="service-specialty">'+esc(item.specialty)+'</p><p class="community-card-body">'+esc(item.body)+'</p>'+(details?'<div class="service-listing-details">'+details+'</div>':"")+'<div class="service-listing-footer"><div class="service-author">'+avatar+'<span>'+esc(item.author_name||"Житель Лошницы")+(date?'<small> · '+esc(date)+'</small>':"")+'</span></div>'+contact+'</div></article>';
+  }).join("");
+}
  async function load(){try{const r=await fetch("/api/services",{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw Error("Список услуг пока недоступен.");items=(await r.json()).items||[];renderFeed();}catch(e){feed.textContent=e.message;}}
- liveMode.addEventListener("change",renderFeed);liveSearch.addEventListener("input",renderFeed);
+ liveMode.addEventListener("change",renderFeed);liveSearch.addEventListener("input",renderFeed);document.getElementById("services-category-reset").addEventListener("click",()=>{selectedCategory="";category.value="";cards.forEach(card=>card.classList.remove("is-selected"));document.getElementById("services-category-reset").hidden=true;document.getElementById("services-live-hint").textContent="Показываем предложения жителей Лошницы.";renderFeed();});feed.addEventListener("click",event=>{if(event.target.closest("[data-service-create]"))document.getElementById("services-publish").scrollIntoView({behavior:"smooth",block:"start"});});
  fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data&&data.user){form.hidden=false;account.textContent="Вы вошли через Telegram. Можно отправить запись на модерацию.";}else account.textContent="Чтобы предложить услугу или запрос, войдите через Telegram в личном кабинете.";}).catch(()=>{account.textContent="Не удалось проверить вход. Обновите страницу.";});
  form.addEventListener("submit",async event=>{event.preventDefault();const status=document.getElementById("services-form-status"),data=new FormData(form),payload=Object.fromEntries(data.entries());payload.consent=data.get("consent")==="on";payload.contact_public=data.get("contact_public")==="on";payload.turnstile_token=document.querySelector('[name="cf-turnstile-response"]')?.value||"";const button=form.querySelector('button[type="submit"]');button.disabled=true;status.textContent="Отправляем на модерацию…";try{const r=await fetch("/api/services",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(payload)}),result=await r.json();if(!r.ok)throw Error(result.message||(result.error==="authentication_required"?"Войдите через Telegram.":"Не удалось отправить. Проверьте поля и попробуйте ещё раз."));form.reset();status.textContent="Запись отправлена на модерацию. Она появится после публикации.";}catch(e){status.textContent=e.message;}finally{button.disabled=false;}});
- filterCategories();load();
+ setMode(mode);filterCategories();load();
 })();
 </script>
