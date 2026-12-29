@@ -78,6 +78,35 @@ permalink: /services/index.html
     <p id="services-no-categories" class="empty" hidden>По вашему запросу ничего не найдено. Попробуйте другое слово.</p>
     <p class="services-note" id="services-mode-note">Выберите направление, чтобы найти подходящего мастера. Каталог и формы публикации будут подключены после настройки отдельного API услуг.</p>
   </section>
+  <section class="services-live" aria-labelledby="services-live-title">
+    <div class="services-section-heading"><div><p class="eyebrow">ЖИВЫЕ ПРЕДЛОЖЕНИЯ</p><h2 id="services-live-title">Мастера и запросы жителей</h2></div></div>
+    <div class="services-live-filters">
+      <label class="field-label">Показывать<select id="services-live-mode"><option value="">Все записи</option><option value="provider">Мастера предлагают</option><option value="seeker">Жители ищут</option></select></label>
+      <label class="field-label">Поиск<input id="services-live-search" type="search" placeholder="Специалист, услуга, место"></label>
+    </div>
+    <div id="services-live-feed" class="community-feed" aria-live="polite"><p class="empty">Загружаем предложения…</p></div>
+  </section>
+  <section class="services-publish" id="services-publish">
+    <h2>Добавить предложение или запрос</h2>
+    <p class="field-hint">Записи сначала поступают на модерацию. Контакт не будет виден посетителям, если вы отдельно не разрешите его показывать.</p>
+    <p id="services-account-state" class="field-hint">Проверяем вход через Telegram…</p>
+    <form id="services-form" hidden>
+      <label class="field-label">Что вы хотите сделать?<select name="mode" required><option value="seeker">Ищу мастера</option><option value="provider">Предлагаю услуги</option></select></label>
+      <label class="field-label">Направление<select name="category" id="services-form-category" required><option value="">Выберите категорию выше</option><option>Дом и бытовой ремонт</option><option>Электрика и сантехника</option><option>Строительство и участок</option><option>Автомобили и техника</option><option>Уборка и помощь по дому</option><option>Красота и уход</option><option>Обучение и занятия</option><option>Дети, пожилые люди и питомцы</option><option>Фото, видео и мероприятия</option><option>Компьютеры и онлайн-помощь</option><option>Документы и профессиональная помощь</option><option>Перевозка и доставка</option><option>Другое</option></select></label>
+      <label class="field-label">Специальность<input name="specialty" maxlength="120" required placeholder="Например, электрик, репетитор, покос травы"></label>
+      <label class="field-label">Заголовок<input name="title" maxlength="120" minlength="5" required placeholder="Коротко: что предлагаете или кого ищете"></label>
+      <label class="field-label">Описание<textarea name="body" minlength="20" maxlength="3000" rows="4" required placeholder="Расскажите подробнее"></textarea></label>
+      <label class="field-label">Где работаете / где нужна помощь<input name="place" maxlength="120" placeholder="Лошница, Борисов, выезд"></label>
+      <label class="field-label">Формат<select name="service_format"><option value="at_customer">У заказчика</option><option value="at_provider">У мастера</option><option value="mobile">Выезд</option><option value="remote">Дистанционно</option><option value="mixed">По договорённости</option></select></label>
+      <label class="field-label">Цена или бюджет (необязательно)<input name="price_note" maxlength="120" placeholder="Договорная, от 20 BYN…"></label>
+      <label class="field-label">Когда удобно (необязательно)<input name="availability_note" maxlength="160" placeholder="По вечерам, выходные…"></label>
+      <label class="field-label">Контакт для связи<input name="contact" maxlength="120" placeholder="@Telegram или телефон"></label>
+      <label class="consent-row"><input type="checkbox" name="contact_public"><span>Разрешаю показывать мой контакт всем посетителям сайта.</span></label>
+      <label class="consent-row"><input type="checkbox" name="consent" required><span>Согласен(на) с правилами размещения и обработкой данных для публикации.</span></label>
+      {% if runtime.turnstileEnabled %}<div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="{{ runtime.turnstileSiteKey }}" data-theme="light" data-action="submit_service"></div></div>{% else %}<p class="field-hint">Preview: тестовая отправка защищена серверной проверкой Telegram-входа и ограничением частоты.</p>{% endif %}
+      <button class="btn" type="submit">Отправить на модерацию</button><p id="services-form-status" class="submission-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
   <section class="services-how">
     <h2>Два простых пути</h2>
     <div class="services-how-grid">
@@ -88,40 +117,19 @@ permalink: /services/index.html
 </div>
 <script>
 (() => {
-  const search = document.getElementById("services-category-search");
-  const cards = [...document.querySelectorAll(".services-category-card")];
-  const empty = document.getElementById("services-no-categories");
-  const note = document.getElementById("services-mode-note");
-  const modes = [...document.querySelectorAll("[data-service-mode]")];
-  let mode = "seeker";
-  let selected = null;
-  const render = () => {
-    const q = search.value.trim().toLocaleLowerCase("ru");
-    let count = 0;
-    cards.forEach(card => {
-      const match = !q || (card.dataset.category + " " + card.dataset.terms).toLocaleLowerCase("ru").includes(q);
-      card.hidden = !match;
-      if (match) count++;
-    });
-    empty.hidden = count !== 0;
-  };
-  modes.forEach(button => button.addEventListener("click", () => {
-    mode = button.dataset.serviceMode;
-    modes.forEach(item => {
-      const active = item === button;
-      item.setAttribute("aria-pressed", String(active));
-      item.classList.toggle("ghost", !active);
-    });
-    note.textContent = mode === "seeker"
-      ? "Выберите направление, чтобы найти мастера. Каталог и форма запроса будут подключены после настройки отдельного API услуг."
-      : "Выберите направление, чтобы рассказать о своих услугах. Профиль мастера и форма публикации будут подключены после настройки отдельного API услуг.";
-  }));
-  cards.forEach(card => card.addEventListener("click", () => {
-    cards.forEach(item => item.classList.toggle("is-selected", item === card));
-    selected = card.dataset.category;
-    note.textContent = (mode === "seeker" ? "Вы выбрали направление: " : "Вы предлагаете услуги в направлении: ") + selected + ". Следующий этап — подключение каталога и формы.";
-  }));
-  search.addEventListener("input", render);
-  render();
+ const search=document.getElementById("services-category-search"), cards=[...document.querySelectorAll(".services-category-card")], empty=document.getElementById("services-no-categories"), note=document.getElementById("services-mode-note"), modes=[...document.querySelectorAll("[data-service-mode]")], form=document.getElementById("services-form"), account=document.getElementById("services-account-state"), category=document.getElementById("services-form-category"), feed=document.getElementById("services-live-feed"), liveMode=document.getElementById("services-live-mode"), liveSearch=document.getElementById("services-live-search");
+ let mode="seeker", items=[];
+ const esc=v=>String(v||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ function filterCategories(){const q=search.value.trim().toLocaleLowerCase("ru");let n=0;cards.forEach(card=>{const ok=!q||(card.dataset.category+" "+card.dataset.terms).toLocaleLowerCase("ru").includes(q);card.hidden=!ok;if(ok)n++;});empty.hidden=n!==0;}
+ function setMode(value){mode=value;modes.forEach(button=>{const active=button.dataset.serviceMode===mode;button.setAttribute("aria-pressed",String(active));button.classList.toggle("ghost",!active);});form.elements.mode.value=mode;note.textContent=mode==="seeker"?"Вы ищете специалиста. Выберите категорию и заполните запрос.":"Вы предлагаете свои услуги. Выберите категорию и расскажите о своей работе.";}
+ modes.forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.serviceMode)));
+ cards.forEach(card=>card.addEventListener("click",()=>{cards.forEach(item=>item.classList.toggle("is-selected",item===card));category.value=card.dataset.category;document.getElementById("services-publish").scrollIntoView({behavior:"smooth",block:"start"});}));
+ search.addEventListener("input",filterCategories);
+ function renderFeed(){const q=liveSearch.value.trim().toLocaleLowerCase("ru");const list=items.filter(item=>(!liveMode.value||item.mode===liveMode.value)&&[item.title,item.body,item.specialty,item.category,item.place].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(q));if(!list.length){feed.innerHTML='<p class="empty">Пока нет подходящих опубликованных записей. Вы можете стать первым!</p>';return;}feed.innerHTML=list.map(item=>'<article class="community-card resident-listing"><div class="community-card-meta"><span>'+(item.mode==="provider"?"Мастер предлагает":"Житель ищет")+' · '+esc(item.category)+'</span><time>'+esc(item.specialty)+'</time></div><h3>'+esc(item.title)+'</h3><p class="community-card-body">'+esc(item.body)+'</p>'+(item.place?'<p class="community-card-place">Место: '+esc(item.place)+'</p>':'')+(item.price_note?'<p class="field-hint">Цена: '+esc(item.price_note)+'</p>':'')+'<p class="community-card-author">'+esc(item.author_name||"Житель Лошницы")+'</p>'+(item.public_contact?'<p><a href="'+(/^@/.test(item.public_contact)?"https://t.me/"+encodeURIComponent(item.public_contact.slice(1)):"tel:"+encodeURIComponent(item.public_contact))+'" rel="nofollow">'+esc(item.public_contact)+'</a></p>':'')+'</article>').join("");}
+ async function load(){try{const r=await fetch("/api/services",{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw Error("Список услуг пока недоступен.");items=(await r.json()).items||[];renderFeed();}catch(e){feed.textContent=e.message;}}
+ liveMode.addEventListener("change",renderFeed);liveSearch.addEventListener("input",renderFeed);
+ fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data&&data.user){form.hidden=false;account.textContent="Вы вошли через Telegram. Можно отправить запись на модерацию.";}else account.textContent="Чтобы предложить услугу или запрос, войдите через Telegram в личном кабинете.";}).catch(()=>{account.textContent="Не удалось проверить вход. Обновите страницу.";});
+ form.addEventListener("submit",async event=>{event.preventDefault();const status=document.getElementById("services-form-status"),data=new FormData(form),payload=Object.fromEntries(data.entries());payload.consent=data.get("consent")==="on";payload.contact_public=data.get("contact_public")==="on";payload.turnstile_token=document.querySelector('[name="cf-turnstile-response"]')?.value||"";const button=form.querySelector('button[type="submit"]');button.disabled=true;status.textContent="Отправляем на модерацию…";try{const r=await fetch("/api/services",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(payload)}),result=await r.json();if(!r.ok)throw Error(result.message||(result.error==="authentication_required"?"Войдите через Telegram.":"Не удалось отправить. Проверьте поля и попробуйте ещё раз."));form.reset();status.textContent="Запись отправлена на модерацию. Она появится после публикации.";}catch(e){status.textContent=e.message;}finally{button.disabled=false;}});
+ filterCategories();load();
 })();
 </script>
