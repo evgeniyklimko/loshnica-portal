@@ -7,10 +7,14 @@ permalink: /rides/index.html
 <div class="wrap page rides-page">
   <p class="eyebrow">ДОРОГА НАЧИНАЕТСЯ С СОСЕДЕЙ</p>
   <h1>Попутчики</h1>
-  <p class="lead">Едете из Лошницы в Борисов или Минск? Ищете машину домой? Здесь жители могут найти друг друга и договориться напрямую.</p>
   <div class="rides-intro">
-    <div><strong>🚗 Еду за рулём</strong><span>Предложите свободные места в машине.</span></div>
-    <div><strong>🙋 Ищу машину</strong><span>Оставьте запрос на поездку.</span></div>
+    <div class="rides-intro-copy">
+      <span class="rides-intro-emoji" aria-hidden="true">🛣️</span>
+      <div>
+        <h2>Поездки из Лошницы и обратно</h2>
+        <p>Едете из Лошницы в Борисов или Минск? Ищете машину домой? Здесь жители могут найти друг друга и договориться напрямую.</p>
+      </div>
+    </div>
   </div>
 
   <section class="rides-form-panel" id="ride-form-panel">
@@ -19,7 +23,7 @@ permalink: /rides/index.html
     <form id="ride-form" hidden>
       <div class="ride-form-grid">
         <label class="field-label">Что вам нужно?
-          <select name="mode" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
+          <select class="ride-mode-value" name="mode" aria-label="Тип поездки" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
         </label>
         <label class="field-label">Откуда
           <input name="origin" maxlength="120" placeholder="Например, Лошница" required>
@@ -143,6 +147,7 @@ permalink: /rides/index.html
   const formStatus = document.getElementById('ride-form-status');
   const rideModeSelect = form.querySelector('[name="mode"]');
   const rideSeatsLabel = document.getElementById('ride-seats-label');
+  const rideFormPanel = document.getElementById('ride-form-panel');
   function updateRideFormLabels() {
     rideSeatsLabel.textContent = rideModeSelect.value === 'driver' ? 'Свободных мест в машине' : 'Количество пассажиров';
   }
