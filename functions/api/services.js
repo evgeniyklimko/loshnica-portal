@@ -3,6 +3,14 @@ import { getSessionUser, verifyTurnstile } from "../_lib/session.js";
 import { isSameOrigin } from "../_lib/rides.js";
 
 const MODES = new Set(["provider", "seeker"]);
+const CATEGORIES = new Set([
+  "Дом и бытовой ремонт", "Электрика и сантехника", "Строительство и участок",
+  "Автомобили и техника", "Уборка и помощь по дому", "Красота и уход",
+  "Обучение и занятия", "Дети, пожилые люди и питомцы", "Фото, видео и мероприятия",
+  "Компьютеры и онлайн-помощь", "Документы и профессиональная помощь",
+  "Перевозка и доставка", "Другое"
+]);
+
 const FORMATS = new Set(["at_provider", "at_customer", "mobile", "remote", "mixed"]);
 const clean = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 
@@ -53,7 +61,7 @@ export async function onRequestPost({ request, env }) {
   const contact = clean(body.contact, 120);
   const contactPublic = body.contact_public === true;
   if (!MODES.has(mode)) return json({ error: "invalid_mode" }, 400);
-  if (category.length < 2 || specialty.length < 2) return json({ error: "category_required" }, 400);
+  if (!CATEGORIES.has(category) || specialty.length < 2) return json({ error: "category_required" }, 400);
   if (title.length < 5 || description.length < 20) return json({ error: "invalid_content" }, 400);
   if (!FORMATS.has(format)) return json({ error: "invalid_service_format" }, 400);
   if (place.length > 120 || area.length > 200 || price.length > 120 || availability.length > 160 || contact.length > 120) return json({ error: "field_too_long" }, 400);
