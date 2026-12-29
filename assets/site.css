@@ -1950,3 +1950,222 @@ html[data-weather="snow"] .submission-submit:after{
   .footer-nav-group{gap:8px}
   .portal-footer-bottom{align-items:flex-start;flex-direction:column;width:calc(100% - 32px);gap:7px;margin-top:22px}
 }
+
+/* Editorial workspaces: moderation cards, decisions and member permissions. */
+.moderation-page .actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:16px 0 18px;
+}
+.moderation-page .submission-notice,
+.comments-moderation-page .submission-notice{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:22px 0;
+  padding:16px 19px;
+  border:1px solid rgba(89,105,87,.14);
+  border-radius:20px;
+  background:linear-gradient(145deg,var(#ffffff),var(var(--cream)));
+  color:var(#42594d);
+  box-shadow:var(var(--shadow-soft)),inset 0 1px 0 rgba(255,255,255,.72);
+}
+.moderation-page .moderation-list,
+.comments-moderation-page .moderation-list{
+  display:grid;
+  gap:16px;
+  margin:18px 0 28px;
+}
+.moderation-page .moderation-card,
+.comments-moderation-page .moderation-card{
+  min-width:0;
+  padding:clamp(17px,2.5vw,25px);
+  border:1px solid rgba(89,105,87,.14);
+  border-radius:24px;
+  background:linear-gradient(145deg,var(#ffffff),var(var(--cream)));
+  box-shadow:var(var(--shadow-soft)),inset 0 1px 0 rgba(255,255,255,.72);
+}
+.moderation-page .moderation-meta,
+.comments-moderation-page .moderation-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 14px;
+  color:var(--muted);
+  font-size:.8rem;
+  font-weight:800;
+}
+.moderation-page .moderation-meta span:first-child{
+  padding:5px 10px;
+  border-radius:999px;
+  background:var(var(--sage));
+  color:var(--forest-deep);
+}
+.moderation-page .moderation-card h2,
+.comments-moderation-page .moderation-card h2{
+  margin:12px 0 5px;
+  color:var(--ink);
+  font-size:clamp(1.12rem,2.2vw,1.42rem);
+  font-weight:900;
+  line-height:1.28;
+  letter-spacing:-.02em;
+  overflow-wrap:anywhere;
+}
+.moderation-page .moderation-author{
+  margin:0 0 12px;
+  color:var(--muted);
+  font-size:.86rem;
+  font-weight:750;
+}
+.moderation-page .moderation-body,
+.comments-moderation-page .moderation-body{
+  margin:14px 0;
+  color:var(#42594d);
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.moderation-page .moderation-photos{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));
+  gap:10px;
+  margin:14px 0;
+}
+.moderation-page .moderation-photos img{
+  width:100%;
+  max-width:none;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:16px;
+  background:var(var(--cream)-soft);
+}
+.moderation-page .moderation-card dl{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin:18px 0;
+}
+.moderation-page .moderation-card dl>div{
+  min-width:0;
+  padding:11px 13px;
+  border:1px solid rgba(89,105,87,.08);
+  border-radius:14px;
+  background:var(var(--cream)-soft);
+}
+.moderation-page .moderation-card dt{
+  color:var(--muted);
+  font-size:.73rem;
+  font-weight:850;
+}
+.moderation-page .moderation-card dd{
+  margin:3px 0 0;
+  color:var(--ink);
+  font-weight:750;
+  overflow-wrap:anywhere;
+}
+.moderation-page .moderation-card .field-label{
+  margin:16px 0 7px;
+  color:var(--ink);
+  font-size:.86rem;
+  font-weight:850;
+}
+.moderation-page .moderation-card textarea,
+.comments-moderation-page .moderation-card textarea{
+  display:block;
+  width:100%;
+  min-height:84px;
+  padding:12px 14px;
+  border:1px solid rgba(89,105,87,.18);
+  border-radius:15px;
+  background:var(var(--cream)-soft);
+  color:var(--ink);
+  font:inherit;
+  font-size:16px;
+  box-shadow:var(inset 0 1px 3px #163a2e12);
+  resize:vertical;
+}
+.moderation-page .moderation-card textarea:focus,
+.comments-moderation-page .moderation-card textarea:focus{
+  outline:2px solid #a9bea7;
+  outline-offset:2px;
+  border-color:#8ca88c;
+}
+.moderation-page .moderation-actions,
+.comments-moderation-page .moderation-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:14px;
+}
+.moderation-page .moderation-actions button,
+.comments-moderation-page .moderation-actions button{
+  min-height:44px;
+}
+.moderation-page button:disabled,
+.comments-moderation-page button:disabled{
+  cursor:wait;
+  opacity:.58;
+  transform:none;
+}
+.moderation-page .moderation-feedback,
+.comments-moderation-page .moderation-feedback{
+  margin:9px 0 0;
+  color:#8b654c;
+  font-size:.86rem;
+  font-weight:750;
+}
+.moderation-page .moderation-users-section{
+  margin-top:34px;
+  padding-top:24px;
+  border-top:1px solid var(--line);
+}
+.moderation-page .moderation-users-section>h2{
+  margin:0 0 8px;
+  color:var(--ink);
+  font-size:clamp(1.25rem,2.4vw,1.65rem);
+  font-weight:900;
+  letter-spacing:-.025em;
+}
+.moderation-page .moderation-users-section .moderation-card h3{
+  margin:0 0 8px;
+  color:var(--ink);
+  font-size:1.05rem;
+  font-weight:900;
+  overflow-wrap:anywhere;
+}
+.moderation-page .moderation-users-section .moderation-card .field-hint{
+  margin:6px 0;
+  line-height:1.5;
+}
+.moderation-page .moderation-users-section .moderation-card button{
+  margin-top:12px;
+  min-height:44px;
+}
+.comments-moderation-page .moderation-card>a{
+  display:inline-flex;
+  align-items:center;
+  min-height:40px;
+  margin:2px 0 12px;
+  color:var(--forest);
+  font-weight:850;
+  text-decoration:underline;
+  text-decoration-color:#9caf9b;
+  text-underline-offset:3px;
+}
+@media(max-width:600px){
+  .moderation-page .actions{display:grid;grid-template-columns:1fr 1fr}
+  .moderation-page .actions .btn{width:100%;padding-inline:9px;font-size:.82rem}
+  .moderation-page .moderation-card dl{grid-template-columns:1fr 1fr}
+  .moderation-page .moderation-actions,
+  .comments-moderation-page .moderation-actions{display:grid;grid-template-columns:1fr}
+  .moderation-page .moderation-actions button,
+  .comments-moderation-page .moderation-actions button{width:100%}
+  .moderation-page .moderation-card,
+  .comments-moderation-page .moderation-card{padding:17px}
+}
+@media(max-width:380px){
+  .moderation-page .actions{grid-template-columns:1fr}
+  .moderation-page .moderation-card dl{grid-template-columns:1fr}
+}
