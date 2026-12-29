@@ -921,3 +921,6 @@ html[data-weather="fog"] body:before{content:"";position:fixed;inset:0;z-index:0
 .weather-pill-credit:hover{color:#31543e}
 html[data-weather="snow"] .weather-pill-icon,html[data-weather="sleet"] .weather-pill-icon{background:#e8f1f3}
 html[data-weather="rain"] .weather-pill-icon,html[data-weather="storm"] .weather-pill-icon{background:#e7f0f1}
+
+/* Position the rain umbrellas against their own cards, not an outer page container. */
+html[data-weather="rain"] .card,html[data-weather="rain"] .community-card,html[data-weather="rain"] .ride-card,html[data-weather="rain"] .moderation-card,html[data-weather="rain"] .rides-intro,html[data-weather="storm"] .card,html[data-weather="storm"] .community-card,html[data-weather="storm"] .ride-card,html[data-weather="storm"] .moderation-card,html[data-weather="storm"] .rides-intro,html[data-weather="sleet"] .card,html[data-weather="sleet"] .community-card,html[data-weather="sleet"] .ride-card{position:relative}
