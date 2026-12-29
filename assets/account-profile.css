@@ -24,3 +24,35 @@
 .account-link-arrow{color:#819284;font-size:1.5rem;text-align:right}.account-session-actions{justify-content:center;margin-top:18px}
 .account-materials-section{max-width:900px;margin-inline:auto}
 @media(max-width:520px){.account-profile-panel{margin:18px auto 34px;padding:18px;border-radius:20px}.account-profile-identity .profile-avatar-wrap,.account-profile-identity .profile-avatar,.account-profile-identity .profile-avatar-fallback{width:82px;height:82px}.account-profile-stats{gap:8px}.account-profile-stats>div{min-height:96px;padding:10px}.account-profile-links>a{padding:11px 12px}}
+
+/* Account page: clear personal workspace introduction. */
+.account-page .account-page-hero{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:26px;
+  min-height:224px;margin:12px 0 28px;padding:clamp(24px,4vw,42px);
+  overflow:hidden;border:1px solid rgba(91,103,87,.16);border-radius:28px;
+  background:linear-gradient(112deg,#e4ecdf 0%,#f4f1e7 62%,#eee5d8 100%);
+  box-shadow:0 12px 30px rgba(37,61,45,.07),inset 0 1px 0 rgba(255,255,255,.82);
+}
+.account-page .account-page-hero-copy{position:relative;z-index:1;max-width:660px}
+.account-page .account-page-hero h1{margin:4px 0 10px;color:var(--ink);font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.045em}
+.account-page .account-page-hero .lead{max-width:600px;margin:0;color:#52675a;line-height:1.65}
+.account-page .account-page-hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}
+.account-page .account-page-hero-tags span{padding:7px 12px;border:1px solid rgba(91,103,87,.12);border-radius:99px;background:rgba(255,255,255,.56);color:#52675a;font-size:.78rem;font-weight:800}
+.account-page .account-page-hero-art{position:relative;display:grid;place-items:center;flex:0 0 150px;width:150px;height:150px;border-radius:44px;background:linear-gradient(145deg,#d4e0ce,#f5e8d2);box-shadow:12px 14px 28px rgba(39,74,56,.12),-8px -8px 18px rgba(255,255,255,.72),inset 2px 2px 6px rgba(255,255,255,.62)}
+.account-page .account-page-hero-art span{position:relative;z-index:1;color:#607d63;font-size:76px;font-weight:900;line-height:1;text-shadow:0 5px 10px rgba(85,118,90,.16)}
+.account-page .account-page-hero-art i,.account-page .account-page-hero-art b{position:absolute;display:block;border:1px solid rgba(113,145,111,.35);border-radius:50%}
+.account-page .account-page-hero-art i{inset:17px}
+.account-page .account-page-hero-art b{inset:31px;border-style:dashed}
+.account-page .account-profile-panel{margin-top:0}
+.account-page .account-materials-section>.section-title{align-items:end;margin-bottom:16px}
+.account-page .account-materials-section>.section-title h2{margin-bottom:0}
+@media(max-width:560px){
+  .account-page .account-page-hero{min-height:0;margin:8px 0 22px;padding:23px 20px;border-radius:22px}
+  .account-page .account-page-hero-art{flex-basis:82px;width:82px;height:82px;border-radius:25px}
+  .account-page .account-page-hero-art span{font-size:42px}
+  .account-page .account-page-hero-art i{inset:9px}
+  .account-page .account-page-hero-art b{inset:18px}
+  .account-page .account-page-hero-tags{gap:6px;margin-top:14px}
+  .account-page .account-page-hero-tags span{padding:6px 9px;font-size:.7rem}
+}
+@media(max-width:380px){.account-page .account-page-hero-art{display:none}}
