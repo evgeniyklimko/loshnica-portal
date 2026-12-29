@@ -5404,3 +5404,194 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
   .topbar-nav-icon img{width:18px;height:18px}
   .topbar-more{flex-basis:49px}
 }
+
+
+/* =========================================================
+   PORTAL DESIGN QA: shared header, button typography and cards
+   One shared layout is used by the public sections and account pages.
+   Keep the same geometry everywhere; let only content and color accents vary.
+   ========================================================= */
+
+:root{
+  --portal-control-height:46px;
+  --portal-control-radius:14px;
+  --portal-card-radius:22px;
+  --portal-card-border:1px solid rgba(73,98,77,.15);
+  --portal-card-shadow:0 7px 22px rgba(37,63,45,.065);
+}
+
+/* Header is shared by all pages through _includes/layout.njk. */
+.topbar{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:flex-start;
+  min-width:0;
+}
+.topbar-brand{flex:0 0 auto;min-width:0}
+.topbar>.weather-temp{flex:0 0 auto;min-width:0;margin:0;padding:0 3px}
+.topbar-nav{
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:nowrap;
+  min-width:0;
+  margin:0 0 0 auto;
+}
+.topbar-nav-link,.topbar-more>summary{
+  box-sizing:border-box;
+  min-width:0;
+  line-height:1.15;
+  text-align:center;
+}
+.topbar-nav-link>span:not(.topbar-nav-icon),
+.topbar-more>summary>span:not(.topbar-nav-icon){
+  display:inline;
+  position:static;
+  width:auto;height:auto;
+  margin:0;padding:0;
+  overflow:visible;
+  clip:auto;
+  white-space:inherit;
+}
+
+/* Mid-size screens keep the same single-row composition and scroll only the menu. */
+@media(max-width:1180px){
+  .topbar{gap:clamp(5px,1vw,12px);padding:8px 0}
+  .topbar-brand{gap:0}
+  .topbar-brand strong{font-size:clamp(.88rem,1.8vw,1.06rem)}
+  .topbar-brand small{font-size:clamp(.5rem,.9vw,.62rem)}
+  .topbar>.weather-temp{gap:3px;padding:0 2px}
+  .topbar .weather-temp strong{font-size:clamp(.82rem,1.5vw,.98rem)}
+  .topbar .weather-condition-icon{width:20px;height:20px;flex-basis:20px}
+  .topbar-nav{
+    flex:1 1 0;
+    justify-content:flex-start;
+    gap:2px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    padding:1px 0 3px;
+  }
+  .topbar-nav::-webkit-scrollbar{display:none}
+  .topbar-nav-link,.topbar-more>summary{
+    flex:0 0 68px;
+    width:68px;
+    min-width:68px;
+    min-height:54px;
+    flex-direction:column;
+    justify-content:center;
+    gap:3px;
+    padding:4px 3px;
+    border-radius:11px;
+    white-space:normal;
+    font-size:.65rem;
+    line-height:1.12;
+    text-wrap:balance;
+  }
+  .topbar-nav-icon,.topbar-more-dots{flex:0 0 21px;width:21px;height:21px}
+  .topbar-nav-icon img{width:19px;height:19px}
+  .topbar-more{flex:0 0 68px;width:68px;min-width:68px}
+  .topbar-more>summary{display:flex}
+  .topbar-nav-link>span:not(.topbar-nav-icon),
+  .topbar-more>summary>span:not(.topbar-nav-icon){
+    display:block!important;
+    position:static!important;
+    width:auto!important;height:auto!important;
+    margin:0!important;padding:0!important;
+    overflow:visible!important;
+    clip:auto!important;
+    white-space:normal!important;
+    border:0!important;
+  }
+  /* The dropdown must escape the horizontally scrolling menu viewport. */
+  .topbar-more[open] .topbar-dropdown{
+    position:fixed;
+    top:calc(env(safe-area-inset-top) + 104px);
+    right:12px;
+    left:auto;
+    z-index:60;
+    width:min(430px,calc(100vw - 24px));
+    max-width:calc(100vw - 24px);
+  }
+}
+@media(max-width:520px){
+  .topbar{gap:5px;padding:7px 0}
+  .topbar-brand strong{font-size:.9rem}
+  .topbar-brand small{font-size:.5rem;letter-spacing:.025em}
+  .topbar>.weather-temp{gap:2px;padding:0 1px}
+  .topbar .weather-temp strong{font-size:.82rem}
+  .topbar .weather-condition-icon{width:17px;height:17px;flex-basis:17px}
+  .topbar-nav-link,.topbar-more>summary{flex-basis:66px;width:66px;min-width:66px;min-height:52px;font-size:.62rem}
+  .topbar-more{flex-basis:66px;width:66px;min-width:66px}
+  .topbar-nav-icon,.topbar-more-dots{flex-basis:19px;width:19px;height:19px}
+  .topbar-nav-icon img{width:18px;height:18px}
+}
+@media(max-width:360px){
+  .topbar{gap:4px}
+  .topbar-brand strong{font-size:.84rem}
+  .topbar-brand small{font-size:.47rem}
+  .topbar .weather-temp strong{font-size:.78rem}
+  .topbar-nav-link,.topbar-more>summary{flex-basis:62px;width:62px;min-width:62px;font-size:.59rem}
+  .topbar-more{flex-basis:62px;width:62px;min-width:62px}
+}
+
+/* Consistent button geometry and legible text across all sections. */
+.btn,.submission-submit{
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:var(--portal-control-height)!important;
+  padding:10px 16px!important;
+  border-radius:var(--portal-control-radius)!important;
+  font-family:inherit;
+  font-size:.9rem;
+  font-weight:850;
+  line-height:1.2;
+  text-align:center;
+  text-decoration:none;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+  vertical-align:middle;
+}
+.btn.ghost,.btn-secondary{
+  border:1px solid rgba(74,108,79,.32);
+  background:#f7f8f1;
+  color:var(--forest);
+  box-shadow:none;
+}
+.btn:focus-visible,button:focus-visible,.submission-submit:focus-visible{
+  outline:3px solid rgba(72,119,82,.35);
+  outline-offset:3px;
+}
+button{font-family:inherit;line-height:1.25}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea{
+  box-sizing:border-box;
+  max-width:100%;
+  font-family:inherit;
+  font-size:16px;
+  line-height:1.35;
+}
+input:not([type="checkbox"]):not([type="radio"]),select{
+  min-height:var(--portal-control-height);
+}
+textarea{min-height:104px}
+
+/* Common information blocks share border, radius and shadow without flattening their color accents. */
+.card,.moderation-card,.submission-form,.account-panel,
+.listing-section,.rides-form-panel,.rides-interactions,
+.services-live,.services-publish,.account-profile-panel,
+.account-material-card,.comments-section{
+  border-radius:var(--portal-card-radius);
+  border-color:rgba(73,98,77,.15);
+  box-shadow:var(--portal-card-shadow);
+}
+.card{overflow:hidden}
+.card-content{min-width:0}
+.card p,.card small,.field-hint{line-height:1.5}
