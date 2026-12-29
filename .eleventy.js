@@ -3,6 +3,12 @@ const isDemoItem = item => isProductionBuild && String(item.page?.fileSlug || ""
 
 module.exports = function (eleventyConfig) {
   eleventyConfig.addGlobalData("isProductionBuild", isProductionBuild);
+  eleventyConfig.addFilter("year", (value, timeZone = "Europe/Minsk") => {
+    if (value === undefined || value === null || value === "") return "";
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("ru-RU", { timeZone, year: "numeric" }).format(date);
+  });
   eleventyConfig.addPassthroughCopy({ "assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "admin": "admin" });
   eleventyConfig.addPassthroughCopy("robots.txt");
@@ -10,6 +16,9 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/manifest.webmanifest": "manifest.webmanifest" });
   eleventyConfig.addCollection("posts", api =>
     api.getFilteredByGlob("src/posts/*.md").filter(item => !isDemoItem(item)).sort((a,b) => b.date - a.date)
+  );
+  eleventyConfig.addCollection("historyPosts", api =>
+    api.getFilteredByGlob("src/posts/*.md").filter(item => item.data.category === "История").filter(item => !isDemoItem(item)).sort((a,b) => b.date - a.date)
   );
   eleventyConfig.addCollection("announcements", api =>
     api.getFilteredByGlob("src/announcements/*.md").filter(item => !isDemoItem(item)).sort((a,b) => b.date - a.date)
