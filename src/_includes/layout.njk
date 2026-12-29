@@ -22,53 +22,54 @@
 <body>
 <a class="skip-link" href="#main-content">Перейти к содержимому</a>
 <div class="app-shell">
-  <aside class="sidebar" id="site-sidebar" aria-label="Боковая навигация">
-    <div class="sidebar-top">
-      <a class="sidebar-brand" href="/" aria-label="Лошница, мой дом">
-        <img src="/assets/app-icon.svg" alt="" width="48" height="48">
-        <span><strong>Лошница</strong><small>Мой дом</small></span>
-      </a>
-      <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Закрыть меню">×</button>
-    </div>
-    <div class="sidebar-caption">ВАШ МЕСТНЫЙ ПОРТАЛ</div>
-    <nav class="sidebar-nav" aria-label="Основная навигация">
-      <a class="sidebar-link" href="/" aria-label="Главная"><span class="sidebar-icon"><img src="/assets/icons/home.svg" alt=""></span><span>Главная</span></a>
-      <a class="sidebar-link" href="/news/"><span class="sidebar-icon"><img src="/assets/icons/news.svg" alt=""></span><span>Новости</span></a>
-      <a class="sidebar-link" href="/announcements/"><span class="sidebar-icon"><img src="/assets/icons/announcement.svg" alt=""></span><span>Объявления</span></a>
-      <a class="sidebar-link" href="/rides/" id="rides-nav-link"><span class="sidebar-icon"><img src="/assets/icons/car.svg" alt=""></span><span>Поездки</span></a>
-      <div class="sidebar-divider"></div>
-      <span class="sidebar-section-label">МЕСТА И ЛЮДИ</span>
-      <a class="sidebar-link" href="/history/"><span class="sidebar-icon"><img src="/assets/icons/history.svg" alt=""></span><span>История</span></a>
-      <a class="sidebar-link" href="/people/"><span class="sidebar-icon"><img src="/assets/icons/people.svg" alt=""></span><span>Люди</span></a>
-      <a class="sidebar-link" href="/directory/"><span class="sidebar-icon"><img src="/assets/icons/compass.svg" alt=""></span><span>Справочник</span></a>
-      <a class="sidebar-link" href="/jobs/"><span class="sidebar-icon"><img src="/assets/icons/handshake.svg" alt=""></span><span>Работа и услуги</span></a>
-      <div class="sidebar-divider"></div>
-      <span class="sidebar-section-label">СООБЩЕСТВО</span>
-      <a class="sidebar-link" href="/community/"><span class="sidebar-icon"><img src="/assets/icons/people.svg" alt=""></span><span>Добавить новость</span></a>
-      <a class="sidebar-link" href="/notifications/" id="notifications-nav-link"><span class="sidebar-icon"><img src="/assets/icons/bell.svg" alt=""></span><span>Уведомления</span></a>
-      <a class="sidebar-link" href="/account/"><span class="sidebar-icon"><img src="/assets/icons/user.svg" alt=""></span><span>Личный кабинет</span></a>
-    </nav>
-    <div class="sidebar-bottom">
-      <span class="sidebar-status-dot"></span>
-      <div><strong>Лошница на связи</strong><small>Новости и полезное рядом</small></div>
-      <a class="sidebar-promo-link" href="/community/#submit-form" aria-label="Добавить новость">+</a>
-    </div>
-  </aside>
-  <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Закрыть меню" tabindex="-1"></button>
   <div class="portal-main-column">
     <header class="topbar">
-      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="site-sidebar" aria-expanded="false" aria-label="Открыть меню">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-      <div class="topbar-heading"><span>ПОРТАЛ ДЛЯ СВОИХ</span><strong>{{ title or "Лошница" }}</strong></div>
-      <form class="global-search" action="/search/" method="get" role="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <input type="search" name="q" placeholder="Найти новости, места, услуги…" aria-label="Поиск по сайту">
-        <kbd>↵</kbd>
-      </form>
-      <span class="weather-temp" id="weather-widget" hidden aria-live="polite" aria-label="Температура в Лошнице"><strong data-weather-temperature>—°</strong><span class="weather-condition-icon" data-weather-icon aria-hidden="true">☁</span></span>
-      <a class="topbar-add" href="/community/#submit-form"><span>+</span><b>Добавить новость</b></a>
-      <a class="topbar-account" href="/account/" aria-label="Личный кабинет"><img src="/assets/icons/user.svg" alt=""></a>
+      <a class="topbar-brand" href="/" aria-label="Лошница, мой дом">
+        <img src="/assets/app-icon.svg" alt="" width="42" height="42">
+        <span><strong>Лошница</strong><small>Мой дом</small></span>
+      </a>
+      <nav class="topbar-nav" aria-label="Основная навигация">
+        <a class="topbar-nav-link" href="/" aria-label="Главная">
+          <span class="topbar-nav-icon"><img src="/assets/icons/home.svg" alt=""></span><span>Главная</span>
+        </a>
+        <a class="topbar-nav-link" href="/news/">
+          <span class="topbar-nav-icon"><img src="/assets/icons/news.svg" alt=""></span><span>Новости</span>
+        </a>
+        <a class="topbar-nav-link" href="/rides/" id="rides-nav-link">
+          <span class="topbar-nav-icon"><img src="/assets/icons/car.svg" alt=""></span><span>Поездки</span>
+        </a>
+        <a class="topbar-nav-link" href="/announcements/">
+          <span class="topbar-nav-icon"><img src="/assets/icons/announcement.svg" alt=""></span><span>Объявления</span>
+        </a>
+        <details class="topbar-more" id="topbar-more">
+          <summary class="topbar-nav-link" aria-label="Ещё разделы">
+            <span class="topbar-nav-icon topbar-more-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Ещё</span>
+          </summary>
+          <div class="topbar-dropdown">
+            <section class="topbar-dropdown-group">
+              <strong>Места и люди</strong>
+              <a href="/history/"><img src="/assets/icons/history.svg" alt="">История</a>
+              <a href="/people/"><img src="/assets/icons/people.svg" alt="">Люди</a>
+              <a href="/directory/"><img src="/assets/icons/compass.svg" alt="">Справочник</a>
+              <a href="/jobs/"><img src="/assets/icons/handshake.svg" alt="">Работа и услуги</a>
+            </section>
+            <section class="topbar-dropdown-group">
+              <strong>Сообщество</strong>
+              <a href="/community/"><img src="/assets/icons/people.svg" alt="">Добавить новость</a>
+              <a href="/notifications/" id="notifications-nav-link"><img src="/assets/icons/bell.svg" alt="">Уведомления</a>
+              <a href="/account/"><img src="/assets/icons/user.svg" alt="">Личный кабинет</a>
+            </section>
+          </div>
+        </details>
+      </nav>
+      <div class="topbar-actions">
+        <span class="weather-temp" id="weather-widget" hidden aria-live="polite" aria-label="Температура в Лошнице"><strong data-weather-temperature>—°</strong><span class="weather-condition-icon" data-weather-icon aria-hidden="true">☁</span></span>
+        <a class="topbar-icon-action" href="/search/" aria-label="Поиск по сайту" title="Поиск">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </a>
+        <a class="topbar-add" href="/community/#submit-form" aria-label="Добавить новость"><span>+</span><b>Добавить</b></a>
+        <a class="topbar-icon-action" href="/account/" aria-label="Личный кабинет" title="Личный кабинет"><img src="/assets/icons/user.svg" alt=""></a>
+      </div>
     </header>
     <main id="main-content" class="main-content">{{ content | safe }}</main>
     <footer class="portal-footer">
@@ -81,29 +82,30 @@
 <script>
 (() => {
   const path = location.pathname.replace(/\/{2,}/g, "/");
-  document.querySelectorAll(".sidebar-link").forEach(link => {
+  const links = [...document.querySelectorAll(".topbar-nav a[href], .topbar-dropdown a[href]")];
+  let dropdownActive = false;
+  links.forEach(link => {
     const target = new URL(link.href, location.origin).pathname;
-    if (path === target || (target !== "/" && path.startsWith(target))) link.setAttribute("aria-current", "page");
+    const active = path === target || (target !== "/" && path.startsWith(target));
+    if (active) {
+      link.setAttribute("aria-current", "page");
+      if (link.closest(".topbar-dropdown")) dropdownActive = true;
+    }
   });
-  const sidebar = document.getElementById("site-sidebar");
-  const toggle = document.getElementById("sidebar-toggle");
-  const close = document.getElementById("sidebar-close");
-  const backdrop = document.getElementById("sidebar-backdrop");
-  const setOpen = open => {
-    document.body.classList.toggle("sidebar-open", open);
-    toggle?.setAttribute("aria-expanded", String(open));
-    if (open) close?.focus();
-    else toggle?.focus();
-  };
-  const quickSearch = document.querySelector(".global-search");
-  quickSearch?.addEventListener("click", event => {
-    if (window.matchMedia("(max-width: 760px)").matches && event.target !== quickSearch.querySelector("input")) location.assign("/search/");
+  const more = document.getElementById("topbar-more");
+  if (dropdownActive) more?.classList.add("has-active-child");
+  document.addEventListener("click", event => {
+    if (more?.open && !more.contains(event.target)) more.open = false;
   });
-  toggle?.addEventListener("click", () => setOpen(true));
-  close?.addEventListener("click", () => setOpen(false));
-  backdrop?.addEventListener("click", () => setOpen(false));
-  sidebar?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setOpen(false)));
-  document.addEventListener("keydown", event => { if (event.key === "Escape" && document.body.classList.contains("sidebar-open")) setOpen(false); });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && more?.open) {
+      more.open = false;
+      more.querySelector("summary")?.focus();
+    }
+  });
+  more?.querySelectorAll(".topbar-dropdown a").forEach(link => {
+    link.addEventListener("click", () => { more.open = false; });
+  });
 })();
 </script>
 <script>
