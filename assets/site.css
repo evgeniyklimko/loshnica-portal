@@ -5123,3 +5123,23 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
 @media(prefers-reduced-motion:reduce){
   .dashboard-welcome .welcome-action{transition:none}
 }
+
+
+/* Color illustration icons: keep the established navigation geometry unchanged. */
+.topbar-nav-icon img{
+  width:22px;height:22px;object-fit:contain;
+  opacity:1;filter:drop-shadow(0 1px 1px rgba(48,65,48,.12));
+}
+.topbar-dropdown-group>a img{
+  width:21px;height:21px;object-fit:contain;opacity:1;
+}
+@media(max-width:900px){
+  .topbar-nav-icon img{width:21px;height:21px}
+}
+@media(max-width:520px){
+  .topbar-nav-icon img{width:20px;height:20px}
+  .topbar-dropdown-group>a img{width:20px;height:20px}
+}
+@media(max-width:360px){
+  .topbar-nav-icon img{width:18px;height:18px}
+}
