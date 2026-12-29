@@ -2900,3 +2900,158 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
     max-width:calc(100vw - 26px);
   }
 }
+
+
+/* Internal pages: consistent clay cards and clearer page rhythm. */
+.history-page .history-card,
+.people-page .listing-card,
+.directory-page .directory-card{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  height:100%;
+  overflow:hidden;
+  border:1px solid rgba(89,105,87,.14);
+  border-radius:24px;
+  background:linear-gradient(145deg,var(--surface-raised),var(--surface));
+  box-shadow:var(--shadow-card);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.history-page .history-card:hover,
+.people-page .listing-card:hover,
+.directory-page .directory-card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(76,112,84,.28);
+  box-shadow:var(--shadow-raised);
+}
+.history-page .history-card .card-image,
+.people-page .listing-card .card-image,
+.directory-page .directory-card .card-image{
+  display:block;
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  background:var(--surface-soft);
+}
+.history-page .history-card .card-content,
+.people-page .listing-card .card-content,
+.directory-page .directory-card .card-content{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+  padding:19px;
+}
+.history-page .history-card small,
+.people-page .listing-card small,
+.directory-page .directory-card small{
+  color:var(--muted);
+  font-size:.8rem;
+  font-weight:850;
+  letter-spacing:.025em;
+}
+.history-page .history-card b,
+.people-page .listing-card b,
+.directory-page .directory-card b{
+  margin:0;
+  color:var(--forest);
+  font-size:1.12rem;
+  font-weight:900;
+  line-height:1.35;
+}
+.history-page .history-card p,
+.people-page .listing-card p,
+.directory-page .directory-card p{
+  margin:0;
+  color:#56685d;
+  line-height:1.55;
+}
+.directory-page .directory-card .card-content>p{
+  overflow-wrap:anywhere;
+}
+.directory-page .directory-card .card-content>p:has(a){
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.directory-page .directory-card .card-content a{
+  display:inline-flex;
+  align-items:center;
+  min-height:36px;
+  padding:6px 12px;
+  border:1px solid rgba(89,105,87,.16);
+  border-radius:12px;
+  background:var(--surface-soft);
+  color:var(--forest);
+  font-weight:850;
+}
+.history-page .cards,
+.people-page .cards,
+.directory-page .cards{
+  align-items:stretch;
+  gap:18px;
+}
+.jobs-page .listing-section{
+  border-color:rgba(89,105,87,.15);
+}
+.jobs-page .listing-search{
+  max-width:680px;
+  border:1px solid rgba(89,105,87,.16);
+  border-radius:16px;
+  background:var(--surface-raised);
+  box-shadow:var(--shadow-inset);
+}
+.jobs-page .listing-search:focus{
+  outline:0;
+  border-color:var(--forest);
+  box-shadow:var(--focus-ring);
+}
+.notifications-page .notifications-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.notifications-page #notifications-state{
+  border:1px solid rgba(89,105,87,.12);
+  border-radius:18px;
+  background:linear-gradient(145deg,var(--surface-raised),var(--surface));
+  box-shadow:var(--shadow-card);
+}
+.notifications-page .notification-card{
+  border-color:rgba(89,105,87,.14);
+  border-radius:22px;
+  background:linear-gradient(145deg,var(--surface-raised),var(--surface));
+  box-shadow:var(--shadow-card);
+}
+.notifications-page .notification-card.is-unread{
+  border-color:rgba(76,112,84,.28);
+  background:linear-gradient(120deg,#edf3e8,var(--surface));
+}
+.notifications-page .notification-card .btn{
+  min-height:40px;
+  border-radius:13px;
+}
+@media(max-width:900px){
+  .history-page .cards,
+  .people-page .cards,
+  .directory-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .history-page .cards,
+  .people-page .cards,
+  .directory-page .cards{grid-template-columns:1fr;gap:14px}
+  .history-page .history-card .card-content,
+  .people-page .listing-card .card-content,
+  .directory-page .directory-card .card-content{padding:17px}
+  .notifications-page .notifications-actions{display:grid;grid-template-columns:1fr}
+  .notifications-page .notifications-actions .btn{width:100%;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .history-page .history-card,
+  .people-page .listing-card,
+  .directory-page .directory-card{transition:none}
+  .history-page .history-card:hover,
+  .people-page .listing-card:hover,
+  .directory-page .directory-card:hover{transform:none}
+}
