@@ -966,3 +966,131 @@ html[data-weather="rain"] .rides-form-panel:before,html[data-weather="storm"] .r
 
 /* Preserve the sticky navigation and anchor snow caps to real controls. */
 html[data-weather="snow"] .btn,html[data-weather="snow"] .ride-choice,html[data-weather="snow"] .submission-submit{position:relative}
+
+
+/* Rain and snow accents also cover the main forms and practical action panels. */
+html[data-weather="snow"] .account-panel,
+html[data-weather="snow"] .submission-side .card,
+html[data-weather="snow"] .owner-job-edit,
+html[data-weather="snow"] .rides-form-panel,
+html[data-weather="sleet"] .account-panel,
+html[data-weather="sleet"] .submission-side .card,
+html[data-weather="sleet"] .owner-job-edit {
+  position:relative;
+}
+html[data-weather="snow"] .account-panel:after,
+html[data-weather="snow"] .submission-side .card:after,
+html[data-weather="snow"] .owner-job-edit:after,
+html[data-weather="snow"] .rides-form-panel:after,
+html[data-weather="sleet"] .account-panel:after,
+html[data-weather="sleet"] .submission-side .card:after,
+html[data-weather="sleet"] .owner-job-edit:after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:14px;
+  right:14px;
+  height:8px;
+  z-index:2;
+  pointer-events:none;
+  border-radius:0 0 9px 9px;
+  background:linear-gradient(180deg,#fff 0%,#f8fcff 65%,#e7f0f0 100%);
+  box-shadow:0 2px 3px #78949b26;
+}
+html[data-weather="rain"] .account-panel,
+html[data-weather="rain"] .submission-form,
+html[data-weather="rain"] .submission-side .card,
+html[data-weather="rain"] .comments-section,
+html[data-weather="rain"] .owner-job-edit,
+html[data-weather="storm"] .account-panel,
+html[data-weather="storm"] .submission-form,
+html[data-weather="storm"] .submission-side .card,
+html[data-weather="storm"] .comments-section,
+html[data-weather="storm"] .owner-job-edit,
+html[data-weather="sleet"] .account-panel,
+html[data-weather="sleet"] .submission-form,
+html[data-weather="sleet"] .submission-side .card,
+html[data-weather="sleet"] .comments-section,
+html[data-weather="sleet"] .owner-job-edit {
+  position:relative;
+}
+html[data-weather="rain"] .account-panel:before,
+html[data-weather="rain"] .submission-form:before,
+html[data-weather="rain"] .submission-side .card:before,
+html[data-weather="rain"] .comments-section:before,
+html[data-weather="rain"] .owner-job-edit:before,
+html[data-weather="storm"] .account-panel:before,
+html[data-weather="storm"] .submission-form:before,
+html[data-weather="storm"] .submission-side .card:before,
+html[data-weather="storm"] .comments-section:before,
+html[data-weather="storm"] .owner-job-edit:before,
+html[data-weather="sleet"] .account-panel:before,
+html[data-weather="sleet"] .submission-form:before,
+html[data-weather="sleet"] .submission-side .card:before,
+html[data-weather="sleet"] .comments-section:before,
+html[data-weather="sleet"] .owner-job-edit:before {
+  content:"☂️";
+  position:absolute;
+  top:8px;
+  right:13px;
+  z-index:3;
+  pointer-events:none;
+  color:#5d8799;
+  font-size:1rem;
+  line-height:1;
+  opacity:.58;
+  filter:drop-shadow(0 1px 1px #fff);
+}
+html[data-weather="rain"] .account-panel button,
+html[data-weather="rain"] .moderation-actions button,
+html[data-weather="rain"] .owner-job-edit button,
+html[data-weather="storm"] .account-panel button,
+html[data-weather="storm"] .moderation-actions button,
+html[data-weather="storm"] .owner-job-edit button,
+html[data-weather="sleet"] .account-panel button,
+html[data-weather="sleet"] .moderation-actions button,
+html[data-weather="sleet"] .owner-job-edit button,
+html[data-weather="rain"] button.submission-submit,
+html[data-weather="storm"] button.submission-submit,
+html[data-weather="sleet"] button.submission-submit {
+  position:relative;
+}
+html[data-weather="rain"] .account-panel button:after,
+html[data-weather="rain"] .moderation-actions button:after,
+html[data-weather="rain"] .owner-job-edit button:after,
+html[data-weather="storm"] .account-panel button:after,
+html[data-weather="storm"] .moderation-actions button:after,
+html[data-weather="storm"] .owner-job-edit button:after,
+html[data-weather="sleet"] .account-panel button:after,
+html[data-weather="sleet"] .moderation-actions button:after,
+html[data-weather="sleet"] .owner-job-edit button:after,
+html[data-weather="rain"] button.submission-submit:after,
+html[data-weather="storm"] button.submission-submit:after,
+html[data-weather="sleet"] button.submission-submit:after {
+  content:"☂️";
+  position:absolute;
+  top:-.85em;
+  right:.25em;
+  z-index:2;
+  color:#527f91;
+  font-size:.78em;
+  line-height:1;
+  pointer-events:none;
+  filter:drop-shadow(0 1px 1px #fff);
+}
+html[data-weather="sleet"] .account-panel:after,
+html[data-weather="sleet"] .submission-form:after,
+html[data-weather="sleet"] .comments-section:after,
+html[data-weather="sleet"] .rides-form-panel:after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:14px;
+  right:14px;
+  height:7px;
+  z-index:2;
+  pointer-events:none;
+  border-radius:0 0 9px 9px;
+  background:linear-gradient(180deg,#fff 0%,#f8fcff 65%,#e7f0f0 100%);
+  box-shadow:0 2px 3px #78949b26;
+}
