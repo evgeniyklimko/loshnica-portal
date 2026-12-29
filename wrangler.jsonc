@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-27",
   "pages_build_output_dir": "./_site",
   "vars": {
-    "PUBLIC_ORIGIN": "https://feature-rides-v1.loshnica.pages.dev",
+    "PUBLIC_ORIGIN": "https://feature-owner-vacancy-panel.loshnica.pages.dev",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAHEfNnoga1kZlh9k"
   },
   "d1_databases": [
@@ -18,7 +18,7 @@
   "env": {
     "preview": {
       "vars": {
-        "PUBLIC_ORIGIN": "https://feature-rides-v1.loshnica.pages.dev",
+        "PUBLIC_ORIGIN": "https://feature-owner-vacancy-panel.loshnica.pages.dev",
         "TELEGRAM_CLIENT_ID": "9208740805",
         "ADMIN_TELEGRAM_SUBJECT": "15856676670246174946",
         "ALLOW_PREVIEW_TEST_SUBMISSIONS": "true",
