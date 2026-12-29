@@ -134,7 +134,7 @@ permalink: /moderation/index.html
           <div class="moderation-meta"><span>${escapeHtml(item.mode === 'provider' ? 'Мастер предлагает услугу' : 'Житель ищет мастера')}</span><span>${escapeHtml(item.category)} · ${escapeHtml(dateText(item.created_at))}</span></div>
           <h3>${escapeHtml(item.title)}</h3>
           <p class="moderation-author">${escapeHtml(item.author_name || 'Житель Лошницы')} · ${escapeHtml(item.specialty)}</p>
-          <p class="moderation-body">${escapeHtml(item.body).replace(/\\n/g, '<br>')}</p>
+          <p class="moderation-body">${escapeHtml(item.body).replace(/\n/g, '<br>')}</p>
           <dl>
             <div><dt>Место</dt><dd>${escapeHtml(item.place || 'Не указано')}</dd></div>
             <div><dt>Зона обслуживания</dt><dd>${escapeHtml(item.service_area || 'Не указана')}</dd></div>
