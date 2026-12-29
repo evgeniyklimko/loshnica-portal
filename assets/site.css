@@ -3642,3 +3642,95 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
   .rides-page .rides-list>article{padding:16px;border-radius:18px}
   .rides-page .ride-card-meta{gap:6px 9px}
 }
+
+
+/* Header icon placement: keep the brand, weather and all five navigation controls on one line. */
+.topbar{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:clamp(7px,1.15vw,16px);
+  min-width:0;
+}
+.topbar-brand{flex:0 0 auto;min-width:0}
+.topbar .weather-temp{flex:0 0 auto}
+.topbar-nav{
+  display:flex;
+  flex:1 1 0;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:nowrap;
+  min-width:0;
+  gap:clamp(2px,.45vw,7px);
+  padding:0;
+}
+.topbar-nav-link,
+.topbar-more>summary{
+  display:flex;
+  flex:0 1 auto;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-width:0;
+  min-height:42px;
+  padding:7px 9px;
+  border-radius:13px;
+  font-size:clamp(.68rem,.78vw,.78rem);
+  line-height:1;
+}
+.topbar-nav-icon{flex:0 0 21px;width:21px;height:21px}
+.topbar-nav-icon img{width:20px;height:20px;opacity:.86}
+.topbar-more{flex:0 1 auto;min-width:0}
+.topbar-more>summary{width:auto}
+.topbar-more-dots{flex:0 0 21px;width:21px;height:21px}
+.topbar-more-dots i{width:4px;height:4px}
+@media(max-width:760px){
+  .topbar{gap:7px}
+  .topbar-brand strong{font-size:.98rem}
+  .topbar-brand small{font-size:.56rem}
+  .topbar .weather-temp{gap:3px;padding:3px 4px}
+  .topbar .weather-temp strong{font-size:.92rem}
+  .topbar .weather-condition-icon{font-size:.9rem}
+  .topbar-nav{gap:2px}
+  .topbar-nav-link,
+  .topbar-more>summary{
+    flex:1 1 0;
+    min-width:0;
+    min-height:40px;
+    padding:4px 2px;
+    gap:0;
+    border-radius:11px;
+  }
+  .topbar-nav-link>span:not(.topbar-nav-icon),
+  .topbar-more>summary>span:not(.topbar-nav-icon){
+    position:absolute!important;
+    width:1px!important;
+    height:1px!important;
+    padding:0!important;
+    margin:-1px!important;
+    overflow:hidden!important;
+    clip:rect(0,0,0,0)!important;
+    white-space:nowrap!important;
+    border:0!important;
+  }
+  .topbar-nav-icon,
+  .topbar-more-dots{flex:0 0 20px;width:20px;height:20px}
+  .topbar-nav-icon img{width:19px;height:19px}
+  .topbar-more-dots i{width:4px;height:4px}
+}
+@media(max-width:380px){
+  .topbar{gap:5px}
+  .topbar-brand strong{font-size:.88rem}
+  .topbar-brand small{font-size:.5rem;letter-spacing:.04em}
+  .topbar .weather-temp{gap:2px;padding:2px}
+  .topbar .weather-temp strong{font-size:.84rem}
+  .topbar .weather-condition-icon{font-size:.82rem}
+  .topbar-nav{gap:1px}
+  .topbar-nav-link,
+  .topbar-more>summary{min-height:36px;padding:3px 0}
+  .topbar-nav-icon,
+  .topbar-more-dots{flex-basis:18px;width:18px;height:18px}
+  .topbar-nav-icon img{width:17px;height:17px}
+}
