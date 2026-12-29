@@ -13,7 +13,7 @@ permalink: /announcements/index.html
     <h2 id="editor-announcements-title">Объявления редакции</h2>
     <div class="cards">
       {% for item in collections.announcements %}
-      <a class="card" href="{{ item.url }}"><div class="card-content"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div></a>
+      <a class="card" href="{{ item.url }}">{% if item.data.image %}<img class="card-image" src="{{ item.data.image }}" alt="{{ item.data.image_alt or item.data.title }}" loading="lazy">{% endif %}<div class="card-content"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div></a>
       {% endfor %}
     </div>
   </section>
@@ -111,6 +111,14 @@ permalink: /announcements/index.html
             photos.append(image);
           }
           card.append(photos);
+        } else if (item.author_name === "ТЕСТОВЫЙ УЧАСТНИК") {
+          const photos = make("div", "community-card-photos");
+          const image = make("img");
+          image.src = item.category === "Отдам бесплатно" ? "https://images.pexels.com/photos/34685835/pexels-photo-34685835.jpeg?cs=srgb&dl=pexels-irina-a-balashova-34685835.jpg&fm=jpg" : "https://images.pexels.com/photos/24363217/pexels-photo-24363217.jpeg?cs=srgb&dl=pexels-alex-sever-89807754-24363217.jpg&fm=jpg";
+          image.alt = "Тестовое иллюстративное фото, не фотография конкретного объявления";
+          image.loading = "lazy";
+          photos.append(image);
+          card.append(photos);
         }
         card.append(make("p", "community-card-body", item.body || ""));
         if (item.place) card.append(make("p", "community-card-place", "Место: " + item.place));
@@ -201,6 +209,14 @@ permalink: /announcements/index.html
             image.loading = "lazy";
             photos.append(image);
           }
+          card.append(photos);
+        } else if (item.author_name === "ТЕСТОВЫЙ УЧАСТНИК") {
+          const photos = make("div", "community-card-photos");
+          const image = make("img");
+          image.src = item.category === "Отдам бесплатно" ? "https://images.pexels.com/photos/34685835/pexels-photo-34685835.jpeg?cs=srgb&dl=pexels-irina-a-balashova-34685835.jpg&fm=jpg" : "https://images.pexels.com/photos/24363217/pexels-photo-24363217.jpeg?cs=srgb&dl=pexels-alex-sever-89807754-24363217.jpg&fm=jpg";
+          image.alt = "Тестовое иллюстративное фото, не фотография конкретного объявления";
+          image.loading = "lazy";
+          photos.append(image);
           card.append(photos);
         }
         card.append(make("p", "community-card-body", item.body || ""));

@@ -227,6 +227,13 @@ permalink: /rides/index.html
     meta.append(make('span','',item.mode === 'driver' ? '🚗 Водитель' : '🙋 Пассажир'));
     card.append(meta);
     card.append(make('h3','',item.origin + ' → ' + item.destination));
+    if (item.author_name === 'ТЕСТОВЫЙ УЧАСТНИК') {
+      const demoPhoto = make('img','ride-demo-photo');
+      demoPhoto.src = 'https://images.pexels.com/photos/34685835/pexels-photo-34685835.jpeg?cs=srgb&dl=pexels-irina-a-balashova-34685835.jpg&fm=jpg';
+      demoPhoto.alt = 'Тестовое иллюстративное фото сельского пейзажа Беларуси';
+      demoPhoto.loading = 'lazy';
+      card.append(demoPhoto);
+    }
     if (item.via) card.append(make('p','ride-via','Через: ' + item.via));
     card.append(make('p','ride-date','🕒 ' + dateText(item) + (item.time_flexible ? ' · время можно согласовать' : '')));
     const details = [];
