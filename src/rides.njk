@@ -7,26 +7,13 @@ permalink: /rides/index.html
 <div class="wrap page rides-page">
   <p class="eyebrow">ДОРОГА НАЧИНАЕТСЯ С СОСЕДЕЙ</p>
   <h1>Попутчики</h1>
-  <p class="lead">Едете из Лошницы в Борисов или Минск? Ищете машину домой? Здесь жители могут найти друг друга и договориться напрямую.</p>
   <div class="rides-intro">
     <div class="rides-intro-copy">
       <span class="rides-intro-emoji" aria-hidden="true">🛣️</span>
       <div>
-        <h2>Какую поездку вы планируете?</h2>
-        <p>Выберите подходящий вариант. Мы подставим его в форму, чтобы осталось только указать маршрут и время.</p>
+        <h2>Поездки из Лошницы и обратно</h2>
+        <p>Едете из Лошницы в Борисов или Минск? Ищете машину домой? Здесь жители могут найти друг друга и договориться напрямую.</p>
       </div>
-    </div>
-    <div class="ride-choice-list" role="group" aria-label="Тип поездки">
-      <button class="ride-choice is-selected" type="button" data-ride-mode="driver" aria-pressed="true">
-        <span class="ride-choice-icon" aria-hidden="true">🚗</span>
-        <span><strong>Еду за рулём</strong><small>Есть свободные места? Предложите соседям поехать вместе.</small></span>
-        <span class="ride-choice-arrow" aria-hidden="true">›</span>
-      </button>
-      <button class="ride-choice" type="button" data-ride-mode="passenger" aria-pressed="false">
-        <span class="ride-choice-icon" aria-hidden="true">🙋</span>
-        <span><strong>Ищу машину</strong><small>Нужна поездка? Оставьте запрос и найдите попутчика.</small></span>
-        <span class="ride-choice-arrow" aria-hidden="true">›</span>
-      </button>
     </div>
   </div>
 
@@ -160,7 +147,7 @@ permalink: /rides/index.html
   const formStatus = document.getElementById('ride-form-status');
   const rideModeSelect = form.querySelector('[name="mode"]');
   const rideSeatsLabel = document.getElementById('ride-seats-label');
-  const rideChoices = Array.from(document.querySelectorAll('[data-ride-mode]'));
+  const rideChoices = [];
   const rideFormPanel = document.getElementById('ride-form-panel');
   function updateRideFormLabels() {
     rideSeatsLabel.textContent = rideModeSelect.value === 'driver' ? 'Свободных мест в машине' : 'Количество пассажиров';
