@@ -1,1 +1,1 @@
-module.exports = { layout: "post.njk", eleventyComputed: { permalink: data => `/news/${data.page.fileSlug}/index.html` } };
+module.exports = { layout: "post.njk", eleventyComputed: { permalink: data => data.isProductionBuild && String(data.page.fileSlug || "").startsWith("demo-") ? false : `/news/${data.page.fileSlug}/index.html` } };
