@@ -24,8 +24,8 @@
 <div class="app-shell">
   <div class="portal-main-column">
     <header class="topbar">
-      <a class="topbar-brand" href="/" aria-label="Лошница">
-        <span><strong>ЛОШНИЦА</strong></span>
+      <a class="topbar-brand" href="/" aria-label="Лошница, мой дом">
+        <span><strong>Лошница</strong><small>мой дом</small></span>
       </a>
       <span class="weather-temp" id="weather-widget" hidden aria-live="polite" aria-label="Погода в Лошнице">
         <strong data-weather-temperature>—°</strong><span class="weather-condition-icon" data-weather-icon aria-hidden="true">☁️</span>
@@ -64,9 +64,6 @@
           </div>
         </details>
       </nav>
-      <div class="topbar-actions">
-        <a class="topbar-add" href="/community/#submit-form" aria-label="Добавить новость"><span>+</span><b>Добавить</b></a>
-      </div>
     </header>
     <main id="main-content" class="main-content">{{ content | safe }}</main>
     <footer class="portal-footer">
