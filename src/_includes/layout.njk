@@ -67,9 +67,31 @@
     </header>
     <main id="main-content" class="main-content">{{ content | safe }}</main>
     <footer class="portal-footer">
-      <div class="footer-brand"><b>Лошница · Жизнь рядом</b><span>Местный портал для жителей и друзей агрогородка.</span></div>
-      <small class="weather-credit">Погода: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>
-      <a href="https://t.me/loshnica">Наш Telegram</a>
+      <div class="portal-footer-inner">
+        <div class="footer-brand">
+          <a class="footer-brand-name" href="/" aria-label="Лошница, главная страница">Лошница<span>мой дом</span></a>
+          <p>Жизнь рядом. Местные новости, полезные объявления и истории людей нашего агрогородка.</p>
+          <a class="footer-telegram-link" href="https://t.me/loshnica" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span> Наш Telegram</a>
+        </div>
+        <nav class="footer-nav-group" aria-label="Разделы портала">
+          <strong>Портал</strong>
+          <a href="/news/">Новости</a>
+          <a href="/announcements/">Объявления</a>
+          <a href="/history/">История Лошницы</a>
+          <a href="/directory/">Справочник</a>
+        </nav>
+        <nav class="footer-nav-group" aria-label="Участие в жизни портала">
+          <strong>Участие</strong>
+          <a href="/community/#submit-form">Добавить новость</a>
+          <a href="/jobs/">Работа и услуги</a>
+          <a href="/rides/">Попутчики</a>
+          <a href="/account/">Личный кабинет</a>
+        </nav>
+      </div>
+      <div class="portal-footer-bottom">
+        <small>Лошница · Жизнь рядом</small>
+        <small class="weather-credit">Погода: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>
+      </div>
     </footer>
   </div>
 </div>
