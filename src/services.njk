@@ -76,7 +76,7 @@ permalink: /services/index.html
       </button>
     </div>
     <p id="services-no-categories" class="empty" hidden>По вашему запросу ничего не найдено. Попробуйте другое слово.</p>
-    <p class="services-note" id="services-mode-note">Выберите направление, чтобы найти подходящего мастера. Каталог и формы публикации будут подключены после настройки отдельного API услуг.</p>
+    <p class="services-note" id="services-mode-note">Выберите направление и найдите опубликованные предложения жителей. Новые записи сначала проходят модерацию.</p>
   </section>
   <section class="services-live" aria-labelledby="services-live-title">
     <div class="services-section-heading"><div><p class="eyebrow">ЖИВЫЕ ПРЕДЛОЖЕНИЯ</p><h2 id="services-live-title">Мастера и запросы жителей</h2></div></div>
@@ -132,6 +132,6 @@ permalink: /services/index.html
  liveMode.addEventListener("change",renderFeed);liveSearch.addEventListener("input",renderFeed);
  fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data&&data.user){form.hidden=false;account.textContent="Вы вошли через Telegram. Можно отправить запись на модерацию.";}else account.textContent="Чтобы предложить услугу или запрос, войдите через Telegram в личном кабинете.";}).catch(()=>{account.textContent="Не удалось проверить вход. Обновите страницу.";});
  form.addEventListener("submit",async event=>{event.preventDefault();const status=document.getElementById("services-form-status"),data=new FormData(form),payload=Object.fromEntries(data.entries());payload.consent=data.get("consent")==="on";payload.contact_public=data.get("contact_public")==="on";payload.turnstile_token=document.querySelector('[name="cf-turnstile-response"]')?.value||"";const button=form.querySelector('button[type="submit"]');button.disabled=true;status.textContent="Отправляем на модерацию…";try{const r=await fetch("/api/services",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(payload)}),result=await r.json();if(!r.ok)throw Error(result.message||(result.error==="authentication_required"?"Войдите через Telegram.":"Не удалось отправить. Проверьте поля и попробуйте ещё раз."));form.reset();status.textContent="Запись отправлена на модерацию. Она появится после публикации.";}catch(e){status.textContent=e.message;}finally{button.disabled=false;}});
- filterCategories();load();
+ setMode(mode);filterCategories();load();
 })();
 </script>
