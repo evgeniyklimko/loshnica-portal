@@ -5546,9 +5546,9 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
   align-items:center;
   justify-content:center;
   gap:8px;
-  min-height:var(--portal-control-height)!important;
-  padding:10px 16px!important;
-  border-radius:var(--portal-control-radius)!important;
+  min-height:var(--portal-control-height);
+  padding:10px 16px;
+  border-radius:var(--portal-control-radius);
   font-family:inherit;
   font-size:.9rem;
   font-weight:850;
