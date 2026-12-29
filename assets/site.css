@@ -1925,3 +1925,28 @@ html[data-weather="snow"] .submission-submit:after{
 @media(max-width:380px){
   .notifications-page .notifications-hero-art{display:none}
 }
+
+/* Portal footer: compact, useful navigation with a clear local identity. */
+.portal-footer{margin-top:42px;padding:34px 0 calc(18px + env(safe-area-inset-bottom));border-top:1px solid rgba(104,123,97,.18);background:linear-gradient(145deg,#edf0e7 0%,#f6f3e9 58%,#ece9dd 100%);color:#526453}
+.portal-footer-inner{display:grid;grid-template-columns:minmax(240px,1.5fr) repeat(2,minmax(130px,.7fr));gap:36px;width:min(1120px,calc(100% - 40px));margin:0 auto}
+.footer-brand{max-width:390px}
+.footer-brand-name{display:inline-flex;align-items:baseline;gap:9px;color:#294a3b;font-size:1.28rem;font-weight:950;letter-spacing:-.035em}
+.footer-brand-name span{color:#8b9b80;font-size:.67rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+.footer-brand p{max-width:350px;margin:9px 0 16px;color:#74816f;font-size:.86rem;line-height:1.65}
+.footer-telegram-link{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid rgba(82,116,82,.2);border-radius:999px;background:rgba(255,255,249,.65);color:#55734f;font-size:.8rem;font-weight:900;box-shadow:2px 3px 8px rgba(48,59,48,.05)}
+.footer-telegram-link span{font-size:1rem}
+.footer-nav-group{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.footer-nav-group strong{margin:2px 0 5px;color:#405342;font-size:.78rem;font-weight:950;letter-spacing:.08em;text-transform:uppercase}
+.footer-nav-group a{color:#71806d;font-size:.84rem;font-weight:700;text-underline-offset:3px}
+.footer-nav-group a:hover{color:#426a4f;text-decoration:underline}
+.portal-footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(1120px,calc(100% - 40px));margin:27px auto 0;padding-top:15px;border-top:1px solid rgba(104,123,97,.14);color:#899381}
+.portal-footer-bottom>small{font-size:.7rem}
+.portal-footer-bottom .weather-credit{margin:0}
+.portal-footer-bottom .weather-credit a{color:#71866a;text-underline-offset:2px}
+@media(max-width:680px){
+  .portal-footer{margin-top:28px;padding-top:27px}
+  .portal-footer-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 18px;width:calc(100% - 32px)}
+  .footer-brand{grid-column:1/-1;max-width:520px}
+  .footer-nav-group{gap:8px}
+  .portal-footer-bottom{align-items:flex-start;flex-direction:column;width:calc(100% - 32px);gap:7px;margin-top:22px}
+}
