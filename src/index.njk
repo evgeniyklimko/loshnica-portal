@@ -1,38 +1,104 @@
 ---
 layout: layout.njk
-title: Жизнь рядом
+title: Главная
 description: Местные новости, события, объявления и истории людей. Всё важное о жизни Лошницы.
 permalink: /
 ---
-<div class="wrap">
-<section class="hero hero-home">
-  <div class="hero-copy">
-    <p class="eyebrow">СВОИ НОВОСТИ · ПОЛЕЗНОЕ · ИСТОРИИ</p>
-    <h1>Лошница.<br><em>Жизнь рядом.</em></h1>
-    <p class="lead">Всё, чем живёт наш агрогородок: новости соседей, полезные объявления, встречи и истории знакомых мест.</p>
-    <div class="actions"><a class="btn" href="/news/">Смотреть новости</a><a class="btn ghost" href="/community/#submit-form">Добавить новость</a></div>
-    <div class="hero-note"><span class="hero-note-dot"></span>Местный портал для жителей и друзей Лошницы</div>
-  </div>
-  <div class="hero-art hero-landscape"><img src="/assets/loshnica-landscape.svg" alt="Авторская иллюстрация сельского пейзажа Лошницы: дома, зелёные поля и дорога"><span class="hero-stamp">НАШ ДОМ · НАША ИСТОРИЯ</span></div>
-</section>
-<section class="section">
-  <p class="eyebrow">ПОРТАЛ ДЛЯ СВОИХ</p><h2>Всё важное о жизни вокруг</h2>
-  <div class="cards">
-    <a class="card category-card" href="/news/"><span class="symbol"><img src="/assets/icons/news.svg" alt="" width="24" height="24" loading="lazy"></span><b>Новости Лошницы</b><p>Что происходит сегодня и что действительно важно жителям.</p></a>
-    <a class="card category-card" href="/history/"><span class="symbol"><img src="/assets/icons/history.svg" alt="" width="24" height="24" loading="lazy"></span><b>История и память</b><p>Люди, места и события, из которых складывается история края.</p></a>
-    <a class="card category-card" href="/announcements/"><span class="symbol"><img src="/assets/icons/announcement.svg" alt="" width="24" height="24" loading="lazy"></span><b>Объявления</b><p>Полезная информация, предложения и поиск нужного.</p></a>
-  </div>
-</section>
-<section class="section">
-  <div class="section-title"><div><p class="eyebrow">СВЕЖЕЕ НА ПОРТАЛЕ</p><h2>Последние публикации</h2></div><a href="/news/">Все материалы →</a></div>
-  {% set posts = collections.posts %}
-  {% if posts.length %}<div class="cards">{% for post in posts %}<a class="card" href="{{ post.url }}">{% if post.data.image %}<img class="card-image" src="{{ post.data.image }}" alt="{{ post.data.image_alt or post.data.title }}">{% endif %}<div class="card-content"><small>{{ post.date | date("dd.LL.yyyy", "Europe/Minsk") }} · {{ post.data.category or "Материал" }}</small><b>{{ post.data.title }}</b><p>{{ post.data.description }}</p></div></a>{% endfor %}</div>{% else %}<div class="empty">Новые материалы появятся здесь после подготовки редакцией.</div>{% endif %}
-</section>
-<section class="section">
-  <div class="cards">
-    <a class="card category-card" href="/directory/"><span class="symbol"><img src="/assets/icons/compass.svg" alt="" width="24" height="24" loading="lazy"></span><b>Справочник</b><p>Контакты и полезные адреса рядом.</p></a>
-    <a class="card category-card" href="/jobs/"><span class="symbol"><img src="/assets/icons/handshake.svg" alt="" width="24" height="24" loading="lazy"></span><b>Работа и услуги</b><p>Вакансии, предложения и местные мастера.</p></a>
-    <a class="card category-card" href="/rides/"><span class="symbol"><img src="/assets/icons/car.svg" alt="" width="24" height="24" loading="lazy"></span><b>Попутчики</b><p>Найти поездку, предложить свободные места и договориться в личном чате.</p></a>
-  </div>
-</section>
+<div class="dashboard-wrap">
+  <section class="dashboard-welcome">
+    <div>
+      <p class="eyebrow">ЛОШНИЦА · ЖИЗНЬ РЯДОМ</p>
+      <h1>Добро пожаловать домой<span> ☀</span></h1>
+      <p class="dashboard-lead">Всё, чем живёт наш агрогородок: новости соседей, полезные объявления, встречи и истории знакомых мест.</p>
+    </div>
+    <a class="welcome-action" href="/community/#submit-form"><span>+</span><span><b>Поделиться новостью</b><small>Расскажите, что происходит рядом</small></span></a>
+  </section>
+
+  {% set newsCount = collections.newsPosts | length %}
+  {% set historyCount = collections.historyPosts | length %}
+  {% set announcementCount = collections.announcements | length %}
+  {% set jobsCount = collections.jobs | length %}
+  {% set directoryCount = collections.directory | length %}
+  {% set peopleCount = collections.peoplePosts | length %}
+  {% set totalCount = collections.posts | length + announcementCount + jobsCount + directoryCount %}
+  <section class="kpi-grid" aria-label="Портал в цифрах">
+    <a class="kpi-card kpi-peach" href="/news/"><span class="kpi-icon"><img src="/assets/icons/news.svg" alt=""></span><span class="kpi-label">Публикации</span><strong>{{ collections.posts | length }}</strong><small>новости, истории и люди</small><span class="kpi-trend">Открыть ленту ↗</span></a>
+    <a class="kpi-card kpi-sage" href="/announcements/"><span class="kpi-icon"><img src="/assets/icons/announcement.svg" alt=""></span><span class="kpi-label">Объявления</span><strong>{{ announcementCount }}</strong><small>полезное от редакции</small><span class="kpi-trend">Все объявления ↗</span></a>
+    <a class="kpi-card kpi-blue" href="/jobs/"><span class="kpi-icon"><img src="/assets/icons/handshake.svg" alt=""></span><span class="kpi-label">Работа и услуги</span><strong>{{ jobsCount }}</strong><small>местные предложения</small><span class="kpi-trend">Посмотреть ↗</span></a>
+    <a class="kpi-card kpi-lilac" href="/directory/"><span class="kpi-icon"><img src="/assets/icons/compass.svg" alt=""></span><span class="kpi-label">Справочник</span><strong>{{ directoryCount }}</strong><small>места и контакты</small><span class="kpi-trend">Найти рядом ↗</span></a>
+  </section>
+
+  <section class="analytics-grid" aria-label="Аналитика портала">
+    <article class="clay-panel activity-chart-panel">
+      <div class="panel-heading"><div><p class="eyebrow">КАРТА АКТИВНОСТИ</p><h2>Что есть на портале</h2></div><span class="panel-chip">Материалы редакции</span></div>
+      <div class="bar-chart" id="portal-bar-chart">
+        <div class="bar-row" data-value="{{ newsCount }}"><span>Новости</span><div class="bar-track"><i></i></div><b>{{ newsCount }}</b></div>
+        <div class="bar-row" data-value="{{ historyCount }}"><span>История</span><div class="bar-track"><i></i></div><b>{{ historyCount }}</b></div>
+        <div class="bar-row" data-value="{{ peopleCount }}"><span>Люди</span><div class="bar-track"><i></i></div><b>{{ peopleCount }}</b></div>
+        <div class="bar-row" data-value="{{ announcementCount }}"><span>Объявления</span><div class="bar-track"><i></i></div><b>{{ announcementCount }}</b></div>
+        <div class="bar-row" data-value="{{ jobsCount }}"><span>Работа и услуги</span><div class="bar-track"><i></i></div><b>{{ jobsCount }}</b></div>
+        <div class="bar-row" data-value="{{ directoryCount }}"><span>Справочник</span><div class="bar-track"><i></i></div><b>{{ directoryCount }}</b></div>
+      </div>
+      <p class="chart-footnote">Счётчики показывают материалы в разделах. Данные обновляются вместе с содержимым сайта.</p>
+    </article>
+    <article class="clay-panel distribution-panel">
+      <div class="panel-heading"><div><p class="eyebrow">СТРУКТУРА</p><h2>Разделы Лошницы</h2></div></div>
+      <div class="donut-wrap"><div class="donut-chart" id="portal-donut" data-values="{{ newsCount }},{{ historyCount }},{{ peopleCount }},{{ announcementCount }},{{ jobsCount }},{{ directoryCount }}"><div><strong>{{ totalCount }}</strong><small>материалов</small></div></div></div>
+      <div class="donut-legend">
+        <span><i class="legend-peach"></i>Новости и люди</span><span><i class="legend-sage"></i>Объявления</span><span><i class="legend-blue"></i>История и справочник</span><span><i class="legend-lilac"></i>Работа и услуги</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="lower-grid">
+    <article class="clay-panel latest-panel">
+      <div class="panel-heading"><div><p class="eyebrow">СВЕЖЕЕ</p><h2>Последние публикации</h2></div><a class="panel-link" href="/news/">Все материалы ↗</a></div>
+      <div class="latest-list">
+        {% for post in collections.latestPosts %}
+        <a class="latest-item" href="{{ post.url }}">
+          {% if post.data.image %}<img src="{{ post.data.image }}" alt="" loading="lazy">{% else %}<span class="latest-placeholder">Л</span>{% endif %}
+          <span class="latest-copy"><small>{{ post.data.category or "Материал" }} · {{ post.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ post.data.title }}</b><em>{{ post.data.description }}</em></span>
+          <span class="latest-arrow">↗</span>
+        </a>
+        {% else %}<p class="empty">Новые материалы появятся здесь после подготовки редакцией.</p>{% endfor %}
+      </div>
+    </article>
+    <aside class="recommendation-card">
+      <span class="recommendation-orbit" aria-hidden="true">✦</span>
+      <p class="eyebrow">ПОДБОРКА ДЛЯ ВАС</p>
+      <h2>Лошница складывается из историй людей</h2>
+      <p>Загляните в историю места, узнайте знакомые фамилии или поделитесь семейным воспоминанием.</p>
+      <a href="/history/">Открыть истории <span>→</span></a>
+      <div class="recommendation-art" aria-hidden="true"><img src="/assets/loshnica-landscape.svg" alt=""></div>
+    </aside>
+  </section>
+
+  <section class="bottom-banner">
+    <div><p class="eyebrow">ЕСТЬ ЧЕМ ПОДЕЛИТЬСЯ?</p><h2>Ваша новость может быть важна соседям.</h2><p>События, находки, полезные объявления и добрые истории Лошницы.</p></div>
+    <a href="/community/#submit-form">Добавить материал <span>↗</span></a>
+  </section>
 </div>
+<script>
+(() => {
+  const rows = [...document.querySelectorAll(".bar-row")];
+  const max = Math.max(1, ...rows.map(row => Number(row.dataset.value || 0)));
+  rows.forEach((row, index) => {
+    const bar = row.querySelector(".bar-track i");
+    if (bar) bar.style.width = (Number(row.dataset.value || 0) / max * 100) + "%";
+    if (bar) bar.dataset.tone = String(index % 5);
+  });
+  const donut = document.getElementById("portal-donut");
+  if (donut) {
+    const values = donut.dataset.values.split(",").map(value => Math.max(0, Number(value) || 0));
+    const total = values.reduce((sum, value) => sum + value, 0);
+    const colors = ["#e8bfa9", "#cbd8c5", "#c5dbe0", "#d9d0e8", "#efdfb4", "#d9c9b9"];
+    let cursor = 0;
+    const stops = values.map((value, index) => {
+      const start = cursor;
+      cursor += total ? value / total * 100 : 0;
+      return colors[index] + " " + start + "% " + cursor + "%";
+    });
+    donut.style.background = total ? "conic-gradient(" + stops.join(",") + ")" : "conic-gradient(#e7e2d8 0 100%)";
+  }
+})();
+</script>

@@ -1,4 +1,5 @@
 module.exports = function (eleventyConfig) {
+  eleventyConfig.addFilter("json", value => JSON.stringify(value));
   eleventyConfig.addFilter("date", (value, format = "dd.LL.yyyy", timeZone = "Europe/Minsk") => {
     if (value === undefined || value === null || value === "") return "";
     const date = value instanceof Date ? value : new Date(value);
@@ -17,6 +18,16 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("robots.txt");
   eleventyConfig.addPassthroughCopy({ "src/sw.js": "sw.js" });
   eleventyConfig.addPassthroughCopy({ "src/manifest.webmanifest": "manifest.webmanifest" });
+  eleventyConfig.addCollection("searchable", api => api.getAll()
+    .filter(item => item.data && item.data.title && item.url && item.url !== "/search/")
+    .map(item => ({
+      title: item.data.title,
+      description: item.data.description || "",
+      category: item.data.category || item.data.kind || "Материал",
+      url: item.url
+    }))
+  );
+  eleventyConfig.addCollection("latestPosts", api => api.getFilteredByGlob("src/posts/*.md").sort((a,b) => b.date - a.date).slice(0, 4));
   eleventyConfig.addCollection("posts", api =>
     api.getFilteredByGlob("src/posts/*.md").sort((a,b) => b.date - a.date)
   );
