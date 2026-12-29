@@ -1,14 +1,159 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#173c31"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Моя Лошница"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>{{ title or "Лошница" }} · Жизнь рядом</title><meta name="description" content="{{ description or 'Местные новости, события, объявления и истории людей. Всё важное о жизни Лошницы.' }}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/weather.js" defer></script><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/assets/app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"></head>
-<body><a class="skip-link" href="#main-content">Перейти к содержимому</a><header class="header"><div class="wrap head"><a class="brand" href="/" aria-label="Лошница, мой дом"><span class="brand-title">Лошница</span><span class="brand-tagline">Мой дом</span></a><span class="weather-temp" id="weather-widget" hidden aria-live="polite" aria-label="Температура в Лошнице"><strong data-weather-temperature>—°</strong><span class="weather-condition-icon" data-weather-icon aria-hidden="true">☁</span></span><nav class="nav-tiles nav-primary" aria-label="Основная навигация">
-<a class="nav-tile" href="/" aria-label="Главная"><span class="nav-tile-icon"><img src="/assets/icons/home.svg" alt="" width="24" height="24" aria-hidden="true"></span><span class="nav-tile-label">Главная</span></a>
-<a class="nav-tile" href="/news/" aria-label="Новости"><span class="nav-tile-icon"><img src="/assets/icons/news.svg" alt="" width="24" height="24" aria-hidden="true"></span><span class="nav-tile-label">Новости</span></a>
-<a class="nav-tile" href="/rides/" id="rides-nav-link" aria-label="Поездки"><span class="nav-tile-icon"><img src="/assets/icons/car.svg" alt="" width="24" height="24" aria-hidden="true"></span><span class="nav-tile-label">Поездки</span></a>
-<a class="nav-tile" href="/announcements/" aria-label="Объявления"><span class="nav-tile-icon"><img src="/assets/icons/announcement.svg" alt="" width="24" height="24" aria-hidden="true"></span><span class="nav-tile-label">Объявления</span></a>
-<details class="nav-more">
-<summary class="nav-tile" aria-label="Дополнительные разделы"><span class="nav-tile-icon"><img src="/assets/icons/menu.svg" alt="" width="24" height="24" aria-hidden="true"></span><span class="nav-tile-label">Ещё</span></summary>
-<div class="nav-more-menu" aria-label="Дополнительные разделы">
-<a href="/community/">Добавить новость</a><a href="/history/">История</a><a href="/people/">Люди</a><a href="/jobs/">Работа и услуги</a><a href="/directory/">Справочник</a><a href="/notifications/" id="notifications-nav-link">Уведомления</a><a href="/account/">Личный кабинет</a>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9e7df">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Моя Лошница">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>{{ title or "Лошница" }} · Жизнь рядом</title>
+<meta name="description" content="{{ description or 'Местные новости, события, объявления и истории людей. Всё важное о жизни Лошницы.' }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/weather.js" defer></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Перейти к содержимому</a>
+<div class="app-shell">
+  <aside class="sidebar" id="site-sidebar" aria-label="Боковая навигация">
+    <div class="sidebar-top">
+      <a class="sidebar-brand" href="/" aria-label="Лошница, мой дом">
+        <img src="/assets/app-icon.svg" alt="" width="48" height="48">
+        <span><strong>Лошница</strong><small>Мой дом</small></span>
+      </a>
+      <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Закрыть меню">×</button>
+    </div>
+    <div class="sidebar-caption">ВАШ МЕСТНЫЙ ПОРТАЛ</div>
+    <nav class="sidebar-nav" aria-label="Основная навигация">
+      <a class="sidebar-link" href="/" aria-label="Главная"><span class="sidebar-icon"><img src="/assets/icons/home.svg" alt=""></span><span>Главная</span></a>
+      <a class="sidebar-link" href="/news/"><span class="sidebar-icon"><img src="/assets/icons/news.svg" alt=""></span><span>Новости</span></a>
+      <a class="sidebar-link" href="/announcements/"><span class="sidebar-icon"><img src="/assets/icons/announcement.svg" alt=""></span><span>Объявления</span></a>
+      <a class="sidebar-link" href="/rides/" id="rides-nav-link"><span class="sidebar-icon"><img src="/assets/icons/car.svg" alt=""></span><span>Поездки</span></a>
+      <div class="sidebar-divider"></div>
+      <span class="sidebar-section-label">МЕСТА И ЛЮДИ</span>
+      <a class="sidebar-link" href="/history/"><span class="sidebar-icon"><img src="/assets/icons/history.svg" alt=""></span><span>История</span></a>
+      <a class="sidebar-link" href="/people/"><span class="sidebar-icon"><img src="/assets/icons/people.svg" alt=""></span><span>Люди</span></a>
+      <a class="sidebar-link" href="/directory/"><span class="sidebar-icon"><img src="/assets/icons/compass.svg" alt=""></span><span>Справочник</span></a>
+      <a class="sidebar-link" href="/jobs/"><span class="sidebar-icon"><img src="/assets/icons/handshake.svg" alt=""></span><span>Работа и услуги</span></a>
+      <div class="sidebar-divider"></div>
+      <span class="sidebar-section-label">СООБЩЕСТВО</span>
+      <a class="sidebar-link" href="/community/"><span class="sidebar-icon"><img src="/assets/icons/people.svg" alt=""></span><span>Добавить новость</span></a>
+      <a class="sidebar-link" href="/notifications/" id="notifications-nav-link"><span class="sidebar-icon"><img src="/assets/icons/bell.svg" alt=""></span><span>Уведомления</span></a>
+      <a class="sidebar-link" href="/account/"><span class="sidebar-icon"><img src="/assets/icons/user.svg" alt=""></span><span>Личный кабинет</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <span class="sidebar-status-dot"></span>
+      <div><strong>Лошница на связи</strong><small>Новости и полезное рядом</small></div>
+      <a class="sidebar-promo-link" href="/community/#submit-form" aria-label="Добавить новость">+</a>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Закрыть меню" tabindex="-1"></button>
+  <div class="portal-main-column">
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="site-sidebar" aria-expanded="false" aria-label="Открыть меню">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="topbar-heading"><span>ПОРТАЛ ДЛЯ СВОИХ</span><strong>{{ title or "Лошница" }}</strong></div>
+      <form class="global-search" action="/search/" method="get" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="search" name="q" placeholder="Найти новости, места, услуги…" aria-label="Поиск по сайту">
+        <kbd>↵</kbd>
+      </form>
+      <span class="weather-temp" id="weather-widget" hidden aria-live="polite" aria-label="Температура в Лошнице"><strong data-weather-temperature>—°</strong><span class="weather-condition-icon" data-weather-icon aria-hidden="true">☁</span></span>
+      <a class="topbar-add" href="/community/#submit-form"><span>+</span><b>Добавить новость</b></a>
+      <a class="topbar-account" href="/account/" aria-label="Личный кабинет"><img src="/assets/icons/user.svg" alt=""></a>
+    </header>
+    <main id="main-content" class="main-content">{{ content | safe }}</main>
+    <footer class="portal-footer">
+      <div class="footer-brand"><b>Лошница · Жизнь рядом</b><span>Местный портал для жителей и друзей агрогородка.</span></div>
+      <small class="weather-credit">Погода: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>
+      <a href="https://t.me/loshnica">Наш Telegram</a>
+    </footer>
+  </div>
 </div>
-</details>
-</nav></div></header><script>(()=>{const path=location.pathname.replace(/\/{2,}/g,"/");document.querySelectorAll(".nav-tiles a").forEach(link=>{const target=new URL(link.href,location.origin).pathname;if(path===target||(target!=="/"&&path.startsWith(target)))link.setAttribute("aria-current","page");});const more=document.querySelector(".nav-more");if(more?.querySelector('a[aria-current="page"]'))more.querySelector("summary")?.setAttribute("aria-current","page");document.addEventListener("keydown",event=>{if(event.key==="Escape")document.querySelectorAll(".nav-more[open]").forEach(menu=>menu.removeAttribute("open"));});document.addEventListener("click",event=>{document.querySelectorAll(".nav-more[open]").forEach(menu=>{if(!menu.contains(event.target))menu.removeAttribute("open");});});})();</script><script>(()=>{const link=document.getElementById("rides-nav-link");if(!link)return;let badge=null;let running=false;const refresh=async()=>{if(running||document.visibilityState==="hidden")return;running=true;try{const response=await fetch("/api/rides/summary",{credentials:"same-origin",cache:"no-store"});if(!response.ok){if(response.status===401&&badge){badge.remove();badge=null;}return;}const data=await response.json();const total=Number(data.pending_incoming||0)+Number(data.unread_messages||0);if(total>0){if(!badge){badge=document.createElement("span");badge.className="nav-alert-count";badge.setAttribute("aria-live","polite");link.append(badge);}badge.textContent=String(total>99?"99+":total);badge.setAttribute("aria-label","Новые отклики и сообщения: "+total);}else if(badge){badge.remove();badge=null;}}catch{}finally{running=false;}};refresh();window.setInterval(refresh,30000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh();});})();</script><script>(()=>{const link=document.getElementById("notifications-nav-link");if(!link)return;let badge=null;let running=false;const refresh=async()=>{if(running||document.visibilityState==="hidden")return;running=true;try{const response=await fetch("/api/notifications?limit=1",{credentials:"same-origin",cache:"no-store"});if(!response.ok){if(response.status===401&&badge){badge.remove();badge=null;}return;}const data=await response.json();const total=Number(data.unread||0);if(total>0){if(!badge){badge=document.createElement("span");badge.className="nav-alert-count";badge.setAttribute("aria-live","polite");link.append(badge);}badge.textContent=String(total>99?"99+":total);badge.setAttribute("aria-label","Непрочитанные уведомления: "+total);}else if(badge){badge.remove();badge=null;}}catch{}finally{running=false;}};refresh();window.setInterval(refresh,30000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh();});})();</script><main id="main-content">{{ content | safe }}</main><footer><div class="wrap foot"><b>Лошница · Жизнь рядом</b><span>Местный портал о жизни агрогородка и близких ему деревень.</span><small class="weather-credit">Погода: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · данные адаптированы · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small><a href="https://t.me/loshnica">Наш Telegram</a></div></footer><script>if ("serviceWorker" in navigator && location.protocol === "https:") { window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {})); }</script></body></html>
+<script>
+(() => {
+  const path = location.pathname.replace(/\/{2,}/g, "/");
+  document.querySelectorAll(".sidebar-link").forEach(link => {
+    const target = new URL(link.href, location.origin).pathname;
+    if (path === target || (target !== "/" && path.startsWith(target))) link.setAttribute("aria-current", "page");
+  });
+  const sidebar = document.getElementById("site-sidebar");
+  const toggle = document.getElementById("sidebar-toggle");
+  const close = document.getElementById("sidebar-close");
+  const backdrop = document.getElementById("sidebar-backdrop");
+  const setOpen = open => {
+    document.body.classList.toggle("sidebar-open", open);
+    toggle?.setAttribute("aria-expanded", String(open));
+    if (open) close?.focus();
+    else toggle?.focus();
+  };
+  toggle?.addEventListener("click", () => setOpen(true));
+  close?.addEventListener("click", () => setOpen(false));
+  backdrop?.addEventListener("click", () => setOpen(false));
+  sidebar?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && document.body.classList.contains("sidebar-open")) setOpen(false); });
+})();
+</script>
+<script>
+(() => {
+  const link = document.getElementById("rides-nav-link");
+  if (!link) return;
+  let badge = null, running = false;
+  const refresh = async () => {
+    if (running || document.visibilityState === "hidden") return;
+    running = true;
+    try {
+      const response = await fetch("/api/rides/summary", { credentials: "same-origin", cache: "no-store" });
+      if (!response.ok) { if (response.status === 401 && badge) { badge.remove(); badge = null; } return; }
+      const data = await response.json();
+      const total = Number(data.pending_incoming || 0) + Number(data.unread_messages || 0);
+      if (total > 0) {
+        if (!badge) { badge = document.createElement("span"); badge.className = "nav-alert-count"; badge.setAttribute("aria-live", "polite"); link.append(badge); }
+        badge.textContent = String(total > 99 ? "99+" : total);
+        badge.setAttribute("aria-label", "Новые отклики и сообщения: " + total);
+      } else if (badge) { badge.remove(); badge = null; }
+    } catch {} finally { running = false; }
+  };
+  refresh(); window.setInterval(refresh, 30000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+})();
+</script>
+<script>
+(() => {
+  const link = document.getElementById("notifications-nav-link");
+  if (!link) return;
+  let badge = null, running = false;
+  const refresh = async () => {
+    if (running || document.visibilityState === "hidden") return;
+    running = true;
+    try {
+      const response = await fetch("/api/notifications?limit=1", { credentials: "same-origin", cache: "no-store" });
+      if (!response.ok) { if (response.status === 401 && badge) { badge.remove(); badge = null; } return; }
+      const data = await response.json();
+      const total = Number(data.unread || 0);
+      if (total > 0) {
+        if (!badge) { badge = document.createElement("span"); badge.className = "nav-alert-count"; badge.setAttribute("aria-live", "polite"); link.append(badge); }
+        badge.textContent = String(total > 99 ? "99+" : total);
+        badge.setAttribute("aria-label", "Непрочитанные уведомления: " + total);
+      } else if (badge) { badge.remove(); badge = null; }
+    } catch {} finally { running = false; }
+  };
+  refresh(); window.setInterval(refresh, 30000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}));
+}
+</script>
+</body>
+</html>
