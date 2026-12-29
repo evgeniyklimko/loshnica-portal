@@ -12,7 +12,7 @@ const demoPhotos = {
 module.exports = {
   layout: "post.njk",
   eleventyComputed: {
-    permalink: data => `/news/${data.page.fileSlug}/index.html`,
+    permalink: data => data.isProductionBuild && String(data.page.fileSlug || "").startsWith("demo-") ? false : `/news/${data.page.fileSlug}/index.html`,
     image: data => demoPhotos[data.page.fileSlug]?.image,
     image_alt: data => demoPhotos[data.page.fileSlug]?.image_alt,
     image_credit: data => demoPhotos[data.page.fileSlug]?.image_credit,
