@@ -1,0 +1,127 @@
+---
+layout: layout.njk
+title: Услуги мастеров
+description: Найдите местного специалиста или предложите свои услуги жителям Лошницы.
+permalink: /services/index.html
+---
+<div class="wrap page services-page">
+  <section class="services-hero" aria-labelledby="services-title">
+    <div class="services-hero-copy">
+      <p class="eyebrow">СВОИ ЛЮДИ · УМЕЛЫЕ РУКИ</p>
+      <h1 id="services-title">Услуги мастеров</h1>
+      <p class="lead">Нужен специалист или сами умеете помогать другим? Здесь жители Лошницы смогут найти друг друга.</p>
+      <div class="services-hero-actions" role="group" aria-label="Выберите задачу">
+        <button class="btn" type="button" data-service-mode="seeker" aria-pressed="true">Найти мастера</button>
+        <button class="btn ghost" type="button" data-service-mode="provider" aria-pressed="false">Предложить услуги</button>
+      </div>
+    </div>
+    <div class="services-hero-art" aria-hidden="true">
+      <svg viewBox="0 0 360 260" role="img" xmlns="http://www.w3.org/2000/svg">
+        <rect x="34" y="58" width="292" height="166" rx="25" fill="#e1eadb"/>
+        <path d="M75 132 180 53l105 79v73H75z" fill="#fff9eb" stroke="#718a70" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M145 205v-63h70v63" fill="#c6d6bd" stroke="#718a70" stroke-width="5"/>
+        <path d="m108 111 72-53 72 53" fill="none" stroke="#a77c51" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="92" cy="72" r="25" fill="#f3d9a8"/>
+        <path d="M81 72h22M92 61v22" stroke="#8a6c45" stroke-width="5" stroke-linecap="round"/>
+        <path d="m270 48 20 20m-20 0 20-20" stroke="#799276" stroke-width="7" stroke-linecap="round"/>
+        <path d="M47 221h266" stroke="#a5b69a" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="300" cy="165" r="17" fill="#e8c28e"/><path d="M292 165h16m-8-8v16" stroke="#fff9eb" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="services-discovery" aria-labelledby="services-discovery-title">
+    <div class="services-section-heading">
+      <div><p class="eyebrow">ВЫБЕРИТЕ НАПРАВЛЕНИЕ</p><h2 id="services-discovery-title">Какую помощь ищете?</h2></div>
+      <span class="services-category-count">12 направлений</span>
+    </div>
+    <label class="services-search-label" for="services-category-search">Найти категорию или специальность</label>
+    <input id="services-category-search" class="services-search" type="search" placeholder="Например, электрик, няня, покос травы…" autocomplete="off">
+    <div class="services-category-grid" id="services-category-grid">
+      <button class="services-category-card" type="button" data-category="Дом и бытовой ремонт" data-terms="мелкий ремонт сборка мебели двери окна отделка плитка штукатурка покраска плотник">
+        <span class="services-category-icon">🔨</span><span class="services-category-title">Дом и бытовой ремонт</span><span class="services-category-examples">Мебель · двери · отделка</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Электрика и сантехника" data-terms="электрик освещение розетки проводка сантехник отопление водоснабжение канализация">
+        <span class="services-category-icon">🔧</span><span class="services-category-title">Электрика и сантехника</span><span class="services-category-examples">Электрик · сантехник · отопление</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Строительство и участок" data-terms="строительство кровля забор сварка земляные работы колодцы благоустройство покос травы обрезка деревьев уборка снега">
+        <span class="services-category-icon">🌿</span><span class="services-category-title">Строительство и участок</span><span class="services-category-examples">Заборы · покос · благоустройство</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Автомобили и техника" data-terms="автослесарь диагностика шиномонтаж автоэлектрик ремонт бытовой техники телефонов компьютеров">
+        <span class="services-category-icon">🚗</span><span class="services-category-title">Автомобили и техника</span><span class="services-category-examples">Авто · бытовая техника · гаджеты</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Уборка и помощь по дому" data-terms="уборка мытье окон стирка глажка хозяйство поручения доставка продуктов">
+        <span class="services-category-icon">🧹</span><span class="services-category-title">Уборка и помощь по дому</span><span class="services-category-examples">Уборка · окна · поручения</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Красота и уход" data-terms="парикмахер маникюр педикюр визаж косметика массаж">
+        <span class="services-category-icon">✂️</span><span class="services-category-title">Красота и уход</span><span class="services-category-examples">Парикмахер · маникюр · визаж</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Обучение и занятия" data-terms="репетитор языки музыка подготовка к школе компьютерная грамотность спорт">
+        <span class="services-category-icon">📚</span><span class="services-category-title">Обучение и занятия</span><span class="services-category-examples">Репетитор · музыка · спорт</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Дети, пожилые люди и питомцы" data-terms="няня сопровождение помощь пожилым выгул животных уход передержка груминг">
+        <span class="services-category-icon">🐾</span><span class="services-category-title">Забота о близких и питомцах</span><span class="services-category-examples">Няня · помощь · животные</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Фото, видео и мероприятия" data-terms="фотограф видеограф ведущий музыка праздники торты выпечка">
+        <span class="services-category-icon">📷</span><span class="services-category-title">Фото и мероприятия</span><span class="services-category-examples">Фото · видео · праздники</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Компьютеры и онлайн-помощь" data-terms="компьютер сайты дизайн тексты удаленное администрирование цифровые консультации">
+        <span class="services-category-icon">💻</span><span class="services-category-title">Компьютеры и онлайн-помощь</span><span class="services-category-examples">Настройка · сайты · дизайн</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Документы и профессиональная помощь" data-terms="бухгалтер юрист переводчик кадровая деловая помощь">
+        <span class="services-category-icon">📄</span><span class="services-category-title">Документы и консультации</span><span class="services-category-examples">Бухгалтер · юрист · перевод</span>
+      </button>
+      <button class="services-category-card" type="button" data-category="Перевозка и доставка" data-terms="грузчики перевозки доставка переезд вещи">
+        <span class="services-category-icon">📦</span><span class="services-category-title">Перевозка и доставка</span><span class="services-category-examples">Грузчики · доставка · переезд</span>
+      </button>
+    </div>
+    <p id="services-no-categories" class="empty" hidden>По вашему запросу ничего не найдено. Попробуйте другое слово.</p>
+    <p class="services-note" id="services-mode-note">Выберите направление, чтобы найти подходящего мастера. Каталог и формы публикации будут подключены после настройки отдельного API услуг.</p>
+  </section>
+  <section class="services-how">
+    <h2>Два простых пути</h2>
+    <div class="services-how-grid">
+      <article><span>🙋</span><h3>Ищу мастера</h3><p>Опишите, какая помощь нужна, где и когда. Местные специалисты смогут откликнуться.</p></article>
+      <article><span>🧰</span><h3>Предлагаю услуги</h3><p>Расскажите о своей специализации, опыте, условиях и покажите примеры работ.</p></article>
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+  const search = document.getElementById("services-category-search");
+  const cards = [...document.querySelectorAll(".services-category-card")];
+  const empty = document.getElementById("services-no-categories");
+  const note = document.getElementById("services-mode-note");
+  const modes = [...document.querySelectorAll("[data-service-mode]")];
+  let mode = "seeker";
+  let selected = null;
+  const render = () => {
+    const q = search.value.trim().toLocaleLowerCase("ru");
+    let count = 0;
+    cards.forEach(card => {
+      const match = !q || (card.dataset.category + " " + card.dataset.terms).toLocaleLowerCase("ru").includes(q);
+      card.hidden = !match;
+      if (match) count++;
+    });
+    empty.hidden = count !== 0;
+  };
+  modes.forEach(button => button.addEventListener("click", () => {
+    mode = button.dataset.serviceMode;
+    modes.forEach(item => {
+      const active = item === button;
+      item.setAttribute("aria-pressed", String(active));
+      item.classList.toggle("ghost", !active);
+    });
+    note.textContent = mode === "seeker"
+      ? "Выберите направление, чтобы найти мастера. Каталог и форма запроса будут подключены после настройки отдельного API услуг."
+      : "Выберите направление, чтобы рассказать о своих услугах. Профиль мастера и форма публикации будут подключены после настройки отдельного API услуг.";
+  }));
+  cards.forEach(card => card.addEventListener("click", () => {
+    cards.forEach(item => item.classList.toggle("is-selected", item === card));
+    selected = card.dataset.category;
+    note.textContent = (mode === "seeker" ? "Вы выбрали направление: " : "Вы предлагаете услуги в направлении: ") + selected + ". Следующий этап — подключение каталога и формы.";
+  }));
+  search.addEventListener("input", render);
+  render();
+})();
+</script>
