@@ -104,21 +104,6 @@
 
 
 /* Branded app launch screen */
-.app-splash{display:none;position:fixed;inset:0;z-index:10000;overflow:hidden;background:#183c30;color:#fff;place-items:center;isolation:isolate;opacity:1;transition:opacity .6s ease,visibility .6s ease;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 22px env(safe-area-inset-bottom)}
-.show-app-splash .app-splash{display:grid}
-.app-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-.app-splash-image,.app-splash-shade{position:absolute;inset:0;width:100%;height:100%}
-.app-splash-image{z-index:-2;object-fit:cover;object-position:center 52%;animation:splash-arrive 1.8s ease-out both}
-.app-splash-shade{z-index:-1;background:linear-gradient(180deg,rgba(10,34,26,.05) 12%,rgba(10,34,26,.06) 42%,rgba(8,31,23,.82) 100%)}
-.app-splash-content{width:min(100%,720px);align-self:end;padding:0 0 clamp(58px,12vh,112px);text-align:center;text-shadow:0 2px 18px rgba(0,0,0,.25)}
-.app-splash-kicker{display:block;margin-bottom:14px;font-size:.7rem;font-weight:800;letter-spacing:.22em;color:#e5efdc}
-.app-splash-content h1{margin:0;color:#fff;font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.7rem,9vw,5.6rem);font-weight:600;line-height:1.04;letter-spacing:-.045em}
-.app-splash-caption{display:block;margin-top:16px;font-size:.9rem;font-weight:650;letter-spacing:.18em;text-transform:uppercase;color:#f1e7cf}
-.app-splash-progress{display:block;width:94px;height:3px;margin:34px auto 0;border-radius:10px;background:rgba(255,255,255,.28);overflow:hidden}
-.app-splash-progress i{display:block;width:42%;height:100%;border-radius:10px;background:#fff;animation:splash-progress 1.35s ease-in-out infinite}
-@keyframes splash-progress{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
-@keyframes splash-arrive{from{transform:scale(1.035)}to{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.app-splash,.app-splash-image{transition:none;animation:none}.app-splash-progress i{animation:none;width:100%}}
 
 .account-photo-tools{margin:12px 0 18px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--pale)}.account-photo-tools .field-label{display:block}.account-photo-gallery figure{display:flex;flex-direction:column;gap:6px}.account-photo-gallery .btn{width:100%;padding:8px 10px;font-size:.82rem}
 
@@ -420,12 +405,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{
 .ride-agreement{border-color:#d4dfce;border-radius:18px;background:#f2f4e8}
 .ride-request-form button,.ride-chat-form button,.ride-outcome button{min-height:46px}
 .skip-link{border-radius:14px}
-.app-splash{background:#173c31}
-.app-splash-shade{background:linear-gradient(180deg,#173c3120 15%,#173c31b8 100%)}
-.app-splash-content h1{color:#fffdf0}
-.app-splash-kicker,.app-splash-caption{color:#f3e7c7}
-.app-splash-progress{background:#ffffff55}
-.app-splash-progress i{background:#edc58b}
 hr{border:0;border-top:1px solid var(--line)}
 blockquote{margin:22px 0;padding:16px 20px;border-left:4px solid #9db59a;border-radius:0 16px 16px 0;background:#edf1e6;color:#49624f}
 table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
@@ -2014,4 +1993,99 @@ html[data-weather="snow"] .submission-submit:after{
 }
 @media(max-width:430px){
   .header .head>nav.nav-primary .nav-tile-icon img{width:20px;height:20px}
+}
+
+
+/* Header refinement: lavender accents, larger pictograms and visible labels. */
+.header .head>.weather-temp{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  min-width:54px;
+  min-height:52px;
+  margin:0 8px 0 2px;
+  color:#ad98d0;
+  font-variant-numeric:tabular-nums;
+}
+.header .head>.weather-temp strong{
+  color:#ad98d0;
+  font-size:1.58rem;
+  font-weight:900;
+  line-height:1;
+  letter-spacing:-.045em;
+}
+.header .head>nav.nav-primary .nav-tile-icon{
+  width:38px;
+  height:38px;
+  flex-basis:38px;
+  background:transparent;
+}
+.header .head>nav.nav-primary .nav-tile-icon img{
+  width:34px;
+  height:34px;
+  opacity:1;
+  filter:none;
+}
+.header .head>nav.nav-primary .nav-tile-label{
+  display:block!important;
+  overflow:visible;
+  white-space:normal!important;
+  color:#786b91;
+  font-size:clamp(.58rem,.78vw,.72rem);
+  line-height:1.05;
+  text-align:center;
+}
+.header .head>nav.nav-primary>.nav-tile,
+.header .head>nav.nav-primary>.nav-more>summary.nav-tile{
+  min-height:56px;
+  height:56px;
+  gap:2px;
+  border-color:transparent;
+}
+.header .head>nav.nav-primary>.nav-tile[aria-current="page"],
+.header .head>nav.nav-primary>.nav-more>summary[aria-current="page"]{
+  border-color:#e4dcf0;
+  background:#f4f0fa;
+  color:#786b91;
+}
+.header .head>nav.nav-primary>.nav-tile:hover,
+.header .head>nav.nav-primary>.nav-more>summary:hover,
+.header .head>nav.nav-primary>.nav-more[open]>summary{
+  border-color:#eee8f5;
+  background:#f8f5fc;
+  color:#786b91;
+}
+@media(max-width:760px){
+  .header .head>.weather-temp{min-width:48px;min-height:50px;margin:0 2px}
+  .header .head>.weather-temp strong{font-size:1.42rem}
+  .header .head>nav.nav-primary .nav-tile-icon{
+    width:33px;height:33px;flex-basis:33px;
+  }
+  .header .head>nav.nav-primary .nav-tile-icon img{width:30px;height:30px}
+  .header .head>nav.nav-primary .nav-tile-label{
+    display:block!important;
+    font-size:clamp(6px,1.65vw,8px);
+    line-height:1.05;
+    white-space:normal!important;
+    overflow:visible;
+  }
+  .header .head>nav.nav-primary>.nav-tile,
+  .header .head>nav.nav-primary>.nav-more>summary.nav-tile{
+    min-height:56px;height:56px;padding:2px 0;gap:1px;
+  }
+}
+@media(max-width:430px){
+  .header .head>.weather-temp{min-width:39px;margin:0 1px}
+  .header .head>.weather-temp strong{font-size:1.22rem}
+  .header .head>nav.nav-primary .nav-tile-icon{
+    width:29px;height:29px;flex-basis:29px;
+  }
+  .header .head>nav.nav-primary .nav-tile-icon img{width:27px;height:27px}
+  .header .head>nav.nav-primary .nav-tile-label{
+    display:block!important;
+    font-size:6.2px;
+    line-height:1.05;
+    white-space:normal!important;
+  }
 }
