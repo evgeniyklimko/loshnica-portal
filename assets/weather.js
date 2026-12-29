@@ -35,11 +35,6 @@
     return "cloudy";
   }
 
-  const weatherIcons = {
-    sunny: "☀️", cloudy: "☁️", rain: "🌧️", storm: "⛈️",
-    snow: "❄️", sleet: "🌨️", fog: "🌫️", night: "🌙"
-  };
-
   function applyWeather(kind, value) {
     document.documentElement.dataset.weather = kind;
     document.documentElement.dataset.weatherDay = kind === "night" ? "night" : "day";
@@ -47,7 +42,15 @@
     widget.hidden = false;
     temperature.textContent = formatTemperature(value);
     const icon = widget.querySelector("[data-weather-icon]");
-    if (icon) icon.textContent = weatherIcons[kind] || "☁️";
+    if (icon) {
+      const image = document.createElement("img");
+      image.src = "/assets/weather/" + (["sunny","cloudy","rain","storm","snow","sleet","fog","night"].includes(kind) ? kind : "cloudy") + ".svg";
+      image.alt = "";
+      image.width = 28;
+      image.height = 28;
+      image.decoding = "async";
+      icon.replaceChildren(image);
+    }
     widget.setAttribute("aria-label", "Погода в Лошнице: " + temperature.textContent);
   }
 
