@@ -20,6 +20,15 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addCollection("posts", api =>
     api.getFilteredByGlob("src/posts/*.md").sort((a,b) => b.date - a.date)
   );
+  eleventyConfig.addCollection("newsPosts", api =>
+    api.getFilteredByGlob("src/posts/*.md").filter(item => item.data.category === "Новости").sort((a,b) => b.date - a.date)
+  );
+  eleventyConfig.addCollection("historyPosts", api =>
+    api.getFilteredByGlob("src/posts/*.md").filter(item => item.data.category === "История").sort((a,b) => b.date - a.date)
+  );
+  eleventyConfig.addCollection("peoplePosts", api =>
+    api.getFilteredByGlob("src/posts/*.md").filter(item => item.data.category === "Люди и истории").sort((a,b) => b.date - a.date)
+  );
   eleventyConfig.addCollection("announcements", api =>
     api.getFilteredByGlob("src/announcements/*.md").sort((a,b) => b.date - a.date)
   );
