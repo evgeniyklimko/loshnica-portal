@@ -2550,3 +2550,9 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
 @media(prefers-reduced-motion:reduce){
   .topbar-nav-link{transition:none}
 }
+
+
+/* Prevent the longest Russian nav label from clipping on 320px phones. */
+@media(max-width:360px){
+  .topbar-nav-link{font-size:.56rem;letter-spacing:-.02em}
+}
