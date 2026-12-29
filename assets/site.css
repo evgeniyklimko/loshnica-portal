@@ -2725,7 +2725,7 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
   }
   .topbar-brand{grid-column:1;grid-row:1}
   .topbar>.weather-temp{grid-column:2;grid-row:1;justify-self:start}
-  .topbar-nav{grid-column:1/-1;grid-row:2;justify-content:space-between;margin-left:0}
+  .topbar-nav{grid-column:1/-1;grid-row:2;justify-content:space-between;margin-left:0;width:100%}
 }
 @media(max-width:520px){
   .topbar{gap:7px 9px}
