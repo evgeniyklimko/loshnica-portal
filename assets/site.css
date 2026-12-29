@@ -1094,3 +1094,52 @@ html[data-weather="sleet"] .rides-form-panel:after {
   background:linear-gradient(180deg,#fff 0%,#f8fcff 65%,#e7f0f0 100%);
   box-shadow:0 2px 3px #78949b26;
 }
+
+
+/* Minimal temperature in the header: no provider branding, card or extra copy. */
+.weather-temp{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:52px;min-height:38px;padding:0 5px;color:var(--forest);font-variant-numeric:tabular-nums}
+.weather-temp[hidden]{display:none}
+.weather-temp strong{font-size:1.28rem;font-weight:900;line-height:1;letter-spacing:-.045em}
+@media(max-width:760px){.weather-temp{min-width:44px;min-height:34px}.weather-temp strong{font-size:1.15rem}}
+
+/* Make winter decoration read as a soft, visible snowdrift rather than a thin stripe. */
+html[data-weather="snow"] .card:after,
+html[data-weather="snow"] .community-card:after,
+html[data-weather="snow"] .ride-card:after,
+html[data-weather="snow"] .moderation-card:after,
+html[data-weather="snow"] .account-panel:after,
+html[data-weather="snow"] .submission-form:after,
+html[data-weather="snow"] .rides-intro:after,
+html[data-weather="snow"] .comments-section:after,
+html[data-weather="snow"] .rides-form-panel:after,
+html[data-weather="snow"] .submission-side .card:after,
+html[data-weather="snow"] .owner-job-edit:after,
+html[data-weather="sleet"] .card:after,
+html[data-weather="sleet"] .community-card:after,
+html[data-weather="sleet"] .ride-card:after,
+html[data-weather="sleet"] .moderation-card:after,
+html[data-weather="sleet"] .account-panel:after,
+html[data-weather="sleet"] .submission-form:after,
+html[data-weather="sleet"] .rides-intro:after,
+html[data-weather="sleet"] .comments-section:after,
+html[data-weather="sleet"] .rides-form-panel:after,
+html[data-weather="sleet"] .submission-side .card:after,
+html[data-weather="sleet"] .owner-job-edit:after{
+  content:"";position:absolute;top:-1px;left:0;right:0;height:15px;z-index:4;pointer-events:none;
+  background:
+    radial-gradient(ellipse 20px 10px at 8% 0%,#fff 0 70%,transparent 74%),
+    radial-gradient(ellipse 27px 12px at 27% 0%,#fdfefe 0 70%,transparent 74%),
+    radial-gradient(ellipse 22px 10px at 49% 0%,#fff 0 70%,transparent 74%),
+    radial-gradient(ellipse 30px 12px at 73% 0%,#fdfefe 0 70%,transparent 74%),
+    radial-gradient(ellipse 22px 10px at 94% 0%,#fff 0 70%,transparent 74%),
+    linear-gradient(180deg,#fff 0%,#f7fcff 72%,#dcebf0 100%);
+  background-repeat:no-repeat;background-size:100% 100%;
+  filter:drop-shadow(0 2px 2px #78949b45);
+}
+html[data-weather="snow"] .btn:after,
+html[data-weather="snow"] .ride-choice:after,
+html[data-weather="snow"] .submission-submit:after{
+  height:8px;top:-2px;left:9px;right:9px;border-radius:0 0 10px 10px;
+  background:linear-gradient(180deg,#fff 0%,#f7fcff 75%,#dcebf0 100%);
+  box-shadow:0 2px 3px #78949b55;z-index:4;
+}
