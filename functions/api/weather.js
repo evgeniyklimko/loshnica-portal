@@ -131,7 +131,9 @@ export async function onRequestGet({ request, env = {} }) {
       ? await fetchWeatherApi(env.WEATHERAPI_KEY)
       : await fetchOpenMeteo();
 
-    const response = jsonResponse(data);
+    const response = jsonResponse(data, 200, provider === "weatherapi"
+      ? { "Cache-Control": "public, max-age=0, s-maxage=1800, stale-while-revalidate=900" }
+      : {});
     await cache.put(currentKey, response.clone());
     await cache.put(staleKey, new Response(JSON.stringify(data), {
       headers: {
