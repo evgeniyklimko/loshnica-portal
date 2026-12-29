@@ -147,29 +147,11 @@ permalink: /rides/index.html
   const formStatus = document.getElementById('ride-form-status');
   const rideModeSelect = form.querySelector('[name="mode"]');
   const rideSeatsLabel = document.getElementById('ride-seats-label');
-  const rideChoices = [];
   const rideFormPanel = document.getElementById('ride-form-panel');
   function updateRideFormLabels() {
     rideSeatsLabel.textContent = rideModeSelect.value === 'driver' ? 'Свободных мест в машине' : 'Количество пассажиров';
-    rideChoices.forEach(choice => {
-      const selected = choice.dataset.rideMode === rideModeSelect.value;
-      choice.classList.toggle('is-selected', selected);
-      choice.setAttribute('aria-pressed', String(selected));
-    });
   }
   rideModeSelect.addEventListener('change', updateRideFormLabels);
-  rideChoices.forEach(choice => {
-    choice.addEventListener('click', () => {
-      rideModeSelect.value = choice.dataset.rideMode;
-      updateRideFormLabels();
-      rideFormPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      const heading = rideFormPanel.querySelector('h2');
-      if (heading) {
-        heading.setAttribute('tabindex', '-1');
-        heading.focus({ preventScroll: true });
-      }
-    });
-  });
   updateRideFormLabels();
   const publicList = document.getElementById('rides-list');
   const ownList = document.getElementById('rides-own-list');
