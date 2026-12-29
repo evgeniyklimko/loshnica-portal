@@ -24,3 +24,68 @@
 .account-link-arrow{color:#819284;font-size:1.5rem;text-align:right}.account-session-actions{justify-content:center;margin-top:18px}
 .account-materials-section{max-width:900px;margin-inline:auto}
 @media(max-width:520px){.account-profile-panel{margin:18px auto 34px;padding:18px;border-radius:20px}.account-profile-identity .profile-avatar-wrap,.account-profile-identity .profile-avatar,.account-profile-identity .profile-avatar-fallback{width:82px;height:82px}.account-profile-stats{gap:8px}.account-profile-stats>div{min-height:96px;padding:10px}.account-profile-links>a{padding:11px 12px}}
+
+
+/* Keep the account profile aligned with the portal's warm clay design system. */
+.account-profile-panel {
+  border-color: rgba(91,103,87,.14);
+  border-radius: 25px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255,255,255,.72);
+}
+.account-profile-panel:before {
+  background: radial-gradient(circle, rgba(203,217,197,.45), rgba(203,217,197,0) 70%);
+}
+.account-profile-heading { border-color: rgba(91,103,87,.12); }
+.account-profile-mark,
+.account-profile-identity .profile-avatar-fallback,
+.account-link-icon {
+  background: #e7ece2;
+  color: var(--forest);
+}
+.account-profile-heading strong,
+.account-profile-identity #account-name,
+.account-profile-stats strong { color: var(--ink); }
+.account-profile-heading p,
+.account-profile-stats span,
+.account-profile-stats small,
+.account-profile-links small { color: #68796d; }
+.account-profile-stats>div {
+  border-color: rgba(91,103,87,.12);
+  border-radius: 18px;
+  background: #eeeee7;
+  box-shadow: var(--shadow-inset);
+}
+.account-member-badge {
+  border: 1px solid rgba(91,103,87,.12);
+  background: #e8eee2;
+  color: var(--forest);
+}
+.account-member-progress {
+  border: 1px solid rgba(91,103,87,.1);
+  border-radius: 15px;
+  background: #eeeee7;
+}
+.account-profile-links>a {
+  border-color: rgba(91,103,87,.13);
+  border-radius: 17px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.account-profile-links>a:hover {
+  border-color: #bdcdb7;
+  background: #f4f3eb;
+}
+.account-profile-links>a:focus-visible,
+.account-profile-panel .btn:focus-visible {
+  outline: 3px solid #8ca88c;
+  outline-offset: 3px;
+}
+.account-profile-panel .account-session-actions .btn {
+  min-height: 46px;
+}
+@media(max-width:520px) {
+  .account-profile-panel { margin: 17px auto 30px; padding: 18px 15px; border-radius: 21px; }
+  .account-profile-stats { gap: 9px; }
+  .account-profile-links>a { min-height: 68px; }
+}
