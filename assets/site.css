@@ -1486,3 +1486,159 @@ html[data-weather="snow"] .submission-submit:after{
 @media(prefers-reduced-motion:reduce){
   .head nav.nav-tiles a.nav-tile{transition:none}
 }
+
+
+/* Calm, single-row primary navigation with secondary pages grouped under More. */
+.head{flex-wrap:nowrap;align-items:center;gap:clamp(8px,2vw,22px)}
+.head nav.nav-tiles.nav-primary{
+  display:flex;
+  flex:1 1 auto;
+  width:auto;
+  min-width:0;
+  justify-content:space-between;
+  align-items:center;
+  gap:clamp(2px,1vw,12px);
+  padding:0;
+  overflow:visible;
+}
+.head nav.nav-primary .nav-tile,
+.head nav.nav-primary .nav-more>summary.nav-tile{
+  display:flex;
+  flex:1 1 0;
+  min-width:0;
+  min-height:58px;
+  height:auto;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  padding:5px 2px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:#879789;
+  box-shadow:none;
+  text-decoration:none;
+  cursor:pointer;
+  list-style:none;
+  transition:background .16s ease,color .16s ease;
+}
+.head nav.nav-primary .nav-tile-icon{
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border-radius:0;
+  background:transparent;
+}
+.head nav.nav-primary .nav-tile-icon img{
+  display:block;
+  width:27px;
+  height:27px;
+  object-fit:contain;
+  filter:grayscale(1) saturate(0) opacity(.58);
+}
+.head nav.nav-primary .nav-tile-label{
+  position:static!important;
+  display:block;
+  width:auto!important;
+  height:auto!important;
+  max-width:100%;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden;
+  clip:auto!important;
+  clip-path:none!important;
+  border:0!important;
+  color:inherit;
+  font-size:clamp(.62rem,1.05vw,.76rem);
+  font-weight:750;
+  line-height:1.05;
+  text-align:center;
+  text-overflow:ellipsis;
+  white-space:nowrap!important;
+}
+.head nav.nav-primary .nav-tile:hover,
+.head nav.nav-primary .nav-more[open]>summary{
+  background:#edf0e9;
+  color:#6f806f;
+}
+.head nav.nav-primary .nav-tile:active{background:#e5eae1}
+.head nav.nav-primary .nav-tile[aria-current="page"],
+.head nav.nav-primary .nav-more>summary[aria-current="page"]{
+  color:#667b68;
+  background:#edf0e9;
+}
+.head nav.nav-primary .nav-tile[aria-current="page"] .nav-tile-icon img,
+.head nav.nav-primary .nav-more>summary[aria-current="page"] .nav-tile-icon img{
+  opacity:.78;
+}
+.nav-more{position:relative;display:flex;flex:1 1 0;min-width:0;justify-content:center}
+.nav-more>summary::-webkit-details-marker{display:none}
+.nav-more>summary::marker{content:""}
+.nav-more-menu{
+  position:absolute;
+  z-index:20;
+  top:calc(100% + 8px);
+  right:0;
+  display:grid;
+  gap:2px;
+  width:max-content;
+  min-width:190px;
+  max-width:min(280px,80vw);
+  padding:8px;
+  border:1px solid #d8dfc9;
+  border-radius:14px;
+  background:#fbfaf6;
+  box-shadow:0 12px 30px #163a2e18;
+}
+.nav-more-menu a{
+  display:block;
+  padding:9px 12px;
+  border-radius:9px;
+  color:#526b58;
+  font-size:.88rem;
+  font-weight:700;
+  line-height:1.25;
+}
+.nav-more-menu a:hover,.nav-more-menu a[aria-current="page"]{background:#edf0e9;color:#526b58}
+.head nav.nav-primary .nav-alert-count{top:0;right:calc(50% - 23px)}
+@media(max-width:760px){
+  .head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:9px 0 7px}
+  .brand{font-size:1.08rem}
+  .weather-temp{margin-left:0}
+  .head nav.nav-tiles.nav-primary{
+    order:3;
+    flex:1 0 100%;
+    width:100%;
+    min-width:100%;
+    display:flex;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    justify-content:space-between;
+    gap:2px;
+    padding:3px 0 4px;
+  }
+  .head nav.nav-primary .nav-tile,
+  .head nav.nav-primary .nav-more>summary.nav-tile{
+    flex:1 1 20%;
+    min-height:54px;
+    gap:2px;
+    padding:4px 1px;
+  }
+  .head nav.nav-primary .nav-tile-icon{width:28px;height:28px}
+  .head nav.nav-primary .nav-tile-icon img{width:25px;height:25px}
+  .head nav.nav-primary .nav-tile-label{font-size:clamp(.58rem,2.4vw,.7rem)}
+}
+@media(max-width:360px){
+  .head nav.nav-primary .nav-tile-label{font-size:.56rem}
+  .head nav.nav-primary .nav-tile-icon img{width:23px;height:23px}
+}
+@media(prefers-reduced-motion:reduce){
+  .head nav.nav-primary .nav-tile{transition:none}
+}
+
+
+/* Keep the agreed text brand visible beside the local weather on one line. */
+.head .brand{display:inline-flex;flex:0 0 auto;align-items:baseline;gap:.28em;white-space:nowrap;min-width:max-content;font-size:clamp(.88rem,1.35vw,1.12rem);line-height:1}
+.head .brand span{display:inline!important;font-size:.72em;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
