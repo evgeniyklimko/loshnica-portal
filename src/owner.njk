@@ -1,0 +1,341 @@
+---
+layout: layout.njk
+title: Управление вакансиями
+description: Закрытая панель владельца портала Лошницы для управления вакансиями.
+permalink: /owner/index.html
+---
+<div class="wrap page">
+  <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА</p>
+  <h1>Управление вакансиями</h1>
+  <p class="lead">Все объявления о работе и услугах в одном месте. Здесь можно отредактировать текст, опубликовать, продлить срок показа или снять объявление с публикации.</p>
+  <div class="actions">
+    <a class="btn ghost" href="/admin/">Редакционные публикации</a>
+    <a class="btn ghost" href="/account/">Личный кабинет</a>
+  </div>
+
+  <div id="owner-admin-state" class="submission-notice" role="status" aria-live="polite">Проверяем права доступа…</div>
+
+  <section id="owner-jobs-panel" hidden>
+    <div class="section-title">
+      <div><p class="eyebrow">ЕДИНЫЙ СПИСОК</p><h2>Вакансии и предложения</h2></div>
+      <button class="btn ghost" type="button" id="owner-jobs-refresh">Обновить</button>
+    </div>
+    <div class="actions account-filters" id="owner-jobs-filters" aria-label="Фильтр вакансий">
+      <button class="btn" type="button" data-filter="all" aria-pressed="true">Все</button>
+      <button class="btn ghost" type="button" data-filter="pending" aria-pressed="false">На модерации</button>
+      <button class="btn ghost" type="button" data-filter="active" aria-pressed="false">Активные</button>
+      <button class="btn ghost" type="button" data-filter="expired" aria-pressed="false">Срок истёк</button>
+      <button class="btn ghost" type="button" data-filter="archived" aria-pressed="false">Снятые</button>
+    </div>
+    <div id="owner-jobs-summary" class="owner-jobs-summary" aria-label="Сводка по объявлениям" aria-live="polite"></div>
+    <p id="owner-jobs-count" class="field-hint" aria-live="polite"></p>
+    <div id="owner-jobs-list" class="moderation-list"></div>
+  </section>
+
+  <div id="owner-add-form" hidden>
+    {% include "resident-submission-form.njk" %}
+  </div>
+</div>
+
+<script>
+(() => {
+  const state = document.getElementById("owner-admin-state");
+  const panel = document.getElementById("owner-jobs-panel");
+  const addForm = document.getElementById("owner-add-form");
+  const list = document.getElementById("owner-jobs-list");
+  const count = document.getElementById("owner-jobs-count");
+  const summary = document.getElementById("owner-jobs-summary");
+  const refreshButton = document.getElementById("owner-jobs-refresh");
+  let items = [];
+  let activeFilter = "all";
+
+  const labels = {
+    pending: "Ожидает модерации",
+    needs_info: "Нужны уточнения",
+    published: "Опубликовано",
+    archived: "Снято с публикации",
+    rejected: "Отклонено"
+  };
+  const make = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  };
+  const dateText = value => {
+    if (!value) return "не указана";
+    const date = new Date(value.replace(" ", "T") + (value.endsWith("Z") ? "" : "Z"));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+  };
+  const statusText = item => item.status === "published" && item.expired
+    ? "Срок истёк"
+    : labels[item.status] || "В обработке";
+
+  function filteredItems() {
+    return items.filter(item => {
+      if (activeFilter === "pending") return ["pending", "needs_info"].includes(item.status);
+      if (activeFilter === "active") return item.status === "published" && !item.expired;
+      if (activeFilter === "expired") return item.status === "published" && Boolean(item.expired);
+      if (activeFilter === "archived") return ["archived", "rejected"].includes(item.status);
+      return true;
+    });
+  }
+
+  function render() {
+    list.replaceChildren();
+    const totals = {
+      all: items.length,
+      pending: items.filter(item => ["pending", "needs_info"].includes(item.status)).length,
+      active: items.filter(item => item.status === "published" && !item.expired).length,
+      expired: items.filter(item => item.status === "published" && Boolean(item.expired)).length,
+      archived: items.filter(item => ["archived", "rejected"].includes(item.status)).length
+    };
+    summary.replaceChildren();
+    [
+      ["Всего", totals.all],
+      ["На модерации", totals.pending],
+      ["Активные", totals.active],
+      ["Срок истёк", totals.expired],
+      ["Снятые", totals.archived]
+    ].forEach(([label, value]) => {
+      const tile = make("div", "owner-jobs-summary-item");
+      tile.append(make("span", "field-hint", label), make("strong", "", String(value)));
+      summary.append(tile);
+    });
+    const visible = filteredItems();
+    count.textContent = "Показано " + visible.length + " из " + items.length + " объявлений. " +
+      "Срок публикации: три календарных месяца после публикации или продления.";
+    if (!visible.length) {
+      const emptyMessage = items.length === 0
+        ? "Пока нет ни одного объявления о работе или услуге. Добавьте первое через форму ниже."
+        : "В выбранной категории пока нет объявлений.";
+      list.append(make("p", "empty", emptyMessage));
+      if (items.length === 0) {
+        const addLink = make("a", "btn", "Добавить первое объявление");
+        addLink.href = "#submit-form";
+        list.append(addLink);
+      }
+      return;
+    }
+
+    visible.forEach(item => {
+      const card = make("article", "moderation-card");
+      card.dataset.id = item.id;
+      const meta = make("div", "moderation-meta");
+      meta.append(make("span", "", statusText(item)), make("span", "", item.status === "published"
+        ? "Опубликовано: " + dateText(item.published_at)
+        : "Добавлено: " + dateText(item.created_at)));
+      card.append(meta, make("h2", "", item.title), make("p", "moderation-author",
+        (item.author_name || "Участник") + " · " + (item.photo_count || 0) + " фото"));
+
+      const fields = make("div", "owner-job-edit");
+      const titleLabel = make("label", "field-label", "Заголовок");
+      const titleInput = make("input");
+      titleInput.type = "text";
+      titleInput.maxLength = 120;
+      titleInput.minLength = 5;
+      titleInput.value = item.title || "";
+      titleLabel.append(titleInput);
+
+      const bodyLabel = make("label", "field-label", "Описание");
+      const bodyInput = make("textarea");
+      bodyInput.rows = 5;
+      bodyInput.maxLength = 5000;
+      bodyInput.minLength = 20;
+      bodyInput.value = item.body || "";
+      bodyLabel.append(bodyInput);
+
+      const placeLabel = make("label", "field-label", "Место");
+      const placeInput = make("input");
+      placeInput.type = "text";
+      placeInput.maxLength = 120;
+      placeInput.value = item.place || "";
+      placeLabel.append(placeInput);
+      fields.append(titleLabel, bodyLabel, placeLabel);
+      card.append(fields);
+
+      const dates = make("p", "field-hint", item.status === "published"
+        ? (item.expired ? "Публичный показ уже завершён. Объявление сохранено в истории. Продлите его, если оно ещё актуально."
+          : "Показывается до: " + dateText(item.expires_at))
+        : "Срок в три месяца начнётся после публикации.");
+      card.append(dates);
+
+      const note = make("textarea");
+      note.rows = 2;
+      note.maxLength = 1000;
+      note.placeholder = "Внутренняя заметка к действию (необязательно)";
+      note.setAttribute("aria-label", "Комментарий к действию");
+      card.append(note);
+
+      const actions = make("div", "moderation-actions");
+      const save = make("button", "btn ghost", "Сохранить изменения");
+      save.type = "button";
+      save.dataset.action = "save";
+      actions.append(save);
+
+      if (["pending", "needs_info"].includes(item.status)) {
+        const publish = make("button", "btn", "Опубликовать");
+        publish.type = "button";
+        publish.dataset.action = "publish";
+        const reject = make("button", "btn ghost", "Отклонить");
+        reject.type = "button";
+        reject.dataset.action = "reject";
+        actions.append(publish, reject);
+      } else if (item.status === "published") {
+        const renew = make("button", "btn", "Продлить на 3 месяца");
+        renew.type = "button";
+        renew.dataset.action = "renew";
+        const archive = make("button", "btn ghost", "Снять с публикации");
+        archive.type = "button";
+        archive.dataset.action = "archive";
+        actions.append(renew, archive);
+      } else {
+        const restore = make("button", "btn", "Вернуть в публикацию");
+        restore.type = "button";
+        restore.dataset.action = "publish";
+        actions.append(restore);
+      }
+      card.append(actions, make("p", "moderation-feedback", ""));
+      list.append(card);
+    });
+  }
+
+  function hideProtectedData(message, loginRequired = false) {
+    panel.hidden = true;
+    addForm.hidden = true;
+    items = [];
+    list.replaceChildren();
+    summary.replaceChildren();
+    count.textContent = "";
+    state.replaceChildren(document.createTextNode(message));
+    if (loginRequired) {
+      const loginLink = make("a", "btn", "Войти через Telegram");
+      loginLink.href = "/api/auth/telegram/start";
+      state.append(" ", loginLink);
+    }
+  }
+
+  async function load() {
+    refreshButton.disabled = true;
+    state.textContent = "Загружаем вакансии…";
+    try {
+      const response = await fetch("/api/admin/jobs", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = response.status === 401
+          ? "Сеанс завершился. Войдите через Telegram и откройте панель снова."
+          : response.status === 403
+            ? "Эта панель доступна только владельцу сайта."
+            : response.status === 503
+              ? "Панель владельца пока не настроена или временно недоступна."
+              : "Не удалось загрузить список вакансий.";
+        hideProtectedData(message, response.status === 401);
+        return;
+      }
+      items = data.items || [];
+      state.textContent = "Доступ подтверждён. Здесь собраны пользовательские и ваши объявления.";
+      panel.hidden = false;
+      addForm.hidden = false;
+      const heading = addForm.querySelector("#submit-form h2");
+      if (heading) heading.textContent = "Добавить вакансию или предложение";
+      const lead = addForm.querySelector("#submit-form > .lead");
+      if (lead) lead.textContent = "Добавьте объявление от своего имени. Оно попадёт в общую очередь и будет опубликовано после вашего решения в этой панели.";
+      const submit = addForm.querySelector("#submission-form [type='submit']");
+      if (submit) submit.textContent = "Отправить вакансию на модерацию";
+      const category = addForm.querySelector("#submission-category");
+      if (category) {
+        category.value = "Работа или услуга";
+        category.disabled = true;
+      }
+      render();
+    } catch {
+      hideProtectedData("Не удалось связаться с панелью. Защищённые данные скрыты. Проверьте соединение и обновите страницу.");
+    } finally {
+      refreshButton.disabled = false;
+    }
+  }
+
+  async function update(card, payload, button) {
+    const feedback = card.querySelector(".moderation-feedback");
+    const buttons = Array.from(card.querySelectorAll("button"));
+    buttons.forEach(item => { item.disabled = true; });
+    feedback.textContent = "Сохраняем изменения…";
+    try {
+      const response = await fetch("/api/admin/jobs/" + encodeURIComponent(card.dataset.id), {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403 || response.status === 503) {
+          const message = response.status === 401
+            ? "Сеанс завершился. Войдите через Telegram и откройте панель снова."
+            : response.status === 403
+              ? "Эта панель доступна только владельцу сайта."
+              : "Панель владельца временно недоступна. Защищённые данные скрыты.";
+          hideProtectedData(message, response.status === 401);
+          return;
+        }
+        const messages = {
+          invalid_title: "Заголовок должен содержать от 5 до 120 символов.",
+          invalid_body: "Описание должно содержать от 20 до 5000 символов.",
+          invalid_status_transition: "Такое изменение статуса сейчас недоступно."
+        };
+        throw new Error(messages[result.error] || "Не удалось сохранить изменения (" + response.status + ").");
+      }
+      await load();
+    } catch (error) {
+      hideProtectedData("Не удалось подтвердить состояние панели. Защищённые данные скрыты. Обновите страницу и войдите снова при необходимости.");
+      feedback.textContent = error.message || "Не удалось сохранить изменения.";
+    }
+  }
+
+  list.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    const card = button.closest(".moderation-card");
+    const action = button.dataset.action;
+    if (action === "archive" || action === "reject") {
+      const title = card.querySelector("h2")?.textContent || "это объявление";
+      const message = action === "archive"
+        ? "Снять с публикации объявление «" + title + "»? Оно исчезнет из публичного списка, но останется в истории."
+        : "Отклонить объявление «" + title + "»? Автор получит уведомление, запись останется в истории.";
+      if (!window.confirm(message)) return;
+    }
+    if (action === "save") {
+      const inputs = card.querySelectorAll(".owner-job-edit input, .owner-job-edit textarea");
+      update(card, { title: inputs[0].value, body: inputs[1].value, place: inputs[2].value }, button);
+      return;
+    }
+    const statuses = { publish: "published", renew: "published", archive: "archived", reject: "rejected" };
+    const note = card.querySelector("textarea[aria-label='Комментарий к действию']")?.value || "";
+    update(card, { status: statuses[action], note }, button);
+  });
+
+  document.getElementById("owner-jobs-filters").addEventListener("click", event => {
+    const button = event.target.closest("button[data-filter]");
+    if (!button) return;
+    activeFilter = button.dataset.filter;
+    document.querySelectorAll("#owner-jobs-filters button").forEach(item => {
+      const selected = item === button;
+      item.classList.toggle("ghost", !selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+    render();
+  });
+  window.addEventListener("loshnica:submission-created", event => {
+    if (event.detail?.category !== "Работа или услуга") return;
+    activeFilter = "pending";
+    document.querySelectorAll("#owner-jobs-filters button").forEach(item => {
+      const selected = item.dataset.filter === "pending";
+      item.classList.toggle("ghost", !selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+    load();
+  });
+  refreshButton.addEventListener("click", load);
+  load();
+})();
+</script>
