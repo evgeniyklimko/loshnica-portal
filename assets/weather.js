@@ -112,7 +112,7 @@
       updated.textContent = previewState
         ? "Демо-сцена" + (timeText ? " · " + timeText : "")
         : (data.is_stale ? "Данные с задержкой" : "Обновлено") + (timeText ? " · " + timeText : "");
-      widget.setAttribute("aria-label", "Погода в Лошнице: " + state.label + ", " + temperature.textContent);
+      widget.setAttribute("aria-label", (previewState ? "Тестовая погодная сцена: " : "Погода в Лошнице: ") + state.label + ", " + temperature.textContent);
       const provider = data.provider || "open-meteo";
       if (provider === "weatherapi") {
         if (credit) { credit.href = "https://www.weatherapi.com/"; credit.textContent = "WeatherAPI.com"; }
