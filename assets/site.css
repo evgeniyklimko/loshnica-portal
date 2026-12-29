@@ -2902,7 +2902,79 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
 }
 
 
-/* Internal pages: consistent clay cards and clearer page rhythm. */
+/* Keep the full header on one horizontal line: brand, local weather, then primary navigation. */
+@media(max-width:900px){
+  .topbar{
+    display:flex;
+    flex-flow:row nowrap;
+    align-items:center;
+    justify-content:flex-start;
+    gap:clamp(5px,1.2vw,10px);
+    min-width:0;
+  }
+  .topbar-brand{flex:0 0 auto;min-width:0}
+  .topbar>.weather-temp{flex:0 0 auto;grid-column:auto;grid-row:auto;justify-self:auto}
+  .topbar-nav{
+    display:flex;
+    flex:1 1 0;
+    flex-flow:row nowrap;
+    align-items:center;
+    justify-content:space-between;
+    width:auto;
+    max-width:none;
+    min-width:0;
+    margin:0;
+    gap:2px;
+  }
+  .topbar-nav-link{flex:1 1 0;min-width:0;justify-content:center;padding-inline:3px}
+  .topbar-more{flex:1 1 0;min-width:0}
+  .topbar-more>.topbar-nav-link{width:100%}
+}
+@media(max-width:520px){
+  .topbar{gap:5px}
+  .topbar-brand strong{font-size:.92rem}
+  .topbar-brand small{font-size:.58rem}
+  .topbar .weather-temp{min-height:30px}
+  .topbar .weather-temp strong{font-size:.9rem}
+  .topbar .weather-condition-icon{width:17px;height:17px;font-size:.92rem}
+  .topbar-nav-link{gap:0;padding:5px 2px}
+  .topbar-nav-link>span:not(.topbar-nav-icon){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .topbar-nav-icon{width:20px;height:20px;flex:0 0 20px}
+  .topbar-nav-icon img{width:18px;height:18px}
+  .topbar-more-dots{width:20px;height:20px}
+}
+@media(max-width:360px){
+  .topbar{gap:3px}
+  .topbar-brand strong{font-size:.84rem}
+  .topbar-brand small{font-size:.54rem}
+  .topbar .weather-temp strong{font-size:.82rem}
+  .topbar .weather-condition-icon{width:15px;height:15px;font-size:.84rem}
+  .topbar-nav-link{padding-inline:1px}
+  .topbar-nav-icon{width:18px;height:18px;flex-basis:18px}
+  .topbar-nav-icon img{width:16px;height:16px}
+}
+
+
+/* Full-bleed responsive header: stretch the header to the viewport, not the content column. */
+.topbar{
+  box-sizing:border-box;
+  width:100vw;
+  max-width:none;
+  margin-left:calc(50% - 50vw);
+  padding-left:clamp(14px,2.4vw,32px);
+  padding-right:clamp(14px,2.4vw,32px);
+  min-width:0;
+}
+.topbar-nav{min-width:0;flex:1 1 0}
+@media(max-width:520px){
+  .topbar{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);padding-left:13px;padding-right:13px}
+}
+@media(max-width:360px){
+  .topbar{padding-left:10px;padding-right:10px}
+}
+
+
+Internal pages: consistent clay cards and clearer page rhythm. */
 .history-page .history-card,
 .people-page .listing-card,
 .directory-page .directory-card{
