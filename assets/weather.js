@@ -1,0 +1,90 @@
+(() => {
+  const widget = document.getElementById("weather-widget");
+  if (!widget) return;
+
+  const icon = widget.querySelector("[data-weather-icon]");
+  const temperature = widget.querySelector("[data-weather-temperature]");
+  const condition = widget.querySelector("[data-weather-condition]");
+  const updated = widget.querySelector("[data-weather-updated]");
+  let loading = false;
+
+  function describe(data) {
+    const code = Number(data.weather_code);
+    const snow = Number(data.snowfall_cm || 0);
+    const rain = Number(data.precipitation_mm || 0);
+    const temp = Number(data.temperature_c);
+    if ([95, 96, 99].includes(code)) return { kind: "storm", icon: "⛈️", label: "Гроза" };
+    if ([56, 57, 66, 67].includes(code) || (snow > 0 && rain > 0) || (rain > 0 && temp >= -1 && temp <= 1)) {
+      return { kind: "sleet", icon: "🌨️", label: "Мокрый снег" };
+    }
+    if ([71, 73, 75, 77, 85, 86].includes(code) || snow > 0) {
+      return { kind: "snow", icon: "❄️", label: "Снег" };
+    }
+    if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code) || rain > 0) {
+      return { kind: "rain", icon: "🌧️", label: "Дождь" };
+    }
+    if ([45, 48].includes(code)) return { kind: "fog", icon: "🌫️", label: "Туман" };
+    if (code === 0) return data.is_day === 0
+      ? { kind: "night", icon: "🌙", label: "Ясная ночь" }
+      : { kind: "sunny", icon: "☀️", label: "Ясно" };
+    if ([1, 2, 3].includes(code)) return { kind: "cloudy", icon: data.is_day === 0 ? "☁️" : "⛅", label: "Облачно" };
+    return { kind: "cloudy", icon: "☁️", label: "Переменная облачность" };
+  }
+
+  function showUnavailable() {
+    document.documentElement.dataset.weather = "neutral";
+    document.documentElement.dataset.weatherDay = "day";
+    widget.hidden = false;
+    widget.classList.add("is-unavailable");
+    icon.textContent = "🌤️";
+    temperature.textContent = "—";
+    condition.textContent = "Погода недоступна";
+    updated.textContent = "Попробуем обновить позже";
+    widget.setAttribute("aria-label", "Погода в Лошнице временно недоступна");
+  }
+
+  async function refresh() {
+    if (loading || document.visibilityState === "hidden") return;
+    loading = true;
+    try {
+      const response = await fetch("/api/weather", {
+        cache: "no-store",
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) throw new Error("Weather request failed");
+      const data = await response.json();
+      if (!Number.isFinite(Number(data.temperature_c)) || !Number.isFinite(Number(data.weather_code))) {
+        throw new Error("Weather data is incomplete");
+      }
+
+      const state = describe(data);
+      document.documentElement.dataset.weather = state.kind;
+      document.documentElement.dataset.weatherDay = data.is_day === 0 ? "night" : "day";
+      widget.dataset.weather = state.kind;
+      widget.classList.toggle("is-stale", Boolean(data.is_stale));
+      widget.classList.remove("is-unavailable");
+      widget.hidden = false;
+
+      icon.textContent = state.icon;
+      temperature.textContent = Math.round(Number(data.temperature_c)) + "°";
+      condition.textContent = state.label;
+      const timestamp = data.updated_at ? new Date(data.updated_at) : new Date(data.fetched_at);
+      const timeText = Number.isNaN(timestamp.getTime())
+        ? ""
+        : new Intl.DateTimeFormat("ru-BY", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Minsk" }).format(timestamp);
+      updated.textContent = (data.is_stale ? "Данные с задержкой" : "Обновлено") + (timeText ? " · " + timeText : "");
+      widget.setAttribute("aria-label", "Погода в Лошнице: " + state.label + ", " + temperature.textContent);
+      widget.title = "Текущие условия по погодной модели Open-Meteo. " + updated.textContent;
+    } catch {
+      if (!widget.dataset.weather) showUnavailable();
+    } finally {
+      loading = false;
+    }
+  }
+
+  refresh();
+  window.setInterval(refresh, 30 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refresh();
+  });
+})();
