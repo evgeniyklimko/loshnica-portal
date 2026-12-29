@@ -5595,3 +5595,19 @@ textarea{min-height:104px}
 .card{overflow:hidden}
 .card-content{min-width:0}
 .card p,.card small,.field-hint{line-height:1.5}
+
+
+/* Smooth same-origin page navigation: keep the shared header visually anchored. */
+@view-transition{navigation:auto}
+.topbar{view-transition-name:portal-header}
+::view-transition-group(root){animation-duration:180ms}
+::view-transition-old(root){animation:portal-page-out 100ms ease both}
+::view-transition-new(root){animation:portal-page-in 180ms ease both}
+::view-transition-old(portal-header),
+::view-transition-new(portal-header){animation:none}
+@keyframes portal-page-out{to{opacity:0}}
+@keyframes portal-page-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-group(root){animation-duration:1ms}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:1ms}
+}
