@@ -211,13 +211,18 @@ permalink: /owner/index.html
         addForm.hidden = true;
         items = [];
         render();
-        state.textContent = response.status === 401
-          ? "Сеанс завершился. Войдите через Telegram и откройте панель снова."
-          : response.status === 403
+        if (response.status === 401) {
+          state.textContent = "Сеанс завершился. Войдите через Telegram и откройте панель снова.";
+          const loginLink = make("a", "btn", "Войти через Telegram");
+          loginLink.href = "/api/auth/telegram/start";
+          state.append(" ", loginLink);
+        } else {
+          state.textContent = response.status === 403
             ? "Эта панель доступна только владельцу сайта."
             : response.status === 503
               ? "Панель владельца пока не настроена или временно недоступна."
               : "Не удалось загрузить список вакансий.";
+        }
         return;
       }
       items = data.items || [];
