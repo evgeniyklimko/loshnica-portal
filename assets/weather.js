@@ -6,6 +6,9 @@
   const temperature = widget.querySelector("[data-weather-temperature]");
   const condition = widget.querySelector("[data-weather-condition]");
   const updated = widget.querySelector("[data-weather-updated]");
+  const credit = widget.querySelector("[data-weather-credit]");
+  const license = widget.querySelector("[data-weather-license]");
+  const disclaimer = widget.querySelector("[data-weather-disclaimer]");
   let loading = false;
 
   function describe(data) {
@@ -75,7 +78,18 @@
         : new Intl.DateTimeFormat("ru-BY", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Minsk" }).format(timestamp);
       updated.textContent = (data.is_stale ? "Данные с задержкой" : "Обновлено") + (timeText ? " · " + timeText : "");
       widget.setAttribute("aria-label", "Погода в Лошнице: " + state.label + ", " + temperature.textContent);
-      widget.title = "Текущие условия по погодной модели Open-Meteo. " + updated.textContent;
+      const provider = data.provider || "open-meteo";
+      if (provider === "weatherapi") {
+        if (credit) { credit.href = "https://www.weatherapi.com/"; credit.textContent = "WeatherAPI.com"; }
+        if (license) license.hidden = true;
+        if (disclaimer) disclaimer.hidden = false;
+        widget.title = "Текущие погодные условия WeatherAPI.com. " + updated.textContent;
+      } else {
+        if (credit) { credit.href = "https://open-meteo.com/"; credit.textContent = "Open-Meteo"; }
+        if (license) license.hidden = false;
+        if (disclaimer) disclaimer.hidden = true;
+        widget.title = "Текущая оценка по погодной модели Open-Meteo. " + updated.textContent;
+      }
     } catch {
       if (!widget.dataset.weather) showUnavailable();
       else updated.textContent = "Нет связи · показаны последние данные";
