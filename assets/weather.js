@@ -11,13 +11,14 @@
   function describe(data) {
     const code = Number(data.weather_code);
     const snow = Number(data.snowfall_cm || 0);
+    const snowCover = Number(data.snow_depth_cm || 0);
     const rain = Number(data.precipitation_mm || 0);
     const temp = Number(data.temperature_c);
     if ([95, 96, 99].includes(code)) return { kind: "storm", icon: "⛈️", label: "Гроза" };
-    if ([56, 57, 66, 67].includes(code) || (snow > 0 && rain > 0) || (rain > 0 && temp >= -1 && temp <= 1)) {
+    if ([56, 57, 66, 67].includes(code) || (snow > 0 && rain > 0) || (snowCover > 0.5 && rain > 0) || (rain > 0 && temp >= -1 && temp <= 1)) {
       return { kind: "sleet", icon: "🌨️", label: "Мокрый снег" };
     }
-    if ([71, 73, 75, 77, 85, 86].includes(code) || snow > 0) {
+    if ([71, 73, 75, 77, 85, 86].includes(code) || snow > 0 || snowCover > 0.5) {
       return { kind: "snow", icon: "❄️", label: "Снег" };
     }
     if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code) || rain > 0) {
