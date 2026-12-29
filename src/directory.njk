@@ -1,6 +1,153 @@
 ---
 layout: layout.njk
 title: Справочник
+description: Полезные организации, службы и контакты Лошницы.
 permalink: /directory/index.html
 ---
-<div class="wrap page directory-page listing-page"><p class="eyebrow">КОНТАКТЫ И АДРЕСА</p><h1>Справочник Лошницы</h1><p class="lead">Местные организации, полезные адреса и телефоны.</p>{% if collections.directory.length %}<div class="cards">{% for item in collections.directory %}<article class="card directory-card">{% if item.data.image %}<img class="card-image" src="{{ item.data.image }}" alt="{{ item.data.image_alt or item.data.title }}" loading="lazy">{% endif %}<div class="card-content"><small>{{ item.data.category }}</small><b>{{ item.data.title }}</b>{% if item.data.description %}<p>{{ item.data.description }}</p>{% endif %}{% if item.data.address %}<p>{{ item.data.address }}</p>{% endif %}{% if item.data.phone %}<p><a href="tel:{{ item.data.phone }}">{{ item.data.phone }}</a></p>{% endif %}{% if item.data.website %}<p><a href="{{ item.data.website }}">Сайт</a></p>{% endif %}</div></article>{% endfor %}</div>{% else %}<div class="empty">Справочник пока наполняется. Здесь будут собраны проверенные полезные контакты.</div>{% endif %}</div>
+<div class="wrap page directory-page">
+  <section class="directory-hero" aria-labelledby="directory-title">
+    <div class="directory-hero-copy">
+      <p class="eyebrow">ПОЛЕЗНОЕ РЯДОМ</p>
+      <h1 id="directory-title">Справочник Лошницы</h1>
+      <p class="lead">Местные организации, службы и полезные контакты. Найдите нужный адрес или телефон без долгих поисков.</p>
+      <div class="directory-hero-points" aria-label="Что можно найти">
+        <span><i aria-hidden="true">⌖</i> Адреса</span>
+        <span><i aria-hidden="true">☎</i> Телефоны</span>
+        <span><i aria-hidden="true">↗</i> Сайты</span>
+      </div>
+    </div>
+    <aside class="directory-hero-aside">
+      <div class="directory-compass" aria-hidden="true">
+        <span class="directory-compass-ring"></span>
+        <img src="/assets/icons/compass.svg" alt="">
+      </div>
+      <p class="directory-aside-kicker">НАВИГАЦИЯ ПО ЛОШНИЦЕ</p>
+      <strong>Нужное рядом</strong>
+      <p>Справочник будет пополняться полезными контактами для повседневной жизни.</p>
+    </aside>
+  </section>
+
+  {% if collections.directory.length %}
+  <section class="directory-browser" aria-labelledby="directory-list-title">
+    <div class="directory-browser-heading">
+      <div>
+        <p class="directory-section-kicker">КАТАЛОГ</p>
+        <h2 id="directory-list-title">Полезные контакты</h2>
+        <p>Поиск по названию, категории и описанию.</p>
+      </div>
+      <span class="directory-result-count" id="directory-result-count" aria-live="polite">{{ collections.directory.length }} записей</span>
+    </div>
+
+    <div class="directory-tools">
+      <label class="directory-search">
+        <span>Что ищем?</span>
+        <span class="directory-search-field">
+          <span class="directory-search-symbol" aria-hidden="true">⌕</span>
+          <input id="directory-search-input" type="search" placeholder="Например, магазин, медицина, адрес…" autocomplete="off">
+          <kbd>Поиск</kbd>
+        </span>
+      </label>
+      <div class="directory-filter-block">
+        <span class="directory-filter-label">Категории</span>
+        <div class="directory-filters" id="directory-filters" aria-label="Фильтр по категориям">
+          <button class="directory-filter is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="directory-grid" id="directory-grid">
+      {% for item in collections.directory %}
+      <article class="directory-card" data-category="{{ item.data.category or 'Другое' }}">
+        <div class="directory-card-top">
+          <span class="directory-card-symbol" aria-hidden="true">
+            <img src="/assets/icons/compass.svg" alt="">
+          </span>
+          <div class="directory-card-tags">
+            <span class="directory-card-category">{{ item.data.category or "Полезное" }}</span>
+            {% if "ТЕСТ" in item.data.title %}<span class="directory-demo-tag">Пример</span>{% endif %}
+          </div>
+        </div>
+        <h3>{{ item.data.title }}</h3>
+        {% if item.data.description %}<p class="directory-card-description">{{ item.data.description }}</p>{% endif %}
+        {% if item.data.address or item.data.phone or item.data.website %}
+        <div class="directory-card-details">
+          {% if item.data.address %}
+          <div class="directory-detail"><span aria-hidden="true">⌖</span><p>{{ item.data.address }}</p></div>
+          {% endif %}
+          {% if item.data.phone %}
+          <div class="directory-detail"><span aria-hidden="true">☎</span><a href="tel:{{ item.data.phone }}">{{ item.data.phone }}</a></div>
+          {% endif %}
+          {% if item.data.website %}
+          <div class="directory-detail"><span aria-hidden="true">↗</span><a href="{{ item.data.website }}" target="_blank" rel="noopener noreferrer">Официальный сайт</a></div>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="directory-card-no-contact">Контактные данные пока не добавлены.</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    <p class="directory-no-results" id="directory-no-results" hidden>По этому запросу ничего не найдено. Попробуйте изменить формулировку или выбрать другую категорию.</p>
+  </section>
+
+  <script>
+  (() => {
+    const root = document.querySelector(".directory-page");
+    if (!root) return;
+    const grid = root.querySelector("#directory-grid");
+    const filters = root.querySelector("#directory-filters");
+    const input = root.querySelector("#directory-search-input");
+    const count = root.querySelector("#directory-result-count");
+    const noResults = root.querySelector("#directory-no-results");
+    const cards = [...grid.querySelectorAll(".directory-card")];
+    const categories = [...new Set(cards.map(card => card.dataset.category).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "ru"));
+    let activeCategory = "all";
+
+    for (const category of categories) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "directory-filter";
+      button.dataset.filter = category;
+      button.textContent = category;
+      button.setAttribute("aria-pressed", "false");
+      filters.append(button);
+    }
+
+    function update() {
+      const query = input.value.trim().toLocaleLowerCase("ru");
+      let visible = 0;
+      for (const card of cards) {
+        const categoryMatch = activeCategory === "all" || card.dataset.category === activeCategory;
+        const textMatch = !query || card.textContent.toLocaleLowerCase("ru").includes(query);
+        const show = categoryMatch && textMatch;
+        card.hidden = !show;
+        if (show) visible++;
+      }
+      count.textContent = visible + " из " + cards.length;
+      noResults.hidden = visible !== 0;
+      for (const button of filters.querySelectorAll("button")) {
+        const active = button.dataset.filter === activeCategory;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+    }
+
+    filters.addEventListener("click", event => {
+      const button = event.target.closest("button[data-filter]");
+      if (!button) return;
+      activeCategory = button.dataset.filter;
+      update();
+    });
+    input.addEventListener("input", update);
+    update();
+  })();
+  </script>
+  {% else %}
+  <div class="directory-empty">
+    <span class="directory-empty-symbol" aria-hidden="true">⌖</span>
+    <h2>Справочник пока наполняется</h2>
+    <p>Здесь появятся полезные организации, местные службы, адреса и телефоны.</p>
+  </div>
+  {% endif %}
+</div>
