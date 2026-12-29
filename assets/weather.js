@@ -2,9 +2,6 @@
   const widget = document.getElementById("weather-widget");
   if (!widget) return;
   const temperature = widget.querySelector("[data-weather-temperature]");
-  const conditionIcon = widget.querySelector("[data-weather-icon]");
-  const weatherIcons = { sunny:"☀", cloudy:"☁", rain:"☂", snow:"❄", sleet:"❄", fog:"≋", storm:"ϟ", night:"☾" };
-  const weatherNames = { sunny:"Ясно", cloudy:"Облачно", rain:"Дождь", snow:"Снег", sleet:"Мокрый снег", fog:"Туман", storm:"Гроза", night:"Ясная ночь" };
   let loading = false;
 
   const previewStates = {
@@ -44,9 +41,7 @@
     widget.dataset.weather = kind;
     widget.hidden = false;
     temperature.textContent = formatTemperature(value);
-    conditionIcon.textContent = weatherIcons[kind] || weatherIcons.cloudy;
-    conditionIcon.setAttribute("title", weatherNames[kind] || "Погода");
-    widget.setAttribute("aria-label", "Погода в Лошнице: " + (weatherNames[kind] || "Облачно") + ", " + temperature.textContent);
+    widget.setAttribute("aria-label", "Температура в Лошнице: " + temperature.textContent);
   }
 
   async function refresh() {
