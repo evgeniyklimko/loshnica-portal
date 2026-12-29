@@ -145,7 +145,7 @@ permalink: /services/index.html
       item.price_note?'<span><b>Цена:</b> '+esc(item.price_note)+'</span>':"",
       item.availability_note?'<span><b>Когда:</b> '+esc(item.availability_note)+'</span>':""
     ].filter(Boolean).join("");
-    const date=item.published_at?new Date(item.published_at).toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"";
+    const date=item.published_at?String(item.published_at).slice(0,10).split("-").reverse().join("."):"";
     return '<article class="community-card resident-listing service-listing"><div class="service-listing-top"><span class="service-mode-tag '+(item.mode==="provider"?"is-provider":"is-seeker")+'">'+(item.mode==="provider"?"Предлагаю услугу":"Ищу мастера")+'</span><span class="service-category-label">'+esc(item.category)+'</span></div><h3>'+esc(item.title)+'</h3><p class="service-specialty">'+esc(item.specialty)+'</p><p class="community-card-body">'+esc(item.body)+'</p>'+(details?'<div class="service-listing-details">'+details+'</div>':"")+'<div class="service-listing-footer"><div class="service-author">'+avatar+'<span>'+esc(item.author_name||"Житель Лошницы")+(date?'<small> · '+esc(date)+'</small>':"")+'</span></div>'+contact+'</div></article>';
   }).join("");
 }
