@@ -907,7 +907,7 @@ html[data-weather="snow"] .card,html[data-weather="snow"] .community-card,html[d
 html[data-weather="snow"] .card:after,html[data-weather="snow"] .community-card:after,html[data-weather="snow"] .ride-card:after,html[data-weather="snow"] .moderation-card:after,html[data-weather="snow"] .account-panel:after,html[data-weather="snow"] .submission-form:after,html[data-weather="snow"] .rides-intro:after,html[data-weather="snow"] .comments-section:after,html[data-weather="sleet"] .card:after,html[data-weather="sleet"] .community-card:after,html[data-weather="sleet"] .ride-card:after,html[data-weather="sleet"] .moderation-card:after,html[data-weather="sleet"] .account-panel:after,html[data-weather="sleet"] .submission-form:after,html[data-weather="sleet"] .rides-intro:after,html[data-weather="sleet"] .comments-section:after{content:"";position:absolute;top:0;left:12px;right:12px;height:8px;z-index:2;pointer-events:none;border-radius:0 0 9px 9px;background:radial-gradient(ellipse at 12% 0%,#fff 0 5px,transparent 6px),radial-gradient(ellipse at 38% 0%,#fff 0 4px,transparent 5px),radial-gradient(ellipse at 72% 0%,#fff 0 6px,transparent 7px),linear-gradient(180deg,#fff 0%,#f8fcff 65%,#e7f0f0 100%);box-shadow:0 2px 3px #78949b26;opacity:.94}
 html[data-weather="snow"] .btn,html[data-weather="snow"] .ride-choice,html[data-weather="snow"] .submission-submit{position:relative}
 html[data-weather="snow"] .btn:after,html[data-weather="snow"] .ride-choice:after,html[data-weather="snow"] .submission-submit:after{content:"";position:absolute;top:-2px;left:12px;right:12px;height:5px;border-radius:0 0 8px 8px;background:#f8fcff;box-shadow:0 2px 3px #78949b35;pointer-events:none}
-html[data-weather="rain"] .card:before,html[data-weather="rain"] .community-card:before,html[data-weather="rain"] .ride-card:before,html[data-weather="rain"] .moderation-card:before,html[data-weather="rain"] .rides-intro:before,html[data-weather="storm"] .card:before,html[data-weather="storm"] .community-card:before,html[data-weather="storm"] .ride-card:before,html[data-weather="storm"] .moderation-card:before,html[data-weather="storm"] .rides-intro:before{content:"☂";position:absolute;top:7px;right:12px;z-index:3;pointer-events:none;color:#5d8799;font-size:1rem;line-height:1;opacity:.62;filter:drop-shadow(0 1px 1px #fff)}
+html[data-weather="rain"] .card:before,html[data-weather="rain"] .community-card:before,html[data-weather="rain"] .ride-card:before,html[data-weather="rain"] .moderation-card:before,html[data-weather="rain"] .rides-intro:before,html[data-weather="storm"] .card:before,html[data-weather="storm"] .community-card:before,html[data-weather="storm"] .ride-card:before,html[data-weather="storm"] .moderation-card:before,html[data-weather="storm"] .rides-intro:before{content:"☂️";position:absolute;top:7px;right:12px;z-index:3;pointer-events:none;color:#5d8799;font-size:1rem;line-height:1;opacity:.62;filter:drop-shadow(0 1px 1px #fff)}
 html[data-weather="rain"] .btn,html[data-weather="rain"] .ride-choice,html[data-weather="rain"] .submission-submit,html[data-weather="storm"] .btn,html[data-weather="storm"] .ride-choice,html[data-weather="storm"] .submission-submit{position:relative}
 html[data-weather="rain"] .btn:after,html[data-weather="rain"] .ride-choice:after,html[data-weather="rain"] .submission-submit:after,html[data-weather="storm"] .btn:after,html[data-weather="storm"] .ride-choice:after,html[data-weather="storm"] .submission-submit:after{content:"☂";position:absolute;top:-.85em;right:.25em;color:#527f91;font-size:.78em;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px #fff)}
 html[data-weather="sleet"] .card:before,html[data-weather="sleet"] .community-card:before,html[data-weather="sleet"] .ride-card:before{content:"☂";position:absolute;top:7px;right:12px;z-index:3;pointer-events:none;color:#6c8c9a;font-size:.9rem;opacity:.42}
@@ -947,21 +947,21 @@ html[data-weather="night"] body:after{
   filter:saturate(.82);
 }
 html[data-weather="sunny"] body:after{background-image:url("/assets/weather/sunny.webp");opacity:.17}
-html[data-weather="cloudy"] body:after{background-image:url("/assets/weather/sunny.webp");opacity:.10;filter:grayscale(.72) saturate(.48) brightness(.93)}
+html[data-weather="cloudy"] body:after{background-image:url("/assets/weather/cloudy.webp");opacity:.12}
 html[data-weather="rain"] body:after{background-image:url("/assets/weather/rain.webp");opacity:.13}
 html[data-weather="storm"] body:after{background-image:url("/assets/weather/rain.webp");opacity:.16;filter:saturate(.62) brightness(.78)}
 html[data-weather="snow"] body:after{background-image:url("/assets/weather/snow.webp");opacity:.15}
-html[data-weather="sleet"] body:after{background-image:url("/assets/weather/snow.webp");opacity:.13;filter:saturate(.72) brightness(.96)}
-html[data-weather="fog"] body:after{background-image:url("/assets/weather/sunny.webp");opacity:.09;filter:grayscale(.82) blur(2px) brightness(1.05)}
+html[data-weather="sleet"] body:after{background-image:url("/assets/weather/sleet.webp");opacity:.14;filter:saturate(.78)}
+html[data-weather="fog"] body:after{background-image:url("/assets/weather/fog.webp");opacity:.13}
 html[data-weather="night"] body:after{background-image:url("/assets/weather/sunny.webp");opacity:.11;filter:grayscale(.72) brightness(.48) saturate(.45)}
-.weather-pill-disclaimer{grid-column:1/3;max-width:210px;margin-top:3px;color:#7a8178;font-size:.62rem;line-height:1.3}
+.weather-pill{flex-wrap:wrap}.weather-pill-disclaimer{flex:1 0 100%;max-width:210px;margin:3px 0 0 45px;color:#7a8178;font-size:.62rem;line-height:1.3}
 html[data-weather="snow"] .rides-form-panel,html[data-weather="sleet"] .rides-form-panel{position:relative}
 html[data-weather="snow"] .rides-form-panel:after,html[data-weather="sleet"] .rides-form-panel:after{content:"";position:absolute;top:0;left:14px;right:14px;height:8px;z-index:2;pointer-events:none;border-radius:0 0 9px 9px;background:linear-gradient(180deg,#fff 0%,#f8fcff 65%,#e7f0f0 100%);box-shadow:0 2px 3px #78949b26}
 html[data-weather="rain"] .rides-form-panel,html[data-weather="storm"] .rides-form-panel,html[data-weather="sleet"] .rides-form-panel{position:relative}
 html[data-weather="rain"] .rides-form-panel:before,html[data-weather="storm"] .rides-form-panel:before,html[data-weather="sleet"] .rides-form-panel:before{content:"☂";position:absolute;top:8px;right:13px;z-index:3;pointer-events:none;color:#5d8799;font-size:1rem;opacity:.62}
 @media(max-width:760px){
   html[data-weather="sunny"] body:after,html[data-weather="cloudy"] body:after,html[data-weather="rain"] body:after,html[data-weather="storm"] body:after,html[data-weather="snow"] body:after,html[data-weather="sleet"] body:after,html[data-weather="fog"] body:after,html[data-weather="night"] body:after{opacity:.09;background-position:center top}
-  .weather-pill-disclaimer{max-width:180px}
+  .weather-pill-disclaimer{max-width:180px;margin-left:41px}
 }
 
 /* Preserve the sticky navigation and anchor snow caps to real controls. */
