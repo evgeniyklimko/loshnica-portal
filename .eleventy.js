@@ -20,6 +20,14 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addCollection("historyPosts", api =>
     api.getFilteredByGlob("src/posts/*.md").filter(item => item.data.category === "История").filter(item => !isDemoItem(item)).sort((a,b) => b.date - a.date)
   );
+  eleventyConfig.addCollection("peoplePosts", api =>
+    api.getFilteredByGlob("src/posts/*.md")
+      .filter(item => item.data.category === "Люди и истории")
+      .filter(item => !isDemoItem(item))
+      .filter(item => !String(item.data.title || "").trim().toLocaleUpperCase("ru-RU").startsWith("ТЕСТ"))
+      .filter(item => !String(item.page.fileSlug || "").startsWith("demo-people-"))
+      .sort((a,b) => b.date - a.date)
+  );
   eleventyConfig.addCollection("announcements", api =>
     api.getFilteredByGlob("src/announcements/*.md").filter(item => !isDemoItem(item)).sort((a,b) => b.date - a.date)
   );
