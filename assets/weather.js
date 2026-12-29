@@ -77,6 +77,7 @@
       widget.title = "Текущие условия по погодной модели Open-Meteo. " + updated.textContent;
     } catch {
       if (!widget.dataset.weather) showUnavailable();
+      else updated.textContent = "Нет связи · показаны последние данные";
     } finally {
       loading = false;
     }
