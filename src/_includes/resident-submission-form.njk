@@ -255,10 +255,14 @@
         };
         throw new Error(messages[result.error] || 'Не удалось отправить материал. Попробуйте позже.');
       }
+      const submittedCategory = categorySelect.value;
       form.reset();
       selectedFiles = [];
       clearPreview();
       if (window.turnstile) window.turnstile.reset();
+      window.dispatchEvent(new CustomEvent('loshnica:submission-created', {
+        detail: { category: submittedCategory }
+      }));
       status.textContent = 'Готово! Материал отправлен на модерацию. Он появится на сайте только после ручной публикации редактором.';
     } catch (error) {
       status.textContent = error.message || 'Не удалось отправить материал.';
