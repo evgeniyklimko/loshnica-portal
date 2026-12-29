@@ -1,5 +1,11 @@
 module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("json", value => JSON.stringify(value));
+  eleventyConfig.addFilter("year", (value, timeZone = "Europe/Minsk") => {
+    if (value === undefined || value === null || value === "") return "";
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("ru-RU", { timeZone, year: "numeric" }).format(date);
+  });
   eleventyConfig.addFilter("date", (value, format = "dd.LL.yyyy", timeZone = "Europe/Minsk") => {
     if (value === undefined || value === null || value === "") return "";
     const date = value instanceof Date ? value : new Date(value);

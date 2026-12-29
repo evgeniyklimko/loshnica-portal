@@ -3,4 +3,128 @@ layout: layout.njk
 title: История Лошницы
 permalink: /history/index.html
 ---
-<div class="wrap page history-page listing-page"><p class="eyebrow">ПАМЯТЬ МЕСТА</p><h1>История Лошницы</h1><p class="lead">События, документы и судьбы людей, связанные с Лошницей и окрестными деревнями.</p>{% set items = collections.historyPosts %}{% if items.length %}<div class="cards">{% for item in items %}<a class="card history-card" href="{{ item.url }}">{% if item.data.image %}<img class="card-image" src="{{ item.data.image }}" alt="{{ item.data.image_alt or item.data.title }}" loading="lazy">{% endif %}<div class="card-content"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div></a>{% endfor %}</div>{% else %}<div class="empty">Исторические материалы появятся здесь после подготовки редакцией.</div>{% endif %}</div>
+<div class="wrap page history-page">
+  <section class="history-hero">
+    <div class="history-hero-copy">
+      <p class="eyebrow">ПАМЯТЬ МЕСТА</p>
+      <h1>История Лошницы</h1>
+      <p class="lead">События, документы и судьбы людей, связанные с Лошницей и окрестными деревнями. Собираем прошлое по годам, историям и свидетельствам.</p>
+      <div class="history-hero-note"><span aria-hidden="true">⌛</span><span>От старых документов до памяти жителей</span></div>
+    </div>
+    <div class="history-hero-art" aria-hidden="true">
+      <span class="history-art-ring history-art-ring-one"></span>
+      <span class="history-art-ring history-art-ring-two"></span>
+      <span class="history-art-year">Л</span>
+      <span class="history-art-caption">ИСТОРИЯ<br>МЕСТА</span>
+    </div>
+  </section>
+
+  {% set items = collections.historyPosts %}
+  {% if items.length %}
+  <section class="history-library" aria-labelledby="history-library-title">
+    <div class="history-library-heading">
+      <div>
+        <p class="history-kicker">ХРОНИКА И МАТЕРИАЛЫ</p>
+        <h2 id="history-library-title">Историческая лента</h2>
+        <p>Найдите рассказ по году или словам в заголовке и описании.</p>
+      </div>
+      <span class="history-count" id="history-count" aria-live="polite">{{ items.length }} материалов</span>
+    </div>
+
+    <div class="history-controls">
+      <label class="history-search">
+        <span>Поиск по истории</span>
+        <span class="history-search-field">
+          <span aria-hidden="true">⌕</span>
+          <input id="history-search-input" type="search" placeholder="Например, церковь, школа, фамилия…" autocomplete="off">
+        </span>
+      </label>
+      <div class="history-year-filter">
+        <span>Период</span>
+        <div id="history-year-buttons" class="history-year-buttons" aria-label="Фильтр по году">
+          <button type="button" class="history-year-button is-active" data-year="all" aria-pressed="true">Все годы</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-timeline" id="history-timeline">
+      {% for item in items %}
+      <a class="history-entry" href="{{ item.url }}" data-year="{{ item.date | year }}">
+        <span class="history-entry-date">{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</span>
+        <span class="history-entry-marker" aria-hidden="true"><span></span></span>
+        <span class="history-entry-card">
+          <span class="history-entry-meta">
+            <span class="history-entry-category">{{ item.data.category or "История" }}</span>
+            {% if "ТЕСТ" in item.data.title %}<span class="history-entry-demo">Демонстрационный материал</span>{% endif %}
+          </span>
+          <strong>{{ item.data.title }}</strong>
+          {% if item.data.description %}<span class="history-entry-description">{{ item.data.description }}</span>{% endif %}
+          <span class="history-entry-link">Читать материал <span aria-hidden="true">↗</span></span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+    <p class="history-no-results" id="history-no-results" hidden>По вашему запросу историй не найдено. Измените слова или выберите другой год.</p>
+  </section>
+
+  <script>
+  (() => {
+    const root = document.querySelector(".history-page");
+    if (!root) return;
+    const timeline = root.querySelector("#history-timeline");
+    const search = root.querySelector("#history-search-input");
+    const yearButtons = root.querySelector("#history-year-buttons");
+    const count = root.querySelector("#history-count");
+    const empty = root.querySelector("#history-no-results");
+    const entries = [...timeline.querySelectorAll(".history-entry")];
+    const years = [...new Set(entries.map(entry => entry.dataset.year).filter(Boolean))]
+      .sort((a, b) => Number(b) - Number(a));
+    let selectedYear = "all";
+
+    years.forEach(year => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "history-year-button";
+      button.dataset.year = year;
+      button.textContent = year;
+      button.setAttribute("aria-pressed", "false");
+      yearButtons.append(button);
+    });
+
+    function render() {
+      const query = search.value.trim().toLocaleLowerCase("ru");
+      let visible = 0;
+      entries.forEach(entry => {
+        const matchesYear = selectedYear === "all" || entry.dataset.year === selectedYear;
+        const matchesText = !query || entry.textContent.toLocaleLowerCase("ru").includes(query);
+        const show = matchesYear && matchesText;
+        entry.hidden = !show;
+        if (show) visible++;
+      });
+      count.textContent = visible + " из " + entries.length;
+      empty.hidden = visible !== 0;
+      yearButtons.querySelectorAll("button").forEach(button => {
+        const active = button.dataset.year === selectedYear;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    yearButtons.addEventListener("click", event => {
+      const button = event.target.closest("button[data-year]");
+      if (!button) return;
+      selectedYear = button.dataset.year;
+      render();
+    });
+    search.addEventListener("input", render);
+    render();
+  })();
+  </script>
+  {% else %}
+  <div class="history-empty">
+    <span aria-hidden="true">⌛</span>
+    <h2>Историческая лента наполняется</h2>
+    <p>Здесь появятся рассказы о людях, зданиях, событиях и переменах в жизни Лошницы и окрестностей.</p>
+  </div>
+  {% endif %}
+</div>

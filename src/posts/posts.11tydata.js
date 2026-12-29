@@ -13,9 +13,9 @@ module.exports = {
   layout: "post.njk",
   eleventyComputed: {
     permalink: data => `/news/${data.page.fileSlug}/index.html`,
-    image: data => demoPhotos[data.page.fileSlug]?.image,
-    image_alt: data => demoPhotos[data.page.fileSlug]?.image_alt,
-    image_credit: data => demoPhotos[data.page.fileSlug]?.image_credit,
-    image_credit_url: data => demoPhotos[data.page.fileSlug]?.image_credit_url
+    image: data => data.category === "История" ? undefined : demoPhotos[data.page.fileSlug]?.image,
+    image_alt: data => data.category === "История" ? undefined : demoPhotos[data.page.fileSlug]?.image_alt,
+    image_credit: data => data.category === "История" ? undefined : demoPhotos[data.page.fileSlug]?.image_credit,
+    image_credit_url: data => data.category === "История" ? undefined : demoPhotos[data.page.fileSlug]?.image_credit_url
   }
 };
