@@ -5251,3 +5251,90 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
 
 .services-live,.services-publish{margin:30px 0;padding:22px;border:1px solid rgba(104,123,97,.16);border-radius:20px;background:#fffefa}.services-live-filters{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin:12px 0 18px}.services-publish form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}.services-publish form>.field-label{display:flex;flex-direction:column;gap:6px}.services-publish form>.field-label:nth-of-type(4),.services-publish form>.field-label:nth-of-type(5),.services-publish form>.field-label:nth-of-type(10){grid-column:1/-1}.services-publish input:not([type=checkbox]),.services-publish select,.services-publish textarea,.services-live-filters input,.services-live-filters select{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(104,123,97,.25);border-radius:12px;background:#fff;color:var(--ink);font:inherit}.services-publish textarea{resize:vertical}.services-publish .consent-row{grid-column:1/-1}.services-publish button{justify-self:start}.services-publish [hidden]{display:none!important}
 @media(max-width:620px){.services-live,.services-publish{padding:16px;border-radius:17px}.services-live-filters,.services-publish form{grid-template-columns:1fr}.services-publish form>.field-label{grid-column:1}.services-publish .consent-row{grid-column:1}.services-publish button{width:100%}}
+
+/* Keep the Loshnitsa brand, local weather and primary navigation on one line at every viewport. */
+@media(max-width:900px){
+  .topbar{
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    gap:clamp(4px,1vw,10px);
+    min-height:0;
+    padding:8px 0;
+  }
+  .topbar-brand{flex:0 0 auto;gap:6px;min-width:0}
+  .topbar-brand strong{font-size:clamp(.88rem,1.8vw,1.08rem)}
+  .topbar-brand small{font-size:clamp(.52rem,1vw,.64rem)}
+  .topbar>.weather-temp{flex:0 0 auto;justify-self:auto;margin:0;padding:3px 4px}
+  .topbar .weather-temp strong{font-size:clamp(.84rem,1.6vw,1rem)}
+  .topbar-nav{
+    display:flex;
+    flex:1 1 0;
+    min-width:0;
+    width:auto;
+    grid-column:auto;
+    grid-row:auto;
+    justify-content:space-between;
+    gap:2px;
+    margin:0;
+    padding:0;
+  }
+  .topbar-nav-link,.topbar-more>summary{
+    display:flex;
+    flex:1 1 0;
+    min-width:0;
+    min-height:42px;
+    justify-content:center;
+    gap:2px;
+    padding:3px 1px;
+    font-size:clamp(.58rem,1.1vw,.72rem);
+  }
+  .topbar-nav-icon,.topbar-more-dots{flex:0 0 20px;width:20px;height:20px}
+  .topbar-nav-icon img{width:18px;height:18px}
+  .topbar-more{position:relative;flex:1 1 0;min-width:0}
+  .topbar-dropdown{
+    top:calc(100% + 8px);
+    right:0;
+    left:auto;
+    width:min(430px,calc(100vw - 24px));
+    max-width:calc(100vw - 24px);
+  }
+}
+@media(max-width:520px){
+  .topbar{gap:4px;padding:7px 0}
+  .topbar-brand{gap:4px}
+  .topbar-brand strong{font-size:.92rem}
+  .topbar-brand small{font-size:.52rem;letter-spacing:.03em}
+  .topbar>.weather-temp{gap:2px;padding:2px}
+  .topbar .weather-temp strong{font-size:.84rem}
+  .topbar .weather-condition-icon{flex:0 0 17px;width:17px;height:17px}
+  .topbar-nav{gap:1px}
+  .topbar-nav-link,.topbar-more>summary{
+    min-height:36px;
+    padding:3px 0;
+    border-radius:9px;
+  }
+  .topbar-nav-link>span:not(.topbar-nav-icon),
+  .topbar-more>summary>span:not(.topbar-nav-icon){
+    position:absolute!important;
+    width:1px!important;
+    height:1px!important;
+    padding:0!important;
+    margin:-1px!important;
+    overflow:hidden!important;
+    clip:rect(0,0,0,0)!important;
+    white-space:nowrap!important;
+    border:0!important;
+  }
+  .topbar-nav-icon,.topbar-more-dots{flex-basis:20px;width:20px;height:20px}
+  .topbar-nav-icon img{width:18px;height:18px}
+}
+@media(max-width:360px){
+  .topbar{gap:3px}
+  .topbar-brand strong{font-size:.84rem}
+  .topbar-brand small{font-size:.48rem}
+  .topbar>.weather-temp{padding:1px}
+  .topbar .weather-temp strong{font-size:.8rem}
+  .topbar-nav-icon,.topbar-more-dots{flex-basis:18px;width:18px;height:18px}
+  .topbar-nav-icon img{width:16px;height:16px}
+}
