@@ -1,4 +1,17 @@
 module.exports = function (eleventyConfig) {
+  eleventyConfig.addFilter("date", (value, format = "dd.LL.yyyy", timeZone = "Europe/Minsk") => {
+    if (value === undefined || value === null || value === "") return "";
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("ru-RU", {
+      timeZone,
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    }).formatToParts(date).map(part => [part.type, part.value]));
+    if (format === "dd.LL.yyyy") return parts.day + "." + parts.month + "." + parts.year;
+    return new Intl.DateTimeFormat("ru-RU", { timeZone, dateStyle: "short" }).format(date);
+  });
   eleventyConfig.addPassthroughCopy({ "assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "admin": "admin" });
   eleventyConfig.addPassthroughCopy("robots.txt");
