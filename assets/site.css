@@ -4171,7 +4171,7 @@ input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus-ring
   border-radius:999px;
   background:#fffef8;
   color:#607362;
-  font:800 .77rem/1.1 inherit;
+  font-family:inherit;font-size:.77rem;line-height:1.1;font-weight:800;
   cursor:pointer;
   transition:background .16s ease,border-color .16s ease,transform .16s ease;
 }
