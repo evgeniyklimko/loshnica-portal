@@ -20,6 +20,7 @@ const demoPhotos = {
 };
 module.exports = {
   eleventyComputed: {
+    permalink: data => data.isProductionBuild && String(data.page.fileSlug || "").startsWith("demo-") ? false : undefined,
     image: data => demoPhotos[data.page.fileSlug]?.image,
     image_alt: data => demoPhotos[data.page.fileSlug]?.image_alt,
     image_credit: data => demoPhotos[data.page.fileSlug]?.image_credit,
