@@ -1,6 +1,3 @@
-const WEATHER_CACHE_KEY = new Request("https://weather-cache.loshnica.local/current");
-const WEATHER_STALE_KEY = new Request("https://weather-cache.loshnica.local/stale");
-
 function jsonResponse(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -13,7 +10,10 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
   });
 }
 
-export async function onRequestGet() {
+export async function onRequestGet({ request }) {
+  const origin = new URL(request.url).origin;
+  const WEATHER_CACHE_KEY = new Request(new URL("/__weather-cache/current", origin));
+  const WEATHER_STALE_KEY = new Request(new URL("/__weather-cache/stale", origin));
   const cache = caches.default;
   const fresh = await cache.match(WEATHER_CACHE_KEY);
   if (fresh) return fresh;
