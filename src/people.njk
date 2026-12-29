@@ -1,6 +1,99 @@
 ---
 layout: layout.njk
 title: Люди Лошницы
+description: Истории жителей, семей, земляков и людей, которые создают жизнь Лошницы.
 permalink: /people/index.html
 ---
-<div class="wrap page"><p class="eyebrow">ЛИЦА И СУДЬБЫ</p><h1>Люди Лошницы</h1><p class="lead">Истории жителей, семей, земляков и людей, оставивших след в жизни нашего края.</p>{% set items = collections.posts | selectattr("data.category", "equalto", "Люди и истории") | list %}{% if items.length %}<div class="cards">{% for item in items %}<a class="card" href="{{ item.url }}"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></a>{% endfor %}</div>{% else %}<div class="empty">Истории людей появятся здесь после подготовки редакцией.</div>{% endif %}</div>
+<div class="people-page">
+  <section class="people-hero" aria-labelledby="people-title">
+    <div class="people-hero-copy">
+      <p class="people-eyebrow">ЛИЦА · СЕМЬИ · ПАМЯТЬ</p>
+      <h1 id="people-title">Люди<br><span>Лошницы</span></h1>
+      <p class="people-lead">У каждого места есть свой характер. Его создают люди: те, кто здесь живёт, работает, хранит семейную память и делает наш общий дом лучше.</p>
+      <a class="people-primary-action" href="/community/#submit-form">Рассказать свою историю <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="people-hero-art" aria-hidden="true">
+      <span class="people-art-orbit people-art-orbit-one"></span>
+      <span class="people-art-orbit people-art-orbit-two"></span>
+      <span class="people-art-monogram">Л</span>
+      <span class="people-art-caption">НАШИ ЛЮДИ<br>НАША ЛОШНИЦА</span>
+    </div>
+  </section>
+
+  <section class="people-library" aria-labelledby="people-library-title">
+    <div class="people-section-heading">
+      <div>
+        <p class="people-kicker">ЖИВЫЕ ИСТОРИИ</p>
+        <h2 id="people-library-title">Знакомимся ближе</h2>
+        <p>Портреты жителей, семейные воспоминания и рассказы о людях, чья жизнь связана с Лошницей.</p>
+      </div>
+      {% if collections.peoplePosts.length %}
+        <span class="people-count" id="people-count" aria-live="polite">{{ collections.peoplePosts.length }} историй</span>
+      {% endif %}
+    </div>
+
+    {% set items = collections.peoplePosts %}
+    {% if items.length %}
+      <label class="people-search">
+        <span>Найти историю</span>
+        <input id="people-search" type="search" placeholder="Имя, семья, занятие…" autocomplete="off">
+      </label>
+      <div class="people-stories" id="people-stories" aria-live="polite">
+        {% for item in items %}
+          <a class="people-story-card" href="{{ item.url }}" data-search="{{ item.data.title }} {{ item.data.description }}">
+            <span class="people-story-date">{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</span>
+            <strong>{{ item.data.title }}</strong>
+            {% if item.data.description %}<span class="people-story-description">{{ item.data.description }}</span>{% endif %}
+            <span class="people-story-link">Читать историю <span aria-hidden="true">↗</span></span>
+          </a>
+        {% endfor %}
+      </div>
+      <p class="people-no-results" id="people-no-results" hidden>По этому запросу историй пока нет. Попробуйте другое слово.</p>
+      <script>
+      (() => {
+        const input = document.getElementById("people-search");
+        const cards = [...document.querySelectorAll(".people-story-card")];
+        const count = document.getElementById("people-count");
+        const empty = document.getElementById("people-no-results");
+        if (!input || !cards.length) return;
+        const update = () => {
+          const query = input.value.trim().toLocaleLowerCase("ru-RU");
+          let visible = 0;
+          cards.forEach(card => {
+            const match = !query || (card.dataset.search || "").toLocaleLowerCase("ru-RU").includes(query);
+            card.hidden = !match;
+            if (match) visible++;
+          });
+          if (count) count.textContent = visible + (visible === 1 ? " история" : visible >= 2 && visible <= 4 ? " истории" : " историй");
+          if (empty) empty.hidden = visible !== 0;
+        };
+        input.addEventListener("input", update);
+      })();
+      </script>
+    {% else %}
+      <div class="people-empty">
+        <div class="people-empty-mark" aria-hidden="true">✦</div>
+        <div>
+          <h3>Эта галерея ещё ждёт своих героев</h3>
+          <p>Мы не заполняем её вымышленными биографиями и случайными фотографиями. Здесь будут только настоящие истории людей, связанные с Лошницей.</p>
+          <a class="people-empty-link" href="/community/#submit-form">Предложить героя или семейную историю <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="people-invitation" aria-labelledby="people-invitation-title">
+    <div>
+      <p class="people-kicker">ЧТО МОЖНО РАССКАЗАТЬ</p>
+      <h2 id="people-invitation-title">История не обязана быть громкой</h2>
+      <p>Это может быть рассказ о мастере, семейной фотографии, старой профессии, добром деле или человеке, которого помнят соседи.</p>
+    </div>
+    <div class="people-topic-list">
+      <span><i aria-hidden="true">01</i> Люди дела и местные мастера</span>
+      <span><i aria-hidden="true">02</i> Семьи и память поколений</span>
+      <span><i aria-hidden="true">03</i> Земляки и добрые поступки</span>
+    </div>
+    <a class="people-primary-action" href="/community/#submit-form">Поделиться историей <span aria-hidden="true">↗</span></a>
+    <p class="people-consent-note">Публикуем личные истории и фотографии только с согласия тех, кого они касаются.</p>
+  </section>
+</div>
