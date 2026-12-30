@@ -6118,3 +6118,50 @@ html,body{background:#F5F6F8!important;color:#1E293B!important}
   .community-page .upload-box{padding:13px}
   .community-page .submission-form .submission-submit{width:100%}
 }
+
+
+/* 30 Dec: ride cards and directory contacts, final small-screen audit. */
+.rides-page .rides-list{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.rides-page .ride-choice[aria-pressed="true"] strong,
+.rides-page .ride-choice[aria-pressed="true"] small,
+.rides-page .ride-choice[aria-pressed="true"] .ride-choice-arrow{
+  color:#FFFFFF!important;
+}
+.rides-page .ride-choice[aria-pressed="true"] small{
+  opacity:.88;
+}
+.rides-page .ride-card h3,
+.rides-page .ride-card p,
+.rides-page .ride-card .ride-author{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.directory-page .directory-detail a{
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  margin:-7px -10px;
+  padding:7px 10px;
+  border-radius:10px;
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .rides-page .rides-list{
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+  .rides-page .ride-card{
+    padding:17px;
+  }
+  .directory-page .directory-grid{
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .rides-page .ride-choice{
+    transition:none!important;
+  }
+}
