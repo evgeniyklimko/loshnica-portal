@@ -5572,3 +5572,38 @@ html,body{background:#F5F6F8!important;color:#1E293B!important}
  }
 }
 @media(max-width:380px){.header .head>nav.nav-tiles.nav-primary .nav-tile-label{font-size:.54rem!important}}
+
+
+/* Visual polish: restrained feedback for pointer, touch and keyboard users. */
+@media (hover:hover) and (pointer:fine){
+  .card,.ride-card,.community-card,.moderation-card{
+    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  }
+  .card:hover,.ride-card:hover,.community-card:hover,.moderation-card:hover{
+    transform:translateY(-2px);
+    border-color:#CBD5E1;
+    box-shadow:0 14px 30px rgba(15,23,42,.10);
+  }
+  .btn:not(.ghost):not(.secondary):hover,
+  button:not(.ghost):not(.secondary):hover{
+    filter:brightness(.96);
+  }
+}
+.btn:active,button:active{
+  transform:translateY(1px);
+}
+.card:focus-visible,.ride-card:focus-within,.community-card:focus-within,
+.moderation-card:focus-within{
+  outline:3px solid rgba(29,78,216,.22);
+  outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce){
+  .card,.ride-card,.community-card,.moderation-card,.btn,button{
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+  .card:hover,.ride-card:hover,.community-card:hover,.moderation-card:hover,
+  .btn:active,button:active{
+    transform:none!important;
+  }
+}
