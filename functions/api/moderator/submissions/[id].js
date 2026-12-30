@@ -62,7 +62,10 @@ export async function onRequestPatch({ request, env, params }) {
       ).bind(crypto.randomUUID(), params.id, moderator.id, status, note || null)
     ]);
     return json({ ok: true, id: params.id, status });
-  } catch {
+  } catch (error) {
+    if (String(error?.message || "").toLowerCase().includes("integer overflow")) {
+      return json({ error: "invalid_status_transition" }, 409);
+    }
     return json({ error: "moderation_update_failed" }, 503);
   }
 }
