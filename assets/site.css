@@ -5969,3 +5969,152 @@ html,body{background:#F5F6F8!important;color:#1E293B!important}
   .news-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .jobs-page .listing-section>.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Mobile navigation and resident submission: stronger active, focus and touch states. */
+.head nav.nav-primary .nav-tile[aria-current="page"],
+.head nav.nav-primary .nav-more>summary[aria-current="page"]{
+  color:#1D4ED8;
+  background:#EFF6FF;
+  box-shadow:inset 0 0 0 1px #BFDBFE;
+}
+.head nav.nav-primary .nav-tile[aria-current="page"] .nav-tile-icon img,
+.head nav.nav-primary .nav-more>summary[aria-current="page"] .nav-tile-icon img{
+  filter:grayscale(0) saturate(1) opacity(1);
+  opacity:1;
+}
+.head nav.nav-primary .nav-tile:focus-visible,
+.head nav.nav-primary .nav-more>summary:focus-visible,
+.nav-more-menu a:focus-visible{
+  outline:3px solid rgba(37,99,235,.35);
+  outline-offset:2px;
+}
+.nav-more-menu a{
+  min-height:44px;
+  border:1px solid transparent;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.nav-more-menu a:hover,
+.nav-more-menu a[aria-current="page"]{
+  border-color:#DBEAFE;
+  background:#EFF6FF;
+  color:#1D4ED8;
+}
+@media(max-width:760px){
+  .head nav.nav-primary .nav-tile,
+  .head nav.nav-primary .nav-more>summary.nav-tile{min-height:56px}
+  .nav-more-menu{max-height:min(70vh,460px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-more-menu a{transition:none}
+}
+
+/* Resident form: calm surfaces, clear focus and finger-friendly controls. */
+.community-page .account-panel,
+.community-page .submission-notice{
+  border:1px solid #DBEAFE;
+  border-radius:17px;
+  background:linear-gradient(145deg,#FFFFFF,#F8FBFF);
+  box-shadow:0 6px 18px rgba(30,64,175,.045);
+}
+.community-page .account-panel strong,
+.community-page .submission-notice strong{color:#1E3A8A}
+.community-page .submission-notice p,
+.community-page .account-panel p{color:#475569;line-height:1.55}
+.community-page .submission-form{
+  border:1px solid #E2E8F0;
+  border-radius:22px;
+  background:#FFFFFF;
+  box-shadow:0 10px 26px rgba(15,23,42,.05);
+}
+.community-page .submission-form h3,
+.community-page .submission-form .form-subheading{color:#1E3A8A}
+.community-page .submission-form .field-label{color:#334155;font-weight:800}
+.community-page .submission-form input:not([type="checkbox"]):not([type="radio"]),
+.community-page .submission-form select{
+  min-height:46px;
+  border-color:#CBD5E1!important;
+  border-radius:12px!important;
+  background:#FFFFFF;
+}
+.community-page .submission-form textarea{
+  min-height:156px;
+  border-color:#CBD5E1!important;
+  border-radius:12px!important;
+  background:#FFFFFF;
+  line-height:1.55;
+}
+.community-page .submission-form input:focus,
+.community-page .submission-form select:focus,
+.community-page .submission-form textarea:focus{
+  outline:3px solid rgba(37,99,235,.20)!important;
+  outline-offset:1px;
+  border-color:#2563EB!important;
+  box-shadow:0 0 0 1px #2563EB!important;
+}
+.community-page .upload-box{
+  padding:16px;
+  border:1px dashed #93C5FD;
+  border-radius:17px;
+  background:#F8FBFF;
+}
+.community-page .upload-box input[type="file"]{
+  display:block;
+  width:100%;
+  min-height:44px;
+  padding:8px;
+  border:1px solid #DBEAFE!important;
+  border-radius:11px!important;
+  background:#FFFFFF;
+}
+.community-page .consent-row{
+  align-items:flex-start;
+  gap:12px;
+  min-height:44px;
+  padding:13px;
+  border:1px solid #E2E8F0;
+  border-radius:13px;
+  background:#F8FAFC;
+  color:#334155;
+  line-height:1.5;
+}
+.community-page .consent-row input{
+  flex:0 0 21px;
+  width:21px;
+  height:21px;
+  margin-top:1px;
+  accent-color:#1D4ED8;
+}
+.community-page .submission-form .submission-submit{
+  min-height:48px;
+  border:1px solid #1D4ED8;
+  border-radius:14px;
+  background:#1D4ED8;
+  color:#FFFFFF;
+  font-weight:850;
+  box-shadow:0 7px 16px rgba(29,78,216,.16);
+}
+.community-page .submission-form .submission-submit:hover{
+  border-color:#1E40AF;
+  background:#1E40AF;
+}
+.community-page .submission-status{
+  border:1px solid #DBEAFE;
+  background:#F8FBFF;
+  color:#475569;
+  line-height:1.55;
+}
+.community-page .submission-status.is-warning{
+  border-color:#BFDBFE;
+  background:#EFF6FF;
+  color:#1E40AF;
+}
+.community-page .submission-form :is(button,a,input,select,textarea):focus-visible{
+  outline:3px solid rgba(37,99,235,.30);
+  outline-offset:3px;
+}
+@media(max-width:760px){
+  .community-page .submission-form{padding:18px;border-radius:19px}
+  .community-page .upload-box{padding:13px}
+  .community-page .submission-form .submission-submit{width:100%}
+}
