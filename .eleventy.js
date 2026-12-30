@@ -9,6 +9,32 @@ module.exports = function (eleventyConfig) {
     if (Number.isNaN(date.getTime())) return "";
     return new Intl.DateTimeFormat("ru-RU", { timeZone, year: "numeric" }).format(date);
   });
+
+  eleventyConfig.addFilter("date", (value, format = "dd.LL.yyyy", timeZone = "Europe/Minsk") => {
+    if (value === undefined || value === null || value === "") return "";
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const options = format === "dd.LL.yyyy"
+      ? { timeZone, day: "2-digit", month: "2-digit", year: "numeric" }
+      : { timeZone };
+    return new Intl.DateTimeFormat("ru-RU", options).format(date);
+  });
+  eleventyConfig.addFilter("date", (value, format = "dd.LL.yyyy", timeZone = "Europe/Minsk") => {
+    if (value === undefined || value === null || value === "") return "";
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    if (format === "dd.LL.yyyy") {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone,
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).formatToParts(date);
+      const part = type => parts.find(item => item.type === type)?.value || "";
+      return `${part("day")}.${part("month")}.${part("year")}`;
+    }
+    return new Intl.DateTimeFormat("ru-RU", { timeZone, dateStyle: "medium" }).format(date);
+  });
   eleventyConfig.addPassthroughCopy({ "assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "admin": "admin" });
   eleventyConfig.addPassthroughCopy("robots.txt");
