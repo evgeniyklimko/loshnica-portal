@@ -5089,3 +5089,69 @@ body{background-image:none!important}
     overscroll-behavior:contain;
   }
 }
+
+
+/* 30 Dec audit: close remaining high-specificity legacy surface colours. */
+:root{
+  --color-accent:var(--color-primary);
+  --color-accent-hover:var(--color-primary-hover);
+  --forest-deep:var(--text-main);
+  --cream:var(--bg-main);
+  --pale:var(--bg-main);
+  --sage:var(--bg-main);
+  --surface:var(--bg-card);
+  --paper:var(--bg-card);
+  --green:var(--color-primary);
+  --forest:var(--color-primary);
+  --rust:var(--color-primary-hover);
+  --clay:var(--color-primary);
+  --sun:var(--color-primary);
+}
+.rides-page .rides-intro,
+.rides-page .rides-form-panel,
+.rides-page .rides-interactions,
+.rides-page .ride-chat-panel,
+.rides-page .ride-agreement,
+.rides-page .ride-contact,
+.rides-page .rides-list>article,
+.moderation-page .moderation-users-panel,
+.moderation-page .moderation-card,
+.notifications-page .notification-card,
+.owner-jobs-summary-item,
+.recommendation-card{
+  background:var(--bg-card)!important;
+  color:var(--text-main)!important;
+  border-color:var(--border-color)!important;
+  box-shadow:var(--shadow-soft)!important;
+}
+.rides-page .rides-safety,
+.rides-page .ride-options,
+.rides-page .ride-chat-messages,
+.rides-page .ride-message,
+.rides-page .ride-request-note,
+.rides-page .ride-alert-summary,
+.rides-page .ride-report-form,
+.rides-page .ride-terms-form,
+.account-moderator-note{
+  background:var(--bg-main)!important;
+  color:var(--text-main)!important;
+  border-color:var(--border-color)!important;
+}
+.rides-page .ride-message-mine,
+.rides-page .ride-choice.is-selected,
+.rides-page .ride-status,
+.rides-page .ride-status-matched,
+.rides-page .ride-unread,
+.rides-page .ride-alert-summary.has-alerts,
+.notifications-page .notification-card.is-unread{
+  background:#EFF6FF!important;
+  color:var(--text-main)!important;
+  border-color:#BFDBFE!important;
+}
+.rides-page .ride-choice:not(.is-selected){
+  background:var(--bg-card)!important;
+  color:var(--text-main)!important;
+  border-color:var(--border-color)!important;
+}
+.rides-page .ride-choice-icon{background:#EFF6FF!important;color:var(--color-primary)!important}
+.rides-page .ride-status-pending{background:#EFF6FF!important;color:var(--color-primary-hover)!important;border-color:#BFDBFE!important}
