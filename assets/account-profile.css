@@ -56,3 +56,23 @@
   .account-page .account-page-hero-tags span{padding:6px 9px;font-size:.7rem}
 }
 @media(max-width:380px){.account-page .account-page-hero-art{display:none}}
+
+
+/* Account surfaces inherit the shared accessible palette. */
+.account-profile-panel{background:var(--bg-card);border-color:var(--border-color)}
+.account-profile-heading{border-bottom-color:var(--border-color)}
+.account-profile-mark,.account-link-icon{background:#EFF6FF;color:var(--color-primary)}
+.account-profile-heading p,.account-profile-stats span,.account-profile-stats small,.account-profile-links small,.account-link-arrow{color:var(--text-muted)}
+.account-profile-identity .profile-avatar-fallback{background:#F1F5F9;color:var(--color-primary)}
+.account-member-badge{background:#EFF6FF;color:var(--color-primary)}
+.account-profile-stats>div{background:var(--bg-main);border-color:var(--border-color)}
+.account-profile-stats strong{color:var(--color-primary)}
+.account-member-progress{background:var(--bg-main);color:var(--text-main)}
+.account-profile-links>a{background:var(--bg-card);border-color:var(--border-color);color:var(--text-main)}
+.account-profile-links>a:hover{background:#F1F5F9;border-color:var(--color-primary)}
+.account-page .account-page-hero{background:var(--color-primary);border-color:var(--color-primary)}
+.account-page .account-page-hero h1,.account-page .account-page-hero .lead,.account-page .account-page-hero-tags span{color:#fff}
+.account-page .account-page-hero-tags span{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)}
+.account-page .account-page-hero-art{background:#EFF6FF;box-shadow:none}
+.account-page .account-page-hero-art span{color:var(--color-primary)}
+.account-page .account-page-hero-art i,.account-page .account-page-hero-art b{border-color:rgba(29,78,216,.35)}
