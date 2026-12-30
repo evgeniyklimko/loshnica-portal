@@ -1,7 +1,7 @@
 const CACHE_PREFIX = "loshnica-public-";
-const CACHE_NAME = CACHE_PREFIX + "v5";
+const CACHE_NAME = CACHE_PREFIX + "v6";
 const OFFLINE_URL = "/offline/";
-const SHELL_URLS = [OFFLINE_URL, "/assets/site.css", "/assets/app-icon.svg", "/assets/loshnica-splash.svg", "/manifest.webmanifest", "/assets/icons/home.svg", "/assets/icons/news.svg", "/assets/icons/car.svg", "/assets/icons/pin.svg", "/assets/icons/compass.svg"];
+const SHELL_URLS = [OFFLINE_URL, "/assets/site.css", "/assets/app-icon.svg", "/assets/loshnica-splash.svg", "/manifest.webmanifest", "/assets/icons/home.svg", "/assets/icons/news.svg", "/assets/icons/car.svg", "/assets/icons/pin.svg", "/assets/icons/compass.svg", "/assets/icons/announcement.svg", "/assets/icons/more.svg", "/assets/icons/history.svg", "/assets/icons/people.svg", "/assets/icons/handshake.svg", "/assets/icons/bell.svg", "/assets/icons/user.svg", "/assets/history-illustration.svg", "/assets/news-illustration.svg", "/assets/announcements-illustration.svg", "/assets/jobs-illustration.svg"];
 
 function isPrivatePath(pathname) {
   return ["/api/", "/admin", "/moderation", "/moderator", "/submit", "/rides", "/account", "/profile", "/auth", "/notifications"]
