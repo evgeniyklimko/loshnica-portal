@@ -8,7 +8,7 @@ This dated status supersedes earlier deployment snapshots and future-stage notes
 
 ### Production and Sandbox
 - Production is deployed from `main` at commit `9e0cc662040891b6c0a66987420e82d519dec044`; PR #82 completed the integrated site promotion. PR #83 supplied the first visual foundation. PR #84 was closed without merging. PR #51's design-monitoring documentation was merged.
-- The permanent Sandbox is `sandbox/integration` at the time of this note one commit ahead of Production. Continue all new development only on this branch. Cloudflare Pages Preview is restricted to this single branch; do not create feature-branch or temporary Preview deployments.
+- The permanent Sandbox is branch `sandbox/integration`. It may contain unpromoted follow-up fixes and documentation; continue all new development only on this branch and keep it aligned with `main` before each promotion. Cloudflare Pages Preview is restricted to this single branch; do not create feature-branch or temporary Preview deployments.
 - Production and Sandbox retain separate D1 databases and private KV upload namespaces. Never copy Preview test records into Production.
 - Production Pages environment has the required Telegram, Turnstile and owner-identity configuration keys. Secret values must never be copied into Git, chat, logs or Baserow. Configuration presence is not proof of a successful owner login; complete a real Telegram OIDC sign-in before claiming the owner panel is verified.
 
