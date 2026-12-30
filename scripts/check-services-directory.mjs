@@ -59,6 +59,17 @@ assert.match(publicApi, /'pending'\)/);
 assert.match(page, /item\.public_contact/);
 assert.doesNotMatch(page, /item\.contact\b/);
 
+assert.ok(page.includes('name="service_area"'), "The form must expose the service-area field.");
+assert.ok(page.includes("payload.turnstile_token="), "The form must send the Turnstile response.");
+assert.ok(page.includes("item.service_area"), "Published cards must show the service area.");
+assert.ok(publicApi.includes("const area = clean(body.service_area, 200)"), "The API must accept the service-area field.");
+assert.ok(publicApi.includes("service_area, service_format"), "The database insert must persist the service area.");
+assert.ok(publicApi.includes("clean(body.turnstile_token, 4096)"), "The API must read the challenge token.");
+assert.ok(publicApi.includes("verifyTurnstile("), "The API must validate Turnstile outside preview test mode.");
+assert.ok(publicApi.includes('env.ALLOW_PREVIEW_TEST_SUBMISSIONS === "true"'), "Preview bypass must require an explicit flag.");
+assert.ok(publicApi.includes('hostname !== "loshnica.pages.dev"'), "Preview bypass must never apply to the production hostname.");
+assert.ok(publicApi.includes("DELETE FROM service_rate_limits WHERE created_at < datetime('now', '-24 hours')"), "The rate-limit ledger must be cleaned up.");
+
 assert.match(adminQueue, /admin\.telegram_sub !== env\.ADMIN_TELEGRAM_SUBJECT/);
 assert.match(adminAction, /admin\.telegram_sub !== env\.ADMIN_TELEGRAM_SUBJECT/);
 assert.match(adminAction, /if \(!isSameOrigin\(request\)\)/);
@@ -66,4 +77,4 @@ assert.match(adminAction, /const ALLOWED = new Set\(\["published", "rejected", "
 assert.match(adminAction, /invalid_status_transition/);
 assert.match(adminAction, /INSERT INTO service_moderation_events/);
 
-console.log("Services directory checks passed: UI, navigation, categories, public contact privacy, submission guards, owner-only moderation and migration.");
+console.log("Services directory static wiring checks passed: UI fields, service-area flow, Turnstile wiring, preview-only bypass, rate-limit cleanup, public contact privacy, owner-only moderation and migration.");
