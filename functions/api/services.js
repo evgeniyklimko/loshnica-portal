@@ -67,7 +67,7 @@ export async function onRequestPost({ request, env }) {
   if (place.length > 120 || area.length > 200 || price.length > 120 || availability.length > 160 || contact.length > 120) return json({ error: "field_too_long" }, 400);
   if (contactPublic && !contact) return json({ error: "contact_required_for_public_display" }, 400);
   const hostname = new URL(request.url).hostname;
-  const previewTestMode = hostname.split(".").length === 4 && hostname.endsWith(".loshnica.pages.dev") && hostname !== "loshnica.pages.dev" && env.ALLOW_PREVIEW_TEST_SUBMISSIONS === "true";
+  const previewTestMode = hostname === "sandbox-integration.loshnica.pages.dev" && env.ALLOW_PREVIEW_TEST_SUBMISSIONS === "true";
   const passed = previewTestMode || (env.TURNSTILE_SECRET_KEY && await verifyTurnstile(
     clean(body.turnstile_token, 4096), env.TURNSTILE_SECRET_KEY,
     request.headers.get("cf-connecting-ip"), hostname, "submit_service"
