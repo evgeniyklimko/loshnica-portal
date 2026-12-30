@@ -237,7 +237,12 @@ permalink: /owner/index.html
       }
       render();
     } catch {
-      state.textContent = "Не удалось связаться с панелью. Проверьте соединение и обновите страницу.";
+      // Fail closed: never leave previously loaded owner data visible after a network failure.
+      panel.hidden = true;
+      addForm.hidden = true;
+      items = [];
+      render();
+      state.textContent = "Не удалось связаться с панелью. Данные панели скрыты. Проверьте соединение и обновите страницу.";
     } finally {
       refreshButton.disabled = false;
     }
