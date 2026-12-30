@@ -78,6 +78,10 @@ assert.ok(publicApi.includes("DELETE FROM service_rate_limits WHERE created_at <
 
 assert.match(originHelper, /CF_PAGES_BRANCH && env\.CF_PAGES_BRANCH !== "main"/);
 assert.match(originHelper, /return requestOrigin/);
+assert.match(originHelper, /requestUrl\.protocol !== "https:"/);
+assert.match(originHelper, /requestUrl\.hostname\.endsWith\("\.loshnica\.pages\.dev"\)/);
+assert.match(originHelper, /configuredOrigin\.protocol !== "https:"/);
+
 assert.match(originHelper, /return new URL\(env\.PUBLIC_ORIGIN\)\.origin/);
 assert.match(authStart, /getPublicOrigin\(request, env\)/);
 assert.match(authCallback, /getPublicOrigin\(request, env\)/);
