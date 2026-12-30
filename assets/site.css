@@ -4436,3 +4436,8 @@ html[data-weather="snow"] .submission-submit:after{
   background:var(--surface-raised);
   box-shadow:var(--shadow-card);
 }
+
+/* Weather icon slot in the compact header */
+.weather-icon-slot{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px}
+.weather-icon-slot img{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:760px){.header .head>.weather-temp .weather-icon-slot{width:18px;height:18px;flex-basis:18px}}

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "loshnica-public-";
-const CACHE_NAME = CACHE_PREFIX + "v11";
+const CACHE_NAME = CACHE_PREFIX + "v12";
 const OFFLINE_URL = "/offline/";
 const SHELL_URLS = [OFFLINE_URL, "/assets/site.css", "/assets/app-icon.svg", "/assets/loshnica-splash.svg", "/manifest.webmanifest", "/assets/icons/home.svg", "/assets/icons/news.svg", "/assets/icons/car.svg", "/assets/icons/announcement.svg", "/assets/icons/more.svg", "/assets/icons/history.svg", "/assets/icons/people.svg", "/assets/icons/handshake.svg", "/assets/icons/compass.svg", "/assets/icons/services.svg", "/assets/jobs-illustration.svg", "/assets/announcements-illustration.svg", "/assets/news-illustration.svg", "/assets/history-illustration.svg", "/assets/icons/bell.svg", "/assets/icons/user.svg"];
 
