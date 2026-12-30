@@ -4892,3 +4892,10 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--
   }
   .header .head>nav.nav-primary .nav-tile-icon img{width:18px;height:18px}
 }
+
+/* Keep the expanded secondary navigation usable on short screens. */
+.header .head>nav.nav-primary .nav-more-menu{
+  max-height:min(70vh,480px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
