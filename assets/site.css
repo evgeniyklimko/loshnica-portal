@@ -4519,3 +4519,24 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--
 .account-material-status,.account-member-badge{background:#EFF6FF;color:var(--color-primary)}
 .profile-avatar-fallback,.community-author-fallback{background:#F1F5F9;color:var(--color-primary)}
 ::selection{background:#DBEAFE;color:var(--text-main)}
+
+
+/* Ride navigation button: consistent shape and no decorative contour in every state. */
+.head nav.nav-tiles a#rides-nav-link,
+.head nav.nav-tiles a#rides-nav-link:link,
+.head nav.nav-tiles a#rides-nav-link:visited,
+.head nav.nav-tiles a#rides-nav-link:hover,
+.head nav.nav-tiles a#rides-nav-link:active,
+.head nav.nav-tiles a#rides-nav-link[aria-current="page"]{
+  border:1px solid transparent;
+  border-radius:var(--portal-control-radius,999px);
+  box-shadow:none;
+  outline:none;
+}
+.head nav.nav-tiles a#rides-nav-link:focus-visible{
+  outline:3px solid var(--color-primary);
+  outline-offset:3px;
+}
+.head nav.nav-tiles a#rides-nav-link:focus:not(:focus-visible){
+  outline:none;
+}
