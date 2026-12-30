@@ -77,7 +77,7 @@ assert.ok(publicApi.includes('hostname !== "loshnica.pages.dev"'), "Preview bypa
 assert.ok(publicApi.includes("DELETE FROM service_rate_limits WHERE created_at < datetime('now', '-24 hours')"), "The rate-limit ledger must be cleaned up.");
 
 assert.match(originHelper, /CF_PAGES_BRANCH && env\.CF_PAGES_BRANCH !== "main"/);
-assert.match(originHelper, /return requestOrigin/);
+assert.match(originHelper, /return requestUrl\.origin/);
 assert.match(originHelper, /requestUrl\.protocol !== "https:"/);
 assert.match(originHelper, /requestUrl\.hostname\.endsWith\("\.loshnica\.pages\.dev"\)/);
 assert.match(originHelper, /configuredOrigin\.protocol !== "https:"/);
