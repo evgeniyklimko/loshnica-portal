@@ -148,6 +148,10 @@ permalink: /rides/index.html
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
 (() => {
+  const scrollToElement = (element, block = 'start') => element.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block
+  });
   const accountState = document.getElementById('ride-account-state');
   const form = document.getElementById('ride-form');
   const formStatus = document.getElementById('ride-form-status');
@@ -171,11 +175,11 @@ permalink: /rides/index.html
       if (!['driver', 'passenger'].includes(mode)) return;
       rideModeSelect.value = mode;
       updateRideFormLabels();
-      rideFormPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToElement(rideFormPanel, 'start');
       if (!form.hidden) {
         form.querySelector('[name="origin"]').focus({ preventScroll: true });
       } else {
-        accountState.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollToElement(accountState, 'center');
       }
     });
   });
@@ -491,7 +495,7 @@ permalink: /rides/index.html
         : (button.dataset.tripOutcome === 'mark_completed' ? 'Поездка состоялась' : 'Поездка не состоялась');
     });
     await loadMessages();
-    chatPanel.scrollIntoView({behavior:'smooth',block:'start'});
+    scrollToElement(chatPanel, 'start');
   }
 
   async function loadMessages() {
