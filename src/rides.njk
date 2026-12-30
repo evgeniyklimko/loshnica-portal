@@ -29,7 +29,7 @@ permalink: /rides/index.html
     <form id="ride-form" hidden>
       <div class="ride-form-grid">
         <label class="field-label">Что вам нужно?
-          <select name="mode" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
+          <select name="mode" class="ride-mode-value" aria-hidden="true" tabindex="-1" required><option value="driver">Еду за рулём, есть места</option><option value="passenger">Ищу машину</option></select>
         </label>
         <label class="field-label">Откуда
           <input name="origin" maxlength="120" placeholder="Например, Лошница" required>
