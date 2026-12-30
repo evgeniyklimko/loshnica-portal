@@ -7,6 +7,7 @@ for (const mode of ["driver", "passenger"]) {
   assert.match(page, new RegExp(`<button class="ride-choice[^"]*" type="button" data-ride-mode="${mode}" aria-pressed="`));
 }
 assert.match(page, /aria-label="Выберите тип поездки"/);
+assert.match(page, /select name="mode" class="ride-mode-value" aria-hidden="true" tabindex="-1" required/);
 assert.match(page, /rideModeSelect\.value = mode/);
 assert.match(page, /choice\.setAttribute\('aria-pressed', String\(selected\)\)/);
 assert.match(page, /rideSeatsLabel\.textContent = isDriver \? 'Свободных мест в машине' : 'Количество пассажиров'/);
