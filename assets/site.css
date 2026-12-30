@@ -4899,3 +4899,33 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--
   overflow-y:auto;
   overscroll-behavior:contain;
 }
+
+
+/* Weather in the header: temperature first, vivid weather artwork second. */
+.header .head>.weather-temp{
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+}
+.header .head>.weather-temp .weather-icon-slot{
+  flex:0 0 24px;
+  width:24px;
+  height:24px;
+}
+.header .head>.weather-temp .weather-icon-slot img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  opacity:1;
+  filter:none;
+}
+@media(max-width:760px){
+  .header .head>.weather-temp .weather-icon-slot{
+    flex-basis:20px;
+    width:20px;
+    height:20px;
+  }
+}
