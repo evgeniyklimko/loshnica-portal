@@ -82,7 +82,8 @@ assert.match(originHelper, /requestUrl\.protocol !== "https:"/);
 assert.match(originHelper, /requestUrl\.hostname\.endsWith\("\.loshnica\.pages\.dev"\)/);
 assert.match(originHelper, /configuredOrigin\.protocol !== "https:"/);
 
-assert.match(originHelper, /return new URL\(env\.PUBLIC_ORIGIN\)\.origin/);
+assert.match(originHelper, /new URL\(env\.PUBLIC_ORIGIN\)/);
+assert.match(originHelper, /return configuredOrigin\.origin/);
 assert.match(authStart, /getPublicOrigin\(request, env\)/);
 assert.match(authCallback, /getPublicOrigin\(request, env\)/);
 assert.match(authCallback, /url\.origin !== publicOrigin/);
