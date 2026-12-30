@@ -18,5 +18,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check Production search and news index
+        run: node scripts/check-portal-search.mjs
       - name: Build Eleventy site
         run: npm run build

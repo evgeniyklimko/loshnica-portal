@@ -9,6 +9,7 @@ module.exports = function (eleventyConfig) {
     if (Number.isNaN(date.getTime())) return "";
     return new Intl.DateTimeFormat("ru-RU", { timeZone, year: "numeric" }).format(date);
   });
+  eleventyConfig.addFilter("json", value => JSON.stringify(value));
   eleventyConfig.addPassthroughCopy({ "assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "admin": "admin" });
   eleventyConfig.addPassthroughCopy("robots.txt");
@@ -17,6 +18,25 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addCollection("posts", api =>
     api.getFilteredByGlob("src/posts/*.md").filter(item => !isDemoItem(item)).sort((a,b) => b.date - a.date)
   );
+  eleventyConfig.addCollection("searchable", api => api.getAll()
+    .filter(item => item.data && item.data.title && item.url && item.url !== "/search/")
+    .filter(item => !item.data.eleventyExcludeFromCollections)
+    .filter(item => !isDemoItem(item))
+    .filter(item => !(item.data.category === "Люди и истории" && String(item.data.title || "").trim().toLocaleUpperCase("ru-RU").startsWith("ТЕСТ")))
+    .map(item => ({
+      title: item.data.title,
+      description: item.data.description || "",
+      category: item.data.category || item.data.kind || "Материал",
+      url: item.url
+    }))
+  );
+  eleventyConfig.addCollection("newsPosts", api =>
+    api.getFilteredByGlob("src/posts/*.md")
+      .filter(item => item.data.category === "Новости")
+      .filter(item => !isDemoItem(item))
+      .sort((a,b) => b.date - a.date)
+  );
+
   eleventyConfig.addCollection("historyPosts", api =>
     api.getFilteredByGlob("src/posts/*.md").filter(item => item.data.category === "История").filter(item => !isDemoItem(item)).sort((a,b) => b.date - a.date)
   );

@@ -1,0 +1,105 @@
+---
+layout: layout.njk
+title: Поиск по порталу
+description: Поиск новостей, историй, объявлений и вакансий Лошницы.
+permalink: /search/index.html
+---
+<div class="dashboard-wrap search-page">
+  <section class="page-intro"><p class="eyebrow">ПОИСК ПО ПОРТАЛУ</p><h1>Найти нужное</h1><p class="dashboard-lead">Новости, истории, объявления жителей, вакансии и справочная информация в одном месте.</p></section>
+  <form class="search-page-form" id="portal-search-form" role="search">
+    <label class="sr-only" for="portal-search-input">Поисковый запрос</label>
+    <input id="portal-search-input" type="search" name="q" placeholder="Например, школа, работа, история…" autocomplete="off">
+    <button class="btn" type="submit">Найти</button>
+  </form>
+  <p class="search-result-count" id="search-result-count" aria-live="polite">Загружаем индекс…</p>
+  <div class="search-results" id="search-results" aria-live="polite"><p class="empty">Подготавливаем результаты поиска…</p></div>
+</div>
+<script>
+(() => {
+  const form = document.getElementById("portal-search-form");
+  const input = document.getElementById("portal-search-input");
+  const results = document.getElementById("search-results");
+  const count = document.getElementById("search-result-count");
+  const params = new URLSearchParams(location.search);
+  input.value = params.get("q") || "";
+  let index = [];
+  let communityItems = [];
+
+  const normalize = value => String(value || "").trim().toLocaleLowerCase("ru");
+  const communityUrl = category => {
+    if (category === "Работа или услуга") return "/jobs/";
+    if (category === "История и воспоминание") return "/history/";
+    if (category === "Новость" || category === "Событие") return "/news/";
+    if (category === "Полезная информация" || category === "Другое") return "/community/";
+    return "/announcements/";
+  };
+  const makeResult = (category, title, description, url) => ({ category, title, description, url });
+
+  function render() {
+    const query = normalize(input.value);
+    results.replaceChildren();
+    if (!query) {
+      count.textContent = "Введите слово или название.";
+      return;
+    }
+    const matches = [
+      ...index.filter(item => normalize([item.title, item.description, item.category].filter(Boolean).join(" ")).includes(query)),
+      ...communityItems.filter(item => normalize([item.title, item.body, item.place, item.category].filter(Boolean).join(" ")).includes(query))
+        .map(item => makeResult(item.category || "Объявление жителей", item.title, [item.body, item.place].filter(Boolean).join(" · "), communityUrl(item.category)))
+    ];
+    const unique = [];
+    const seen = new Set();
+    for (const item of matches) {
+      const key = (item.url || "") + "|" + normalize(item.title);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      unique.push(item);
+    }
+    count.textContent = unique.length ? "Найдено материалов: " + unique.length : "По запросу ничего не найдено.";
+    unique.slice(0, 60).forEach(item => {
+      const link = document.createElement("a");
+      link.className = "search-result-card";
+      const category = document.createElement("small");
+      category.textContent = item.category || "Материал";
+      const title = document.createElement("b");
+      title.textContent = item.title || "Без названия";
+      const description = document.createElement("p");
+      description.textContent = item.description || "";
+      link.href = item.url || "/";
+      link.append(category, title, description);
+      results.append(link);
+    });
+  }
+
+  async function loadCommunity() {
+    try {
+      const response = await fetch("/api/community", { credentials: "same-origin", cache: "no-store" });
+      if (!response.ok) return;
+      const data = await response.json();
+      communityItems = Array.isArray(data.items) ? data.items : [];
+    } catch {}
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const url = new URL(location.href);
+    const query = input.value.trim();
+    if (query) url.searchParams.set("q", query);
+    else url.searchParams.delete("q");
+    history.replaceState({}, "", url);
+    render();
+  });
+  input.addEventListener("input", render);
+
+  Promise.all([
+    fetch("/search-index.json", { cache: "no-cache" }).then(response => {
+      if (!response.ok) throw new Error("Индекс поиска пока недоступен.");
+      return response.json();
+    }).then(data => { index = Array.isArray(data) ? data : []; }).catch(() => {}),
+    loadCommunity()
+  ]).then(() => {
+    render();
+    if (!index.length) count.textContent = "Индекс материалов временно недоступен. Попробуйте позже.";
+  });
+})();
+</script>
