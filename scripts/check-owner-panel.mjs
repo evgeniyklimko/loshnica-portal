@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [page, queueApi, actionApi, originHelper, authStart, authCallback, account, authMe, workflow] = await Promise.all([
+const [page, queueApi, actionApi, originHelper, authStart, authCallback, account, authMe, communityApi, workflow] = await Promise.all([
   read("../src/owner.njk"),
   read("../functions/api/admin/jobs.js"),
   read("../functions/api/admin/jobs/[id].js"),
@@ -11,6 +11,7 @@ const [page, queueApi, actionApi, originHelper, authStart, authCallback, account
   read("../functions/api/auth/telegram/callback.js"),
   read("../src/account.njk"),
   read("../functions/api/auth/me.js"),
+  read("../functions/api/community.js"),
   read("../.github/workflows/build.yml")
 ]);
 
@@ -91,7 +92,10 @@ includes(account, 'if (user.site_admin)');
 includes(account, 'ownerLink.href = "/owner/"')
 includes(authMe, 'getPublicOrigin(request, env)');
 includes(authMe, 'request.headers.get("origin") !== publicOrigin');
+includes(communityApi, "datetime(COALESCE(s.published_at, s.updated_at), '+3 months', 'floor') > datetime('now')");
+assert.equal((communityApi.match(/datetime\\(COALESCE\\(s\\.published_at, s\\.updated_at\\), '\\+3 months', 'floor'\\) > datetime\\('now'\\)/g) || []).length, 2, "Public jobs feed must apply the same three-calendar-month expiry in both query modes.");
+
 
 // Keep this focused check in the required CI path before the static-site build.
 includes(workflow, 'node scripts/check-owner-panel.mjs');
-console.log("Owner panel checks passed: hidden-by-default UI, owner-only APIs, same-origin mutations, status guards, audit/notifications and Preview OIDC origin.");
+console.log("Owner panel checks passed: hidden-by-default UI, owner-only APIs, same-origin mutations, status guards, audit/notifications, matching three-month expiry and Preview OIDC origin.");
