@@ -55,7 +55,9 @@ permalink: /moderator/rides/index.html
   list.addEventListener('click',async event=>{
     const button=event.target.closest('button[data-status]');if(!button)return;
     const card=button.closest('[data-id]');const feedback=card.querySelector('.moderation-feedback');
-    button.disabled=true;feedback.textContent='Сохраняем решение…';
+    const actionButtons=card.querySelectorAll('button[data-status]');
+    actionButtons.forEach(actionButton=>{actionButton.disabled=true;});
+    feedback.textContent='Сохраняем решение…';
     try{
       const response=await fetch(api+'/'+encodeURIComponent(card.dataset.id),{
         method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
@@ -64,7 +66,7 @@ permalink: /moderator/rides/index.html
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||'Не удалось сохранить решение.');
       card.remove();state.textContent=list.children.length?'Решение сохранено.':'Очередь пуста.';
-    }catch(error){feedback.textContent=error.message;button.disabled=false;}
+    }catch(error){feedback.textContent=error.message;actionButtons.forEach(actionButton=>{actionButton.disabled=false;});}
   });
   load();
 })();
