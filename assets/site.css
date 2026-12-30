@@ -4803,3 +4803,22 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--
 .header .head>.weather-temp{
   zoom:1.5;
 }
+
+
+/* Match the visible temperature digits to the weather icon's height. */
+.header .head>.weather-temp strong{
+  font-size:3rem;
+  line-height:36px;
+}
+@media(max-width:760px){
+  .header .head>.weather-temp strong{
+    font-size:2.5rem;
+    line-height:30px;
+  }
+}
+@media(max-width:340px){
+  .header .head>.weather-temp strong{
+    font-size:2rem;
+    line-height:24px;
+  }
+}
