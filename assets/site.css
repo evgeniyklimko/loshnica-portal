@@ -5164,3 +5164,195 @@ body{background-image:none!important}
 .kpi-peach{background:#EFF6FF!important;color:var(--text-main)!important;border-color:#BFDBFE!important}
 .hero-art .village-house:before{background:#64748B!important}
 .hero-art .hero-stamp,.hero-landscape .hero-stamp{background:rgba(29,78,216,.9)!important;color:#fff!important;border-color:rgba(255,255,255,.65)!important}
+
+
+/* 30 Dec: finish the approved light palette and responsive navigation audit. */
+.sidebar-link,
+.sidebar-link:hover,
+.sidebar-link[aria-current=page],
+.sidebar-icon,
+.sidebar-link[aria-current=page] .sidebar-icon{
+  background:var(--bg-card)!important;
+  color:var(--text-main)!important;
+  border-color:var(--border-color)!important;
+  box-shadow:none!important;
+}
+.sidebar-link:hover,
+.sidebar-link[aria-current=page]{
+  background:#EFF6FF!important;
+  color:var(--color-primary-hover)!important;
+}
+.sidebar-icon{border:1px solid var(--border-color)!important}
+.header .head>nav.nav-primary>.nav-tile:hover,
+.header .head>nav.nav-primary>.nav-more>summary.nav-tile:hover,
+.header .head>nav.nav-primary>.nav-tile:active,
+.header .head>nav.nav-primary>.nav-more>summary.nav-tile:active,
+.header .head>nav.nav-primary>.nav-tile[aria-current=page],
+.header .head>nav.nav-primary>.nav-more>summary[aria-current=page],
+.header .head>nav.nav-primary>.nav-more[open]>summary{
+  border-bottom-color:var(--color-primary)!important;
+  color:var(--color-primary-hover)!important;
+  background:transparent!important;
+}
+.header .head>nav.nav-primary .nav-more-menu a:hover,
+.header .head>nav.nav-primary .nav-more-menu a:focus-visible,
+.header .head>nav.nav-primary .nav-more-menu a[aria-current=page]{
+  background:#EFF6FF!important;
+  color:var(--color-primary-hover)!important;
+}
+.header .head>nav.nav-primary>.nav-tile:focus-visible,
+.header .head>nav.nav-primary>.nav-more>summary:focus-visible,
+.header .head>nav.nav-primary .nav-more-menu a:focus-visible{
+  outline-color:var(--color-primary)!important;
+}
+.services-category-count,
+.services-category-label,
+.services-note,
+.services-how-grid article,
+.services-live,
+.services-publish,
+.service-listing,
+.services-feed-empty{
+  background:var(--bg-card)!important;
+  color:var(--text-main)!important;
+  border-color:var(--border-color)!important;
+  box-shadow:var(--shadow-soft)!important;
+}
+.services-search,
+.services-publish input:not([type=checkbox]),
+.services-publish select,
+.services-publish textarea,
+.services-live-filters input,
+.services-live-filters select{
+  background:var(--bg-card)!important;
+  color:var(--text-main)!important;
+  border-color:var(--control-border)!important;
+}
+.services-category-card,
+.services-category-reset,
+.service-contact{
+  background:var(--bg-card)!important;
+  color:var(--text-main)!important;
+  border-color:var(--border-color)!important;
+}
+.services-category-card:hover,
+.services-category-card.is-selected,
+.services-category-reset:hover,
+.service-contact:hover{
+  background:#EFF6FF!important;
+  color:var(--color-primary-hover)!important;
+  border-color:#BFDBFE!important;
+}
+.services-category-count,
+.services-category-examples,
+.services-live-hint,
+.services-note,
+.services-how-grid article p,
+.service-specialty,
+.service-listing-details,
+.service-author small,
+.services-feed-empty p{
+  color:var(--text-muted)!important;
+}
+.service-mode-tag.is-provider,
+.service-mode-tag.is-seeker{
+  background:#EFF6FF!important;
+  color:var(--color-primary-hover)!important;
+}
+.service-listing h3{color:var(--text-main)!important}
+.service-listing-details{
+  border-top-color:var(--border-color)!important;
+  border-bottom-color:var(--border-color)!important;
+}
+.services-category-card:focus-visible,
+.services-category-reset:focus-visible{
+  outline:3px solid var(--color-primary)!important;
+  outline-offset:3px!important;
+}
+.recommendation-card>a{
+  background:#EFF6FF!important;
+  color:var(--color-primary-hover)!important;
+  box-shadow:none!important;
+}
+.news-hero-note span,.announcements-hero-note span,.jobs-hero-note span,
+.dashboard-welcome h1 span{color:var(--color-primary)!important}
+.kpi-peach{background:#EFF6FF!important;color:var(--text-main)!important}
+.account-moderator-note{
+  background:#F8FAFC!important;
+  color:var(--text-main)!important;
+  border-color:var(--border-color)!important;
+  border-left-color:var(--color-primary)!important;
+}
+.ride-status-pending,.ride-alert-summary.has-alerts,.submission-status.is-warning{
+  background:#EFF6FF!important;
+  color:var(--color-primary-hover)!important;
+  border-color:#BFDBFE!important;
+}
+.nav-alert-count{background:var(--color-primary)!important;color:#fff!important}
+.header{
+  z-index:100;
+  overflow:visible!important;
+}
+.header .head{overflow:visible!important}
+@media (min-width:761px) and (max-width:980px){
+  .header .head{
+    flex-wrap:wrap!important;
+    align-items:center;
+    row-gap:8px;
+    overflow:visible!important;
+  }
+  .header .head>nav.nav-primary{
+    order:3;
+    flex:0 0 100%!important;
+    width:100%;
+    justify-content:space-between;
+    flex-wrap:nowrap;
+    overflow:visible!important;
+  }
+  .header .head>nav.nav-primary>.nav-tile,
+  .header .head>nav.nav-primary>.nav-more>summary.nav-tile{
+    flex:1 1 20%;
+    flex-direction:column!important;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    min-width:0;
+    min-height:66px;
+    height:auto;
+    padding:5px 2px 7px;
+  }
+  .header .head>nav.nav-primary .nav-tile-icon{
+    flex:0 0 32px;
+    width:32px;
+    height:32px;
+  }
+  .header .head>nav.nav-primary .nav-tile-icon img{
+    width:30px;
+    height:30px;
+  }
+  .header .head>nav.nav-primary .nav-tile-label{
+    display:block!important;
+    width:auto!important;
+    height:auto!important;
+    font-size:.68rem;
+    line-height:1.05;
+    text-align:center;
+    white-space:nowrap!important;
+  }
+}
+@media(max-width:760px){
+  .header,.header .head,.header .head>nav.nav-primary{
+    overflow:visible!important;
+  }
+  .header .head>nav.nav-primary>.nav-more{
+    position:relative;
+    z-index:120;
+  }
+  .header .head>nav.nav-primary .nav-more-menu{
+    z-index:200;
+    max-height:min(65vh,420px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+}
