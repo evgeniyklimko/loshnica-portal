@@ -17,4 +17,6 @@ const sw = await readFile(new URL("../src/sw.js", import.meta.url), "utf8");
 for (const [, asset] of sections) assert.ok(sw.includes(`/assets/${asset}`), `Service Worker must precache ${asset}`);
 assert.match(sw, /const CACHE_PREFIX = "loshnica-public-"/);
 assert.match(sw, /const CACHE_NAME = CACHE_PREFIX \+ "v9"/);
+const css = await readFile(new URL("../assets/site.css", import.meta.url), "utf8");
+assert.equal((css.match(/{/g) || []).length, (css.match(/}/g) || []).length, "CSS braces must be balanced");
 console.log("Section hero illustration checks passed.");
