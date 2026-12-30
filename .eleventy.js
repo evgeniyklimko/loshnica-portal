@@ -9,6 +9,16 @@ module.exports = function (eleventyConfig) {
     if (Number.isNaN(date.getTime())) return "";
     return new Intl.DateTimeFormat("ru-RU", { timeZone, year: "numeric" }).format(date);
   });
+
+  eleventyConfig.addFilter("date", (value, format = "dd.LL.yyyy", timeZone = "Europe/Minsk") => {
+    if (value === undefined || value === null || value === "") return "";
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const options = format === "dd.LL.yyyy"
+      ? { timeZone, day: "2-digit", month: "2-digit", year: "numeric" }
+      : { timeZone };
+    return new Intl.DateTimeFormat("ru-RU", options).format(date);
+  });
   eleventyConfig.addFilter("date", (value, format = "dd.LL.yyyy", timeZone = "Europe/Minsk") => {
     if (value === undefined || value === null || value === "") return "";
     const date = value instanceof Date ? value : new Date(value);
