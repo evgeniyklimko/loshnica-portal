@@ -38,6 +38,10 @@ for (const fragment of [
   'fetch("/api/admin/jobs/"',
   'credentials: "same-origin"',
   'window.confirm(',
+  'panel.hidden = true;',
+  'addForm.hidden = true;',
+  'items = [];',
+  'Данные панели скрыты. Проверьте соединение и обновите страницу.',
   'textContent'
 ]) includes(page, fragment, `Owner panel is missing: ${fragment}`);
 assert.doesNotMatch(page, /\.innerHTML\s*=/, "Owner panel must not inject user content through innerHTML");
