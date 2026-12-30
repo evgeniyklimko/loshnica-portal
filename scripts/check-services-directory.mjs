@@ -37,7 +37,7 @@ assert.match(page, /data-service-mode="seeker"/);
 assert.match(page, /data-service-mode="provider"/);
 assert.match(page, /id="services-form"/);
 assert.match(page, /id="services-account-state"/);
-assert.match(page, /href="\\/account\\/">войдите через Telegram в личном кабинете/);
+assert.ok(page.includes('href="/account/">войдите через Telegram в личном кабинете'), "Unauthenticated visitors must have a direct Telegram sign-in path.");
 assert.match(page, /rate_limit:"Вы уже отправили три записи за последний час/);
 assert.match(page, /challenge_required:"Не пройдена проверка безопасности/);
 for (const category of categories) {
