@@ -93,7 +93,7 @@ includes(account, 'ownerLink.href = "/owner/"')
 includes(authMe, 'getPublicOrigin(request, env)');
 includes(authMe, 'request.headers.get("origin") !== publicOrigin');
 includes(communityApi, "datetime(COALESCE(s.published_at, s.updated_at), '+3 months', 'floor') > datetime('now')");
-assert.equal((communityApi.match(/datetime\\(COALESCE\\(s\\.published_at, s\\.updated_at\\), '\\+3 months', 'floor'\\) > datetime\\('now'\\)/g) || []).length, 2, "Public jobs feed must apply the same three-calendar-month expiry in both query modes.");
+assert.equal(communityApi.split("datetime(COALESCE(s.published_at, s.updated_at), '+3 months', 'floor') > datetime('now')").length - 1, 2, "Public jobs feed must apply the same three-calendar-month expiry in both query modes.");
 
 
 // Keep this focused check in the required CI path before the static-site build.
