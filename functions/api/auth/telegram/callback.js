@@ -130,7 +130,7 @@ export async function onRequestGet({ request, env }) {
     ).bind(sessionId, user.id, tokenHash, expiresAt).run();
 
     const headers = new Headers({
-      "location": env.PUBLIC_ORIGIN + "/submit/?login=ok",
+      "location": publicOrigin + "/submit/?login=ok",
       "cache-control": "no-store"
     });
     headers.append("set-cookie", clearStateCookie);
