@@ -1,4 +1,5 @@
 import { cookie, htmlError, randomToken, sha256Base64Url, sha256Hex } from "../../../_lib/auth.js";
+import { getPublicOrigin } from "../../../_lib/public-origin.js";
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB || !env.TELEGRAM_CLIENT_ID || !env.TELEGRAM_CLIENT_SECRET || !env.PUBLIC_ORIGIN) {
@@ -7,7 +8,7 @@ export async function onRequestGet({ request, env }) {
 
   let publicOrigin;
   try {
-    publicOrigin = new URL(env.PUBLIC_ORIGIN).origin;
+    publicOrigin = getPublicOrigin(request, env);
   } catch {
     return htmlError("Настройки входа временно недоступны.");
   }

@@ -18,5 +18,9 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check owner panel security and wiring
+        run: node scripts/check-owner-panel.mjs
+      - name: Check exact job expiry
+        run: node scripts/check-job-expiry.mjs
       - name: Build Eleventy site
         run: npm run build
