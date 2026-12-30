@@ -58,21 +58,17 @@
 .community-card-body{white-space:pre-wrap;overflow-wrap:anywhere}
 .turnstile-wrap{margin:18px 0;min-height:65px}
 
-
 /* Local rides */
 .rides-intro{display:grid;gap:18px;margin:26px 0;padding:clamp(18px,3vw,26px);border:1px solid #dce7d9;border-radius:20px;background:linear-gradient(145deg,#f3f8f0,#fffefa)}.rides-intro-copy{display:flex;align-items:flex-start;gap:16px}.rides-intro-copy h2{margin:0 0 7px;font-size:clamp(1.25rem,3vw,1.65rem);color:var(--forest)}.rides-intro-copy p{margin:0;max-width:760px;color:#52675a;line-height:1.6}.rides-intro-emoji{flex:0 0 auto;font-size:2rem;line-height:1.2;letter-spacing:-.12em}.ride-choice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ride-choice{display:flex;align-items:center;gap:13px;width:100%;min-height:88px;padding:15px 17px;border:1px solid #d6e1d3;border-radius:15px;background:#fff;color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}.ride-choice:hover{border-color:#86a88a;transform:translateY(-1px);box-shadow:0 8px 20px #17382b12}.ride-choice.is-selected{border:2px solid var(--green);padding:14px 16px;background:#edf5e9;box-shadow:0 0 0 3px #315d4a12}.ride-choice:focus-visible{outline:3px solid #bd6948;outline-offset:3px}.ride-choice-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:#edf3eb;font-size:1.55rem}.ride-choice>span:nth-child(2){display:grid;gap:4px;min-width:0}.ride-choice strong{font-size:1rem}.ride-choice small{color:var(--muted);font-size:.86rem;line-height:1.35}.ride-choice-arrow{margin-left:auto;color:var(--green);font-size:1.7rem;font-weight:700}.ride-mode-value{display:none!important}.rides-form-panel{padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:20px;background:#fff}.rides-form-panel h2{margin:0 0 8px}.ride-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.rides-form-panel input:not([type=checkbox]),.rides-form-panel select{display:block;width:100%;min-height:48px;padding:11px 13px;border:1px solid #cbd8cd;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}.ride-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}.ride-options label{display:flex;align-items:flex-start;gap:9px;color:#42594d;font-size:.92rem}.ride-options input{width:18px;height:18px;accent-color:var(--green)}.rides-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:16px 0}.rides-filters input,.rides-filters select{width:100%;min-height:48px;padding:10px 12px;border:1px solid #cbd8cd;border-radius:12px;background:#fff;font:inherit;font-size:16px}.rides-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ride-card{min-width:0;padding:20px;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:0 8px 24px #19372b0a}.ride-card h3{margin:12px 0 5px;font-size:1.3rem;line-height:1.25;overflow-wrap:anywhere}.ride-card-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.83rem}.ride-status{display:inline-block;padding:3px 10px;border-radius:99px;background:#edf3eb;color:#315d4a;font-weight:750}.ride-status-pending{background:#fff1e8;color:#8b442a}.ride-status-closed,.ride-status-archived,.ride-status-rejected{background:#f0f1ee;color:#68756d}.ride-date{font-weight:700}.ride-details,.ride-via,.ride-author{color:var(--muted);font-size:.9rem}.ride-contact{padding:10px 12px;border-radius:10px;background:#f4f7f2;overflow-wrap:anywhere}.ride-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ride-actions button{font:inherit;cursor:pointer}.rides-safety{margin:32px 0;padding:20px 22px;border:1px solid #e8d8c8;border-radius:16px;background:#fff8f1}.rides-safety ul{margin:8px 0;padding-left:22px}.rides-safety small{color:var(--muted)}
 @media(max-width:760px){.rides-intro,.ride-form-grid,.ride-options,.rides-filters,.rides-list{grid-template-columns:1fr}.rides-filters{gap:8px}.ride-card{padding:17px}.ride-actions{display:grid;grid-template-columns:1fr}.ride-actions .btn{width:100%;min-height:46px}}
 
 .ride-report-form{display:grid;gap:8px;margin-top:12px;padding:12px;border-radius:12px;background:#f7f8f5}.ride-report-form textarea{width:100%;min-height:70px;padding:10px;border:1px solid #cbd8cd;border-radius:10px;font:inherit;font-size:16px;resize:vertical}.ride-report-form button{justify-self:start;cursor:pointer}
 
-
 /* Reader comments */
 .comments-section{margin:34px 0 12px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff}.comments-section h2{margin:0 0 8px}.comments-list{display:grid;gap:12px;margin:16px 0}.comment-card{padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:#fbfcf9}.comment-meta{margin:0 0 7px;color:var(--muted);font-size:.84rem}.comment-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.comment-form{display:grid;gap:10px;margin-top:18px}.comment-form textarea{width:100%;min-height:90px;padding:12px;border:1px solid #cbd8cd;border-radius:12px;font:inherit;font-size:16px;resize:vertical}.comment-form button{justify-self:start}
 
-
 /* Touch-first navigation for small screens */
 @media(max-width:760px){.head{gap:10px}.head nav{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;max-width:100%;width:100%;padding:2px 0 8px;scrollbar-width:thin}.head nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 3px;white-space:nowrap;flex:0 0 auto}}
-
 
 /* Resident listings: search and readable cards */
 .listing-section{margin:34px 0}
@@ -83,7 +79,6 @@
 .resident-listing h3{margin:12px 0 4px;font-size:1.35rem;line-height:1.25}
 .resident-listing[hidden]{display:none}
 @media(max-width:600px){.listing-search{max-width:none;min-height:52px}}
-
 
 /* Free giveaway subsection */
 .giveaway-section{padding:22px;border:1px solid #d7e5d7;border-radius:18px;background:linear-gradient(145deg,#f5faf4,#fff)}
@@ -101,7 +96,6 @@
 .community-author{display:flex;align-items:center;gap:9px;min-height:36px}.community-author-avatar{display:block;flex:0 0 34px;width:34px;height:34px;border-radius:50%;object-fit:cover;background:#edf3eb;border:1px solid #dce8dc}.community-author-fallback{display:grid;place-items:center;color:#315d4a;font-size:.78rem;font-weight:800;background:linear-gradient(145deg,#dcebd8,#a9c5a4)}
 
 .ride-author.community-author{margin:12px 0;color:var(--muted);font-size:.9rem}
-
 
 /* Branded app launch screen */
 .app-splash{display:none;position:fixed;inset:0;z-index:10000;overflow:hidden;background:#183c30;color:#fff;place-items:center;isolation:isolate;opacity:1;transition:opacity .6s ease,visibility .6s ease;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 22px env(safe-area-inset-bottom)}
@@ -121,7 +115,6 @@
 @media(prefers-reduced-motion:reduce){.app-splash,.app-splash-image{transition:none;animation:none}.app-splash-progress i{animation:none;width:100%}}
 
 .account-photo-tools{margin:12px 0 18px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--pale)}.account-photo-tools .field-label{display:block}.account-photo-gallery figure{display:flex;flex-direction:column;gap:6px}.account-photo-gallery .btn{width:100%;padding:8px 10px;font-size:.82rem}
-
 
 /* Account: comfortable reading and touch-first editing */
 .account-filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
@@ -151,7 +144,6 @@
 .account-refresh{margin-left:auto}
 @media(max-width:760px){.account-refresh{margin-left:0}}
 @media(max-width:420px){.account-refresh{grid-column:1/-1}}
-
 
 /* Ride requests and private conversations */
 .rides-interactions{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
@@ -203,7 +195,6 @@
 /* Private notification inbox */
 .notification-list{display:grid;gap:12px;margin-top:18px}.notification-card{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:#fff}.notification-card.is-unread{border-left:4px solid var(--green);background:#f5f8f3}.notification-card strong{display:block;font-size:1.05rem}.notification-card p{margin:5px 0;color:var(--muted)}.notification-card time{display:block;color:var(--muted);font-size:.82rem}.notification-card .actions{margin-top:12px}.notification-card .btn{font:inherit;cursor:pointer}
 
-
 /* Главная страница: обновлённый визуальный первый экран */
 :root{--forest:#183d32;--forest-2:#285746;--sage:#dfe9d9;--paper:#fffefa;--clay:#bd6948;--sun:#e7bd70;--home-shadow:0 18px 48px #17382b18}
 .hero{position:relative;margin:34px auto 62px;min-height:420px;padding:clamp(30px,5.5vw,68px);border-radius:30px;background:var(--forest);color:#fff;grid-template-columns:1.05fr .95fr;gap:30px;box-shadow:var(--home-shadow);isolation:isolate}
@@ -236,14 +227,12 @@
 @media(max-width:900px){.hero{grid-template-columns:1fr;min-height:0;margin:20px auto 42px}.hero-art{min-height:260px}}
 @media(max-width:760px){.hero{padding:28px 22px;border-radius:23px;gap:24px}.hero h1{font-size:clamp(2.7rem,13vw,4rem)}.hero-art{min-height:215px}.section-title{align-items:flex-start;flex-direction:column;gap:8px}}
 
-
 /* Mobile navigation and keyboard accessibility */
 .skip-link{position:fixed;z-index:20;left:12px;top:calc(env(safe-area-inset-top) + 8px);transform:translateY(-160%);padding:10px 14px;border-radius:10px;background:var(--forest,#183d32);color:#fff;font-weight:800;box-shadow:0 6px 24px #0003}.skip-link:focus{transform:translateY(0);color:#fff}.head nav a:focus-visible,.brand:focus-visible,.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #bd6948;outline-offset:3px}
 @media(max-width:760px){.head{align-items:center;flex-direction:row;gap:12px}.brand{flex:0 0 auto;font-size:1.05rem}.brand span{font-size:.58rem}.head nav{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;gap:7px;padding:7px 2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}.head nav::-webkit-scrollbar{display:none}.head nav a{display:inline-flex;flex:0 0 auto;align-items:center;min-height:40px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:#fffefa;font-size:.82rem}.head nav a:focus-visible{outline-offset:-2px}}
 
 @media(max-width:760px){.ride-choice-list{grid-template-columns:1fr}.ride-choice{min-height:78px}.rides-intro-copy{gap:11px}.rides-intro-emoji{font-size:1.55rem}}
 @media(prefers-reduced-motion:reduce){.ride-choice{transition:none}}
-
 
 /* LOSHNICA visual system: warm cream, sage and forest, inspired by the supplied mobile-app reference */
 :root{
@@ -464,7 +453,6 @@ tr:last-child td{border-bottom:0}
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
-
 /* Unified sage-and-cream mobile app visual language */
 :root{--ink:#203d32;--muted:#68776a;--green:#365f4d;--pale:#e8eddf;--cream:#f8f7e9;--line:#d9e0d1;--rust:#a66a49}
 body{background:var(--cream);color:var(--ink)}
@@ -522,7 +510,6 @@ footer{background:#edf0e5;border-color:#dce3d6}
 .account-moderator-note strong{display:block;margin-bottom:5px;color:#75471f}
 .account-moderator-note p{margin:0;white-space:pre-wrap}
 
-
 /* Approved Loshnitsa visual system: sage, cream and forest green */
 body{background:var(--cream);color:var(--ink);font-family:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:var(--green)}
@@ -554,7 +541,6 @@ footer a{color:#c6e6ea}
 :focus-visible{outline:3px solid #426a4f;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-
 /* Homepage refinement: editorial landscape hero and calm local portal */
 .hero.hero-home{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(22px,4vw,48px);min-height:470px;margin:34px auto 58px;padding:clamp(28px,5vw,58px);overflow:hidden;border:1px solid #9cac91;border-radius:32px;background:linear-gradient(125deg,#aebc9f 0%,#c6d0b4 56%,#dce2c8 100%);box-shadow:0 18px 48px #163a2e12;color:#163a2e}
 .hero.hero-home:before{content:"";position:absolute;inset:auto -12% -45% 28%;height:78%;border-radius:50%;background:#426a4f12;pointer-events:none}
@@ -577,7 +563,6 @@ footer a{color:#c6e6ea}
 @media(max-width:900px){.hero.hero-home{grid-template-columns:1fr;min-height:0}.hero-home .hero-landscape{min-height:300px}}
 @media(max-width:600px){.hero.hero-home{margin:16px auto 38px;padding:25px 20px;gap:22px;border-radius:25px}.hero-home h1{font-size:clamp(2.7rem,13vw,4rem)}.hero-home .hero-landscape{min-height:230px;border-width:5px;border-radius:20px}.hero-note{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){.category-card{transition:none}}
-
 
 /* Consistent outline iconography and typography */
 body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -640,7 +625,6 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media(max-width:760px){.listing-page .listing-section{margin-top:26px;padding-top:21px}.listing-page .listing-section>.cards{gap:13px}.listing-page .listing-section>.cards>.card .card-content{padding:17px}.listing-page .announcement-actions{display:grid;grid-template-columns:1fr}.listing-page .announcement-actions .btn{width:100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){.listing-page .listing-section>.cards>.card{transition:none}}
 
-
 /* Member account: profile identity and submission history */
 .account-profile-panel{position:relative;overflow:hidden;padding:clamp(22px,3.5vw,34px);border:1px solid #d5dfd0;background:linear-gradient(135deg,#fffdf0 0%,#edf1e4 100%);box-shadow:0 16px 38px #203d320d}
 .account-profile-panel:before{content:"";position:absolute;right:-72px;top:-104px;width:240px;height:240px;border-radius:50%;background:#aebe9f30;pointer-events:none}
@@ -682,7 +666,6 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 .account-material-card .actions{margin-top:14px}
 @media(max-width:760px){.account-materials{grid-template-columns:1fr;gap:13px}.account-profile-panel{padding:21px}.account-materials-section .section-title{align-items:flex-start}.account-refresh{margin-left:0}}
 @media(max-width:420px){.account-profile-identity{align-items:flex-start;gap:13px}.profile-avatar-wrap{flex-basis:62px;width:62px;height:62px}.account-profile-panel .actions{display:grid;grid-template-columns:1fr}.account-profile-panel .actions .btn{width:100%}.account-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.account-filters .btn{width:100%;margin:0}}
-
 
 /* Rides, notifications and moderation: unified resident-facing visual layer */
 .rides-page .rides-intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.85fr);gap:clamp(20px,3vw,34px);align-items:center;margin:26px 0 30px;padding:clamp(22px,4vw,36px);border:1px solid #d5dfd0;border-radius:30px;background:linear-gradient(135deg,#edf2e5 0%,#dce8d7 55%,#f8f3d9 100%);box-shadow:0 14px 34px #163a2e0c}
@@ -758,7 +741,6 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 }
 @media(prefers-reduced-motion:reduce){.rides-page .ride-choice{transition:none}}
 
-
 /* Reader comments: friendly, accessible conversation panels */
 .comments-section{margin:clamp(28px,5vw,52px) 0 16px;padding:clamp(20px,4vw,34px);border:1px solid #d5dfd0;border-radius:28px;background:linear-gradient(145deg,#f3f6eb 0%,#fffdf3 68%);box-shadow:0 12px 30px #163a2e0a}
 .comments-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid #dce5d8}
@@ -802,7 +784,6 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
  .comment-moderation-actions{display:grid;grid-template-columns:1fr}
 }
 
-
 /* Threaded public comments and inline report/reply forms */
 .comments-section .comment-card{position:relative}
 .comments-section .comment-depth-1{margin-left:clamp(12px,3vw,30px);border-left:3px solid #d5dfcf}
@@ -815,7 +796,6 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 .comment-inline-feedback{margin:0;color:#315b43;font-size:.9rem}
 @media(max-width:600px){.comments-section .comment-depth-1{margin-left:10px}.comments-section .comment-depth-2{margin-left:20px}.comment-actions .btn{flex:1 1 auto}}
 
-
 /* Comment moderation queues */
 .comment-queue-section{margin:28px 0}
 .comment-queue-section>h2{margin:0 0 14px;color:#173c31;font-size:clamp(1.25rem,2.4vw,1.7rem)}
@@ -823,7 +803,6 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 .comment-report-card .moderation-body{font-weight:700}
 .comment-queue-section .empty{padding:18px;border:1px dashed #cbd8c9;border-radius:14px;color:#587064;background:#fafbf6}
 @media(max-width:600px){.comment-queue-section{margin:22px 0}.comment-report-quote{padding:12px}}
-
 
 /* Unified internal listing cards and page identity */
 .page-eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 14px}
@@ -845,7 +824,6 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
  .community-page .community-card,.jobs-page .resident-listing{padding:16px;border-radius:18px}
 }
 @media(prefers-reduced-motion:reduce){.directory-card,.history-card,.listing-card{transition:none}.directory-card:hover,.history-card:hover,.listing-card:hover{transform:none}}
-
 
 /* Resident account profile: centered identity, compact stats and app-like links */
 .account-profile-panel{position:relative;overflow:hidden;padding:clamp(20px,4vw,34px);border:1px solid #dce9d5;border-radius:26px;background:linear-gradient(145deg,#f0f8eb 0%,#f8fbf5 54%,#fff 100%);box-shadow:0 16px 38px #244b3910}
@@ -882,7 +860,6 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 @media(max-width:620px){.account-profile-summary{grid-template-columns:1fr;gap:16px;margin:18px auto 14px;padding:18px 12px}.account-profile-identity .profile-avatar-wrap,.account-profile-identity .profile-avatar,.account-profile-identity .profile-avatar-fallback{width:92px;height:92px;flex-basis:92px}.account-profile-stats>div{min-height:88px}.account-profile-panel{padding:20px 15px;border-radius:21px}.account-profile-links>a{min-height:68px}}
 @media(prefers-reduced-motion:reduce){.account-profile-links>a{transition:none}.account-profile-links>a:hover{transform:none}}
 
-
 /* Weather-reactive decoration: small, seasonal details stay behind content and never capture taps. */
 .weather-pill{display:flex;align-items:center;gap:9px;min-width:150px;max-width:220px;padding:7px 11px;border:1px solid #dce5d8;border-radius:16px;background:#fffdf0;color:#31543e;box-shadow:0 5px 16px #173a2e0b}
 .weather-pill[hidden]{display:none}
@@ -894,256 +871,24 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 .weather-pill-main small{grid-column:1/3;margin-top:3px;color:#7a8a7b;font-size:.66rem}.weather-pill-credit{grid-column:1/3;margin-top:2px;color:#5d8065;font-size:.64rem;text-decoration:underline;text-underline-offset:2px}
 .weather-pill.is-stale{border-color:#e4d7b8;background:#fffaf0}
 .weather-pill.is-unavailable{opacity:.82}
-html[data-weather="sunny"] body{background-image:radial-gradient(ellipse at 92% 8%,#f6e8b65c 0,transparent 34%),linear-gradient(180deg,#fbfad9 0%,#f8f6df 100%)}
-html[data-weather="cloudy"] body,html[data-weather="fog"] body{background-image:linear-gradient(145deg,#e9eee5 0%,#fbfad9 72%)}
-html[data-weather="rain"] body,html[data-weather="storm"] body{background-image:linear-gradient(145deg,#dce8e7 0%,#f4f4e8 72%)}
-html[data-weather="snow"] body,html[data-weather="sleet"] body{background-image:linear-gradient(145deg,#e6eff0 0%,#fbfad9 78%)}
-html[data-weather="night"] body{background-image:linear-gradient(145deg,#dce4e2 0%,#f2f0dc 78%)}
-html[data-weather="rain"] body:before,html[data-weather="storm"] body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.13;background:repeating-linear-gradient(108deg,transparent 0 34px,#6f9baa 35px 36px,transparent 37px 72px);animation:loshnica-rain-drift 2.8s linear infinite}
-html[data-weather="snow"] body:before,html[data-weather="sleet"] body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.42;background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#fff 0 1.5px,transparent 2.5px);background-size:83px 97px,131px 149px;background-position:0 0,35px 52px;animation:loshnica-snow-drift 15s linear infinite}
-html[data-weather="sunny"] body:before{content:"";position:fixed;top:82px;right:5vw;width:180px;height:180px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#ffe9a54a 0 28%,#ffe9a51c 55%,transparent 72%)}
 .header{z-index:5}main,footer{position:relative;z-index:1}
-html[data-weather="snow"] .card,html[data-weather="snow"] .community-card,html[data-weather="snow"] .ride-card,html[data-weather="snow"] .moderation-card,html[data-weather="snow"] .account-panel,html[data-weather="snow"] .submission-form,html[data-weather="snow"] .rides-intro,html[data-weather="snow"] .comments-section,html[data-weather="sleet"] .card,html[data-weather="sleet"] .community-card,html[data-weather="sleet"] .ride-card,html[data-weather="sleet"] .moderation-card,html[data-weather="sleet"] .account-panel,html[data-weather="sleet"] .submission-form,html[data-weather="sleet"] .rides-intro,html[data-weather="sleet"] .comments-section{position:relative}
-html[data-weather="snow"] .card:after,html[data-weather="snow"] .community-card:after,html[data-weather="snow"] .ride-card:after,html[data-weather="snow"] .moderation-card:after,html[data-weather="snow"] .account-panel:after,html[data-weather="snow"] .submission-form:after,html[data-weather="snow"] .rides-intro:after,html[data-weather="snow"] .comments-section:after,html[data-weather="sleet"] .card:after,html[data-weather="sleet"] .community-card:after,html[data-weather="sleet"] .ride-card:after,html[data-weather="sleet"] .moderation-card:after,html[data-weather="sleet"] .account-panel:after,html[data-weather="sleet"] .submission-form:after,html[data-weather="sleet"] .rides-intro:after,html[data-weather="sleet"] .comments-section:after{content:"";position:absolute;top:0;left:12px;right:12px;height:8px;z-index:2;pointer-events:none;border-radius:0 0 9px 9px;background:radial-gradient(ellipse at 12% 0%,#fff 0 5px,transparent 6px),radial-gradient(ellipse at 38% 0%,#fff 0 4px,transparent 5px),radial-gradient(ellipse at 72% 0%,#fff 0 6px,transparent 7px),linear-gradient(180deg,#fff 0%,#f8fcff 65%,#e7f0f0 100%);box-shadow:0 2px 3px #78949b26;opacity:.94}
-html[data-weather="snow"] .btn,html[data-weather="snow"] .ride-choice,html[data-weather="snow"] .submission-submit{position:relative}
-html[data-weather="snow"] .btn:after,html[data-weather="snow"] .ride-choice:after,html[data-weather="snow"] .submission-submit:after{content:"";position:absolute;top:-2px;left:12px;right:12px;height:5px;border-radius:0 0 8px 8px;background:#f8fcff;box-shadow:0 2px 3px #78949b35;pointer-events:none}
-html[data-weather="rain"] .card:before,html[data-weather="rain"] .community-card:before,html[data-weather="rain"] .ride-card:before,html[data-weather="rain"] .moderation-card:before,html[data-weather="rain"] .rides-intro:before,html[data-weather="storm"] .card:before,html[data-weather="storm"] .community-card:before,html[data-weather="storm"] .ride-card:before,html[data-weather="storm"] .moderation-card:before,html[data-weather="storm"] .rides-intro:before{content:"☂️";position:absolute;top:7px;right:12px;z-index:3;pointer-events:none;color:#5d8799;font-size:1rem;line-height:1;opacity:.62;filter:drop-shadow(0 1px 1px #fff)}
-html[data-weather="rain"] .btn,html[data-weather="rain"] .ride-choice,html[data-weather="rain"] .submission-submit,html[data-weather="storm"] .btn,html[data-weather="storm"] .ride-choice,html[data-weather="storm"] .submission-submit{position:relative}
-html[data-weather="rain"] .btn:after,html[data-weather="rain"] .ride-choice:after,html[data-weather="rain"] .submission-submit:after,html[data-weather="storm"] .btn:after,html[data-weather="storm"] .ride-choice:after,html[data-weather="storm"] .submission-submit:after{content:"☂";position:absolute;top:-.85em;right:.25em;color:#527f91;font-size:.78em;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px #fff)}
-html[data-weather="sleet"] .card:before,html[data-weather="sleet"] .community-card:before,html[data-weather="sleet"] .ride-card:before{content:"☂";position:absolute;top:7px;right:12px;z-index:3;pointer-events:none;color:#6c8c9a;font-size:.9rem;opacity:.42}
-html[data-weather="fog"] body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#e7eeeb65,transparent 60%);opacity:.7}
 @keyframes loshnica-rain-drift{from{background-position:0 0}to{background-position:-38px 110px}}
 @keyframes loshnica-snow-drift{from{background-position:0 0,35px 52px}to{background-position:40px 160px,10px 190px}}
-@media(max-width:760px){.weather-pill{align-self:flex-start;min-width:142px;max-width:100%;padding:6px 9px}.weather-pill-icon{flex-basis:32px;width:32px;height:32px;font-size:1.25rem}.weather-pill-main small{font-size:.62rem}html[data-weather="sunny"] body:before{top:160px;right:-20px;width:120px;height:120px}}
-@media(prefers-reduced-motion:reduce){html[data-weather="rain"] body:before,html[data-weather="storm"] body:before,html[data-weather="snow"] body:before,html[data-weather="sleet"] body:before{animation:none}}
+@media(max-width:760px){.weather-pill{align-self:flex-start;min-width:142px;max-width:100%;padding:6px 9px}.weather-pill-icon{flex-basis:32px;width:32px;height:32px;font-size:1.25rem}.weather-pill-main small{font-size:.62rem}}
+@media(prefers-reduced-motion:reduce){}
 
 /* Keep the weather credit readable and explicitly identify the processed forecast data. */
 .weather-pill-credit:hover{color:#31543e}
-html[data-weather="snow"] .weather-pill-icon,html[data-weather="sleet"] .weather-pill-icon{background:#e8f1f3}
-html[data-weather="rain"] .weather-pill-icon,html[data-weather="storm"] .weather-pill-icon{background:#e7f0f1}
-
-/* Position the rain umbrellas against their own cards, not an outer page container. */
-html[data-weather="rain"] .card,html[data-weather="rain"] .community-card,html[data-weather="rain"] .ride-card,html[data-weather="rain"] .moderation-card,html[data-weather="rain"] .rides-intro,html[data-weather="storm"] .card,html[data-weather="storm"] .community-card,html[data-weather="storm"] .ride-card,html[data-weather="storm"] .moderation-card,html[data-weather="storm"] .rides-intro,html[data-weather="sleet"] .card,html[data-weather="sleet"] .community-card,html[data-weather="sleet"] .ride-card{position:relative}
-
-
-/* Illustrated village atmosphere changes with the actual local weather state. */
-html[data-weather="sunny"] body:after,
-html[data-weather="cloudy"] body:after,
-html[data-weather="rain"] body:after,
-html[data-weather="storm"] body:after,
-html[data-weather="snow"] body:after,
-html[data-weather="sleet"] body:after,
-html[data-weather="fog"] body:after,
-html[data-weather="night"] body:after{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:0;
-  pointer-events:none;
-  background-repeat:no-repeat;
-  background-position:center center;
-  background-size:cover;
-  opacity:.14;
-  filter:saturate(.82);
-}
-html[data-weather="sunny"] body:after{background-image:url("/assets/weather/sunny.webp");opacity:.17}
-html[data-weather="cloudy"] body:after{background-image:url("/assets/weather/cloudy.webp");opacity:.12}
-html[data-weather="rain"] body:after{background-image:url("/assets/weather/rain.webp");opacity:.13}
-html[data-weather="storm"] body:after{background-image:url("/assets/weather/rain.webp");opacity:.16;filter:saturate(.62) brightness(.78)}
-html[data-weather="snow"] body:after{background-image:url("/assets/weather/snow.webp");opacity:.15}
-html[data-weather="sleet"] body:after{background-image:url("/assets/weather/sleet.webp");opacity:.14;filter:saturate(.78)}
-html[data-weather="fog"] body:after{background-image:url("/assets/weather/fog.webp");opacity:.13}
-html[data-weather="night"] body:after{background-image:url("/assets/weather/sunny.webp");opacity:.11;filter:grayscale(.72) brightness(.48) saturate(.45)}
 .weather-pill{flex-wrap:wrap}.weather-pill-disclaimer{flex:1 0 100%;max-width:calc(100% - 45px);margin:3px 0 0 45px;color:#7a8178;font-size:.62rem;line-height:1.3}
-html[data-weather="snow"] .rides-form-panel,html[data-weather="sleet"] .rides-form-panel{position:relative}
-html[data-weather="snow"] .rides-form-panel:after,html[data-weather="sleet"] .rides-form-panel:after{content:"";position:absolute;top:0;left:14px;right:14px;height:8px;z-index:2;pointer-events:none;border-radius:0 0 9px 9px;background:linear-gradient(180deg,#fff 0%,#f8fcff 65%,#e7f0f0 100%);box-shadow:0 2px 3px #78949b26}
-html[data-weather="rain"] .rides-form-panel,html[data-weather="storm"] .rides-form-panel,html[data-weather="sleet"] .rides-form-panel{position:relative}
-html[data-weather="rain"] .rides-form-panel:before,html[data-weather="storm"] .rides-form-panel:before,html[data-weather="sleet"] .rides-form-panel:before{content:"☂";position:absolute;top:8px;right:13px;z-index:3;pointer-events:none;color:#5d8799;font-size:1rem;opacity:.62}
 @media(max-width:760px){
-  html[data-weather="sunny"] body:after,html[data-weather="cloudy"] body:after,html[data-weather="rain"] body:after,html[data-weather="storm"] body:after,html[data-weather="snow"] body:after,html[data-weather="sleet"] body:after,html[data-weather="fog"] body:after,html[data-weather="night"] body:after{opacity:.09;background-position:center top}
   .weather-pill-disclaimer{max-width:calc(100% - 41px);margin-left:41px}
 }
-
-/* Preserve the sticky navigation and anchor snow caps to real controls. */
-html[data-weather="snow"] .btn,html[data-weather="snow"] .ride-choice,html[data-weather="snow"] .submission-submit{position:relative}
-
-
-/* Rain and snow accents also cover the main forms and practical action panels. */
-html[data-weather="snow"] .account-panel,
-html[data-weather="snow"] .submission-side .card,
-html[data-weather="snow"] .owner-job-edit,
-html[data-weather="snow"] .rides-form-panel,
-html[data-weather="sleet"] .account-panel,
-html[data-weather="sleet"] .submission-side .card,
-html[data-weather="sleet"] .owner-job-edit {
-  position:relative;
-}
-html[data-weather="snow"] .account-panel:after,
-html[data-weather="snow"] .submission-side .card:after,
-html[data-weather="snow"] .owner-job-edit:after,
-html[data-weather="snow"] .rides-form-panel:after,
-html[data-weather="sleet"] .account-panel:after,
-html[data-weather="sleet"] .submission-side .card:after,
-html[data-weather="sleet"] .owner-job-edit:after {
-  content:"";
-  position:absolute;
-  top:0;
-  left:14px;
-  right:14px;
-  height:8px;
-  z-index:2;
-  pointer-events:none;
-  border-radius:0 0 9px 9px;
-  background:linear-gradient(180deg,#fff 0%,#f8fcff 65%,#e7f0f0 100%);
-  box-shadow:0 2px 3px #78949b26;
-}
-html[data-weather="rain"] .account-panel,
-html[data-weather="rain"] .submission-form,
-html[data-weather="rain"] .submission-side .card,
-html[data-weather="rain"] .comments-section,
-html[data-weather="rain"] .owner-job-edit,
-html[data-weather="storm"] .account-panel,
-html[data-weather="storm"] .submission-form,
-html[data-weather="storm"] .submission-side .card,
-html[data-weather="storm"] .comments-section,
-html[data-weather="storm"] .owner-job-edit,
-html[data-weather="sleet"] .account-panel,
-html[data-weather="sleet"] .submission-form,
-html[data-weather="sleet"] .submission-side .card,
-html[data-weather="sleet"] .comments-section,
-html[data-weather="sleet"] .owner-job-edit {
-  position:relative;
-}
-html[data-weather="rain"] .account-panel:before,
-html[data-weather="rain"] .submission-form:before,
-html[data-weather="rain"] .submission-side .card:before,
-html[data-weather="rain"] .comments-section:before,
-html[data-weather="rain"] .owner-job-edit:before,
-html[data-weather="storm"] .account-panel:before,
-html[data-weather="storm"] .submission-form:before,
-html[data-weather="storm"] .submission-side .card:before,
-html[data-weather="storm"] .comments-section:before,
-html[data-weather="storm"] .owner-job-edit:before,
-html[data-weather="sleet"] .account-panel:before,
-html[data-weather="sleet"] .submission-form:before,
-html[data-weather="sleet"] .submission-side .card:before,
-html[data-weather="sleet"] .comments-section:before,
-html[data-weather="sleet"] .owner-job-edit:before {
-  content:"☂️";
-  position:absolute;
-  top:8px;
-  right:13px;
-  z-index:3;
-  pointer-events:none;
-  color:#5d8799;
-  font-size:1rem;
-  line-height:1;
-  opacity:.58;
-  filter:drop-shadow(0 1px 1px #fff);
-}
-html[data-weather="rain"] .account-panel button,
-html[data-weather="rain"] .moderation-actions button,
-html[data-weather="rain"] .owner-job-edit button,
-html[data-weather="storm"] .account-panel button,
-html[data-weather="storm"] .moderation-actions button,
-html[data-weather="storm"] .owner-job-edit button,
-html[data-weather="sleet"] .account-panel button,
-html[data-weather="sleet"] .moderation-actions button,
-html[data-weather="sleet"] .owner-job-edit button,
-html[data-weather="rain"] button.submission-submit,
-html[data-weather="storm"] button.submission-submit,
-html[data-weather="sleet"] button.submission-submit {
-  position:relative;
-}
-html[data-weather="rain"] .account-panel button:after,
-html[data-weather="rain"] .moderation-actions button:after,
-html[data-weather="rain"] .owner-job-edit button:after,
-html[data-weather="storm"] .account-panel button:after,
-html[data-weather="storm"] .moderation-actions button:after,
-html[data-weather="storm"] .owner-job-edit button:after,
-html[data-weather="sleet"] .account-panel button:after,
-html[data-weather="sleet"] .moderation-actions button:after,
-html[data-weather="sleet"] .owner-job-edit button:after,
-html[data-weather="rain"] button.submission-submit:after,
-html[data-weather="storm"] button.submission-submit:after,
-html[data-weather="sleet"] button.submission-submit:after {
-  content:"☂️";
-  position:absolute;
-  top:-.85em;
-  right:.25em;
-  z-index:2;
-  color:#527f91;
-  font-size:.78em;
-  line-height:1;
-  pointer-events:none;
-  filter:drop-shadow(0 1px 1px #fff);
-}
-html[data-weather="sleet"] .account-panel:after,
-html[data-weather="sleet"] .submission-form:after,
-html[data-weather="sleet"] .comments-section:after,
-html[data-weather="sleet"] .rides-form-panel:after {
-  content:"";
-  position:absolute;
-  top:0;
-  left:14px;
-  right:14px;
-  height:7px;
-  z-index:2;
-  pointer-events:none;
-  border-radius:0 0 9px 9px;
-  background:linear-gradient(180deg,#fff 0%,#f8fcff 65%,#e7f0f0 100%);
-  box-shadow:0 2px 3px #78949b26;
-}
-
 
 /* Minimal temperature in the header: no provider branding, card or extra copy. */
 .weather-temp{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:52px;min-height:38px;padding:0 5px;color:var(--forest);font-variant-numeric:tabular-nums}
 .weather-temp[hidden]{display:none}
 .weather-temp strong{font-size:1.28rem;font-weight:900;line-height:1;letter-spacing:-.045em}
 @media(max-width:760px){.weather-temp{min-width:44px;min-height:34px}.weather-temp strong{font-size:1.15rem}}
-
-/* Make winter decoration read as a soft, visible snowdrift rather than a thin stripe. */
-html[data-weather="snow"] .card:after,
-html[data-weather="snow"] .community-card:after,
-html[data-weather="snow"] .ride-card:after,
-html[data-weather="snow"] .moderation-card:after,
-html[data-weather="snow"] .account-panel:after,
-html[data-weather="snow"] .submission-form:after,
-html[data-weather="snow"] .rides-intro:after,
-html[data-weather="snow"] .comments-section:after,
-html[data-weather="snow"] .rides-form-panel:after,
-html[data-weather="snow"] .submission-side .card:after,
-html[data-weather="snow"] .owner-job-edit:after,
-html[data-weather="sleet"] .card:after,
-html[data-weather="sleet"] .community-card:after,
-html[data-weather="sleet"] .ride-card:after,
-html[data-weather="sleet"] .moderation-card:after,
-html[data-weather="sleet"] .account-panel:after,
-html[data-weather="sleet"] .submission-form:after,
-html[data-weather="sleet"] .rides-intro:after,
-html[data-weather="sleet"] .comments-section:after,
-html[data-weather="sleet"] .rides-form-panel:after,
-html[data-weather="sleet"] .submission-side .card:after,
-html[data-weather="sleet"] .owner-job-edit:after{
-  content:"";position:absolute;top:-1px;left:0;right:0;height:15px;z-index:4;pointer-events:none;
-  background:
-    radial-gradient(ellipse 20px 10px at 8% 0%,#fff 0 70%,transparent 74%),
-    radial-gradient(ellipse 27px 12px at 27% 0%,#fdfefe 0 70%,transparent 74%),
-    radial-gradient(ellipse 22px 10px at 49% 0%,#fff 0 70%,transparent 74%),
-    radial-gradient(ellipse 30px 12px at 73% 0%,#fdfefe 0 70%,transparent 74%),
-    radial-gradient(ellipse 22px 10px at 94% 0%,#fff 0 70%,transparent 74%),
-    linear-gradient(180deg,#fff 0%,#f7fcff 72%,#dcebf0 100%);
-  background-repeat:no-repeat;background-size:100% 100%;
-  filter:drop-shadow(0 2px 2px #78949b45);
-}
-html[data-weather="snow"] .btn:after,
-html[data-weather="snow"] .ride-choice:after,
-html[data-weather="snow"] .submission-submit:after{
-  height:8px;top:-2px;left:9px;right:9px;border-radius:0 0 10px 10px;
-  background:linear-gradient(180deg,#fff 0%,#f7fcff 75%,#dcebf0 100%);
-  box-shadow:0 2px 3px #78949b55;z-index:4;
-}
-
 
 /* Picture-led navigation: compact illustrated tiles instead of plain text links */
 .head{flex-wrap:wrap;gap:10px 16px}
@@ -1173,7 +918,6 @@ html[data-weather="snow"] .submission-submit:after{
  .head nav.nav-tiles a.nav-tile,.nav-tile-icon{transition:none}
  .head nav.nav-tiles a.nav-tile:hover,.head nav.nav-tiles a.nav-tile:active{transform:none}
 }
-
 
 /* Unified single-line header: village name, temperature and quiet icon navigation. */
 .head{
@@ -1322,7 +1066,6 @@ html[data-weather="snow"] .submission-submit:after{
   .head nav.nav-tiles a.nav-tile{transition:none}
 }
 
-
 /* Keep the same single-row composition on medium-width tablets too. */
 @media(min-width:761px) and (max-width:980px){
   .head{flex-wrap:nowrap;align-items:center}
@@ -1346,7 +1089,6 @@ html[data-weather="snow"] .submission-submit:after{
   .nav-tile-icon img{width:20px;height:20px}
   .weather-temp{margin:0;min-width:0;min-height:0}
 }
-
 
 /* Responsive, full-width navigation: larger illustrations with readable names. */
 .head{
@@ -1486,7 +1228,6 @@ html[data-weather="snow"] .submission-submit:after{
 @media(prefers-reduced-motion:reduce){
   .head nav.nav-tiles a.nav-tile{transition:none}
 }
-
 
 /* Calm, single-row primary navigation with secondary pages grouped under More. */
 .head{flex-wrap:nowrap;align-items:center;gap:clamp(8px,2vw,22px)}
@@ -1648,11 +1389,9 @@ html[data-weather="snow"] .submission-submit:after{
   .head nav.nav-primary .nav-tile{transition:none}
 }
 
-
 /* Keep the agreed text brand visible beside the local weather on one line. */
 .head .brand{display:inline-flex;flex:0 0 auto;align-items:baseline;gap:.28em;white-space:nowrap;min-width:max-content;font-size:clamp(.88rem,1.35vw,1.12rem);line-height:1}
 .head .brand span{display:inline!important;font-size:.72em;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
-
 
 /* Navigation refinement: quiet editorial links on desktop, balanced five-item bar on touch screens. */
 .head nav.nav-tiles.nav-primary{
@@ -1801,15 +1540,10 @@ html[data-weather="snow"] .submission-submit:after{
   .head nav.nav-primary .nav-tile{transition:none}
 }
 
-
-
-
-
 /* Navigation pictograms: one calm, consistent sage line-art family. */
 .header .head>nav.nav-primary .nav-tile-icon img{width:22px;height:22px;opacity:.9;filter:none}
 @media(max-width:760px){.header .head>nav.nav-primary .nav-tile-icon img{width:21px;height:21px}}
 @media(max-width:430px){.header .head>nav.nav-primary .nav-tile-icon img{width:20px;height:20px}}
-
 
 /* Keep the hometown name, local weather and navigation on one continuous row. */
 @media(max-width:980px){
@@ -3357,7 +3091,6 @@ html[data-weather="snow"] .submission-submit:after{
   .jobs-page .listing-section>.cards>.card:hover{transform:none}
 }
 
-
 /* Services directory integration */
 .services-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,250px);align-items:center;gap:22px;min-height:220px;margin:0 0 28px;padding:24px 30px;overflow:hidden;border:1px solid rgba(133,119,91,.16);border-radius:26px;background:linear-gradient(112deg,#fbf7eb 0%,#f0eee0 58%,#e1ecdf 100%);box-shadow:0 10px 28px rgba(72,79,61,.07)}
 .services-hero-copy{position:relative;z-index:1;min-width:0}.services-hero-copy .eyebrow{margin-top:0}.services-hero-copy h1{margin:.1em 0 .22em;color:var(--ink);font-size:clamp(2rem,4vw,2.65rem);letter-spacing:-.035em}.services-hero-copy .lead{max-width:620px;margin:0;line-height:1.6}.services-hero-art{width:100%;min-width:0;align-self:stretch;display:grid;place-items:center}.services-hero-art svg{display:block;width:100%;max-height:210px;filter:drop-shadow(0 7px 8px rgba(80,76,54,.1))}
@@ -3401,8 +3134,6 @@ html[data-weather="snow"] .submission-submit:after{
 .services-feed-empty>span{font-size:2rem}.services-feed-empty p{max-width:480px;margin:0;color:#71816d}.services-feed-empty .btn{border:0;cursor:pointer}
 @media(max-width:520px){.services-category-tools{width:100%;justify-content:space-between}.service-listing{padding:17px}.service-listing-footer{align-items:flex-start}.service-contact{width:100%}.service-listing-details{display:grid;gap:7px}}
 
-
-
 /* Illustrated section heroes */
 .history-hero-art{overflow:hidden}
 .history-hero-illustration{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(80,76,54,.12))}
@@ -3429,7 +3160,6 @@ html[data-weather="snow"] .submission-submit:after{
   .news-hero,.announcements-hero,.jobs-hero{padding:19px 15px 13px}
   .news-hero-art,.announcements-hero-art,.jobs-hero-art{width:120px}
 }
-
 
 /* Selected clay design from reviewed branch. Header and nav geometry are preserved. */
 .weather-condition-icon{
@@ -4442,7 +4172,6 @@ html[data-weather="snow"] .submission-submit:after{
 .weather-icon-slot img{display:block;width:100%;height:100%;object-fit:contain}
 @media(max-width:760px){.header .head>.weather-temp .weather-icon-slot{width:18px;height:18px;flex-basis:18px}}
 
-
 /* Loshnitsa 2026 accessible palette: color-only overrides, markup and behavior unchanged. */
 :root{
   --bg-main:#F5F6F8;
@@ -4496,7 +4225,6 @@ footer{background:var(--bg-card);border-top-color:var(--border-color)}
 .head nav.nav-tiles a.nav-tile{background:var(--bg-card);color:var(--text-main);border-color:var(--border-color)}
 .head nav.nav-tiles a.nav-tile:hover{background:#EFF6FF;color:var(--color-primary-hover);border-color:var(--color-primary)}
 .head nav.nav-tiles a.nav-tile[aria-current="page"]{background:#EFF6FF;color:var(--color-primary);border-color:var(--color-primary);box-shadow:inset 0 0 0 1px var(--color-primary)}
-
 
 .nav-alert-count{background:var(--color-accent);color:#0F172A}
 input,select,textarea{background:var(--bg-card);color:var(--text-main);border-color:var(--control-border)}
@@ -4808,7 +4536,6 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--
   .header .head>nav.nav-primary>.nav-more>summary.nav-tile{transition:none}
 }
 
-
 /* Final header pass: resolve legacy tablet rules and keep icon-only controls accessible. */
 .header .head>nav.nav-primary .nav-more-menu a{position:relative}
 @media (min-width:761px) and (max-width:980px){
@@ -4901,7 +4628,6 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--
   overscroll-behavior:contain;
 }
 
-
 /* Weather in the header: temperature first, vivid weather artwork second. */
 .header .head>.weather-temp{
   display:inline-flex;
@@ -4928,5 +4654,34 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--
     flex-basis:20px;
     width:20px;
     height:20px;
+  }
+}
+
+
+/* Header weather only: scale temperature and its icon by 1.5x.
+   Weather no longer decorates page backgrounds or content cards. */
+.header .head>.weather-temp strong{font-size:1.92rem}
+.header .head>.weather-temp .weather-icon-slot{
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+}
+@media(max-width:760px){
+  .header .head>.weather-temp strong{font-size:1.44rem}
+  .header .head>.weather-temp .weather-icon-slot{
+    flex-basis:30px;
+    width:30px;
+    height:30px;
+  }
+}
+@media(max-width:380px){
+  .header .head>.weather-temp strong{font-size:1.35rem}
+}
+@media(max-width:340px){
+  .header .head>.weather-temp strong{font-size:1.23rem}
+  .header .head>.weather-temp .weather-icon-slot{
+    flex-basis:24px;
+    width:24px;
+    height:24px;
   }
 }
