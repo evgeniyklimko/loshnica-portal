@@ -18,5 +18,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check production dashboard and search
+        run: node scripts/check-production-dashboard-search.mjs
       - name: Build Eleventy site
         run: npm run build
