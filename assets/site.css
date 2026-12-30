@@ -4685,3 +4685,115 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--
     height:24px;
   }
 }
+
+
+/* Header refinement: larger vertical navigation tiles and stronger wordmark. */
+.header .head>.brand{
+  font-size:1.86rem;
+  gap:5px;
+}
+.header .head>.brand span{
+  font-size:.975rem;
+}
+.header .head>nav.nav-primary>.nav-tile,
+.header .head>nav.nav-primary>.nav-more>summary.nav-tile{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-width:62px;
+  min-height:66px;
+  padding:5px 7px 7px;
+  white-space:normal;
+}
+.header .head>nav.nav-primary .nav-tile-icon{
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+}
+.header .head>nav.nav-primary .nav-tile-icon img{
+  width:32px;
+  height:32px;
+}
+.header .head>nav.nav-primary .nav-tile-label{
+  display:block!important;
+  width:auto!important;
+  max-width:100%;
+  font-size:.76rem;
+  line-height:1.05;
+  text-align:center;
+  white-space:nowrap!important;
+}
+.header .head>nav.nav-primary>.nav-more{
+  flex:0 0 auto;
+}
+@media (min-width:761px) and (max-width:980px){
+  .header .head>nav.nav-primary>.nav-tile,
+  .header .head>nav.nav-primary>.nav-more>summary.nav-tile{
+    flex:1 1 0;
+    min-width:0;
+    padding-inline:3px;
+  }
+}
+@media(max-width:760px){
+  .header .head{
+    flex-wrap:wrap;
+    align-items:center;
+    column-gap:10px;
+    row-gap:7px;
+  }
+  .header .head>.brand{
+    font-size:1.5rem;
+    gap:4px;
+  }
+  .header .head>.brand span{font-size:.87rem}
+  .header .head>nav.nav-primary{
+    order:3;
+    flex:0 0 100%;
+    width:100%;
+    justify-content:space-between;
+    gap:3px;
+  }
+  .header .head>nav.nav-primary>.nav-tile,
+  .header .head>nav.nav-primary>.nav-more>summary.nav-tile{
+    flex:1 1 20%;
+    width:auto;
+    min-width:0;
+    min-height:66px;
+    height:auto;
+    padding:5px 2px 7px;
+  }
+  .header .head>nav.nav-primary .nav-tile-icon{
+    flex:0 0 32px;
+    width:32px;
+    height:32px;
+  }
+  .header .head>nav.nav-primary .nav-tile-icon img{
+    width:30px;
+    height:30px;
+  }
+  .header .head>nav.nav-primary .nav-tile-label{
+    display:block!important;
+    font-size:.68rem;
+  }
+}
+@media(max-width:380px){
+  .header .head>.brand{font-size:1.41rem}
+  .header .head>.brand span{font-size:.825rem}
+  .header .head>nav.nav-primary .nav-tile-label{font-size:.62rem}
+}
+@media(max-width:340px){
+  .header .head>.brand{font-size:1.29rem}
+  .header .head>.brand span{font-size:.75rem}
+  .header .head>nav.nav-primary .nav-tile-icon{
+    flex-basis:28px;
+    width:28px;
+    height:28px;
+  }
+  .header .head>nav.nav-primary .nav-tile-icon img{
+    width:27px;
+    height:27px;
+  }
+  .header .head>nav.nav-primary .nav-tile-label{font-size:.58rem}
+}
