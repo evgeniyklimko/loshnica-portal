@@ -2,7 +2,9 @@
   const widget = document.getElementById("weather-widget");
   if (!widget) return;
   const temperature = widget.querySelector("[data-weather-temperature]");
+  const icon = widget.querySelector("[data-weather-icon]");
   let loading = false;
+  const CACHE_KEY = "loshnica.header-weather.v1";
 
   function formatTemperature(value) {
     const rounded = Math.round(Number(value));
@@ -27,19 +29,56 @@
   function applyWeather(kind, value) {
     widget.hidden = false;
     temperature.textContent = formatTemperature(value);
-    const icon = widget.querySelector("[data-weather-icon]");
+    const safeKind = ["sunny", "cloudy", "rain", "storm", "snow", "sleet", "fog", "night"].includes(kind) ? kind : "cloudy";
+    const imagePath = "/assets/weather/" + safeKind + ".svg";
+
     if (icon) {
-      const image = document.createElement("img");
-      const safeKind = ["sunny", "cloudy", "rain", "storm", "snow", "sleet", "fog", "night"].includes(kind) ? kind : "cloudy";
-      image.src = "/assets/weather/" + safeKind + ".svg";
-      image.alt = "";
-      image.width = 28;
-      image.height = 28;
-      image.decoding = "async";
-      icon.replaceChildren(image);
+      let image = icon.querySelector("img");
+      // Keep the existing image node when the weather symbol has not changed.
+      // This avoids a visible icon flash when fresh data arrives after navigation.
+      if (!image || image.getAttribute("src") !== imagePath) {
+        image = document.createElement("img");
+        image.src = imagePath;
+        image.alt = "";
+        image.width = 28;
+        image.height = 28;
+        image.decoding = "async";
+        icon.replaceChildren(image);
+      }
     }
     widget.setAttribute("aria-label", "Погода в Лошнице: " + temperature.textContent);
   }
+
+  function readCache() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (!cached || !Number.isFinite(Number(cached.temperature_c)) || !Number.isFinite(Number(cached.weather_code))) return null;
+      return cached;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveCache(data) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        temperature_c: Number(data.temperature_c),
+        weather_code: Number(data.weather_code),
+        snowfall_cm: Number(data.snowfall_cm || 0),
+        snow_depth_cm: Number(data.snow_depth_cm || 0),
+        precipitation_mm: Number(data.precipitation_mm || 0),
+        is_day: Number(data.is_day),
+        saved_at: Date.now()
+      }));
+    } catch {
+      // Storage may be unavailable; live weather still works normally.
+    }
+  }
+
+  // Restore the last known reading synchronously before requesting fresh data.
+  // This keeps the header weather visible while the user moves between pages.
+  const cached = readCache();
+  if (cached) applyWeather(describe(cached), cached.temperature_c);
 
   async function refresh() {
     if (loading || document.visibilityState === "hidden") return;
@@ -49,6 +88,7 @@
       if (!response.ok) throw new Error("Weather request failed");
       const data = await response.json();
       if (!Number.isFinite(Number(data.temperature_c)) || !Number.isFinite(Number(data.weather_code))) throw new Error("Weather data is incomplete");
+      saveCache(data);
       applyWeather(describe(data), data.temperature_c);
     } catch {
       // Keep the last successful header reading; page backgrounds are weather-independent.
