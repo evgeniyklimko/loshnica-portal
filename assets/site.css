@@ -4441,3 +4441,81 @@ html[data-weather="snow"] .submission-submit:after{
 .weather-icon-slot{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px}
 .weather-icon-slot img{display:block;width:100%;height:100%;object-fit:contain}
 @media(max-width:760px){.header .head>.weather-temp .weather-icon-slot{width:18px;height:18px;flex-basis:18px}}
+
+
+/* Loshnitsa 2026 accessible palette: color-only overrides, markup and behavior unchanged. */
+:root{
+  --bg-main:#F5F6F8;
+  --bg-card:#FFFFFF;
+  --text-main:#1E293B;
+  --text-muted:#475569;
+  --border-color:#E2E8F0;
+  --color-primary:#1D4ED8;
+  --color-primary-hover:#1E40AF;
+  --color-accent:#EA580C;
+  --color-accent-hover:#C2410C;
+  --control-border:#64748B;
+  --ink:var(--text-main);--muted:var(--text-muted);--green:var(--color-primary);
+  --pale:var(--bg-main);--cream:var(--bg-main);--line:var(--border-color);
+  --rust:var(--color-primary-hover);--sage:var(--bg-main);--forest:var(--color-primary);
+  --forest-2:var(--color-primary-hover);--forest-deep:var(--text-main);
+  --surface:var(--bg-card);--paper:var(--bg-card);--clay:var(--color-accent);
+  --sun:var(--color-accent);--sage-soft:var(--bg-main);
+  --accent-peach:var(--bg-main);--accent-sky:var(--bg-main);
+  --accent-graphite:var(--text-muted);
+  --shadow-soft:0 8px 24px rgba(30,41,59,.06);
+  --home-shadow:0 18px 48px rgba(30,41,59,.08);
+  --focus-ring:0 0 0 3px rgba(29,78,216,.25);
+}
+html,body{background:var(--bg-main);color:var(--text-main)}
+body{background-image:none}
+a{color:var(--color-primary)}a:hover{color:var(--color-primary-hover)}
+.header{background:rgba(255,255,255,.96);border-bottom-color:var(--border-color)}
+footer{background:var(--bg-card);border-top-color:var(--border-color)}
+.hero,.hero.hero-home{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.hero h1,.hero .eyebrow,.hero .lead,.hero-home h1,.hero-home h1 em,
+.hero-home .eyebrow,.hero-home .lead,.hero-note{color:#fff}
+.page>h1,.article h1,.section h2,.section-title>a{color:var(--text-main)}
+.card,.moderation-card,.notification-card,.account-panel,.ride-chat-panel,
+.rides-form-panel,.ride-card,.job-card,.directory-card,.comments-section,
+.submission-form,.community-card{background:var(--bg-card);border-color:var(--border-color);color:var(--text-main);box-shadow:var(--shadow-soft)}
+.card b,.card h2,.card h3,.moderation-card h2,.community-card h2{color:var(--text-main)}
+.card p,.card small,.foot,.moderation-meta,.moderation-author,.community-card-meta,
+.community-card-author,.community-card-place,.ride-details,.ride-via,.ride-author,
+.ride-date,.field-hint,.comment-meta,.account-panel p{color:var(--text-muted)}
+.btn,button,.submission-submit{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+.btn:hover,button:hover{background:var(--color-primary-hover);color:#fff;border-color:var(--color-primary-hover)}
+.btn.ghost{background:transparent;color:var(--color-primary);border-color:var(--color-primary)}
+.btn.ghost:hover{background:#EFF6FF;color:var(--color-primary-hover);border-color:var(--color-primary-hover)}
+.hero .btn,.hero-home .btn,.submission-submit,.rides-page .ride-actions .btn{background:var(--color-accent);color:#0F172A;border-color:var(--color-accent)}
+.hero .btn:hover,.hero-home .btn:hover,.submission-submit:hover,.rides-page .ride-actions .btn:hover{background:var(--color-accent-hover);color:#fff;border-color:var(--color-accent-hover)}
+.hero .btn.ghost,.hero-home .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
+.hero .btn.ghost:hover,.hero-home .btn.ghost:hover{background:rgba(255,255,255,.12);color:#fff}
+.btn.btn-secondary,.announcement-actions .btn-secondary{background:#F1F5F9;color:var(--text-main);border-color:var(--border-color)}
+.btn.btn-secondary:hover,.announcement-actions .btn-secondary:hover{background:#E2E8F0;color:var(--text-main)}
+.head nav.nav-tiles a.nav-tile{background:var(--bg-card);color:var(--text-main);border-color:var(--border-color)}
+.head nav.nav-tiles a.nav-tile:hover{background:#EFF6FF;color:var(--color-primary-hover);border-color:var(--color-primary)}
+.head nav.nav-tiles a.nav-tile[aria-current="page"]{background:#EFF6FF;color:var(--color-primary);border-color:var(--color-primary);box-shadow:inset 0 0 0 1px var(--color-primary)}
+.head nav.nav-tiles a#rides-nav-link{background:var(--color-accent);color:#0F172A;border-color:var(--color-accent)}
+.head nav.nav-tiles a#rides-nav-link:hover{background:var(--color-accent-hover);color:#fff;border-color:var(--color-accent-hover)}
+.nav-alert-count{background:var(--color-accent);color:#0F172A}
+input,select,textarea{background:var(--bg-card);color:var(--text-main);border-color:var(--control-border)}
+input::placeholder,textarea::placeholder{color:var(--text-muted);opacity:1}
+input:focus,select:focus,textarea:focus,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px;border-color:var(--color-primary)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}
+.submission-notice,.rides-intro,.giveaway-section,.rides-safety{background:var(--bg-card);border-color:var(--border-color);color:var(--text-main)}
+.submission-notice p,.rides-intro-copy p,.ride-options label{color:var(--text-muted)}
+.submission-status{background:#F1F5F9;color:var(--text-muted)}
+.submission-status.is-warning,.ride-status-pending,.ride-alert-summary.has-alerts{background:#FFF7ED;color:#9A3412;border-color:#FDBA74}
+.ride-choice{background:var(--bg-card);color:var(--text-main);border-color:var(--border-color)}
+.ride-choice:hover,.ride-choice.is-selected{background:#EFF6FF;color:var(--text-main);border-color:var(--color-primary)}
+.ride-choice-icon,.ride-contact,.ride-report-form,.ride-request-form{background:#F1F5F9;color:var(--text-main)}
+.ride-choice-arrow,.ride-status,.ride-status-matched,.ride-agreement-state{color:var(--color-primary)}
+.ride-status,.ride-status-matched{background:#EFF6FF}
+.ride-status-closed,.ride-status-archived,.ride-status-rejected{background:#F1F5F9;color:var(--text-muted)}
+.ride-message{background:#F1F5F9;color:var(--text-main)}
+.ride-message-mine,.ride-request-note{background:#EFF6FF;color:var(--text-main)}
+.ride-agreement,.notification-card.is-unread{background:#EFF6FF;border-color:var(--border-color)}
+.account-material-status,.account-member-badge{background:#EFF6FF;color:var(--color-primary)}
+.profile-avatar-fallback,.community-author-fallback{background:#F1F5F9;color:var(--color-primary)}
+::selection{background:#DBEAFE;color:var(--text-main)}
