@@ -123,7 +123,8 @@ permalink: /moderator/index.html
     if (!button) return;
     const card = button.closest('[data-id]');
     const feedback = card.querySelector('.moderation-feedback');
-    button.disabled = true;
+    const actionButtons = card.querySelectorAll('button[data-action]');
+    actionButtons.forEach(actionButton => { actionButton.disabled = true; });
     feedback.textContent = 'Сохраняем решение…';
     try {
       const response = await fetch('/api/moderator/submissions/' + encodeURIComponent(card.dataset.id), {
@@ -143,7 +144,7 @@ permalink: /moderator/index.html
       if (!list.children.length) state.textContent = 'Спасибо за помощь! Сейчас очередь пуста.';
     } catch (error) {
       feedback.textContent = error.message;
-      button.disabled = false;
+      actionButtons.forEach(actionButton => { actionButton.disabled = false; });
     }
   });
 
