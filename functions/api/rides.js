@@ -52,11 +52,14 @@ export async function onRequestPost({ request, env }) {
   const ride = parsed.value;
   const id = crypto.randomUUID();
   try {
-    const limit = await env.DB.prepare(
-      "INSERT INTO ride_rate_limits (user_id) SELECT ? WHERE " +
-      "(SELECT COUNT(*) FROM ride_rate_limits WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
-    ).bind(user.id, user.id).run();
-    if ((limit.meta?.changes ?? 0) !== 1) {
+    const limit = await env.DB.batch([
+      env.DB.prepare("DELETE FROM ride_rate_limits WHERE created_at < datetime('now', '-24 hours')"),
+      env.DB.prepare(
+        "INSERT INTO ride_rate_limits (user_id) SELECT ? WHERE " +
+        "(SELECT COUNT(*) FROM ride_rate_limits WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
+      ).bind(user.id, user.id)
+    ]);
+    if ((limit?.[1]?.meta?.changes ?? 0) !== 1) {
       return json({ error: "rate_limit", message: "Можно отправить не более трёх поездок в час." }, 429);
     }
     await env.DB.prepare(
