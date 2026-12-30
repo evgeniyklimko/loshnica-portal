@@ -2,6 +2,32 @@
 
 Updated: 30 December 2026. This note supplements docs/TECHNICAL_SPEC.md.
 
+## Current operational status — 30 December 2026
+
+This dated status supersedes earlier deployment snapshots and future-stage notes below. Historical decisions remain useful, but do not use their old deployment status as the current state.
+
+### Production and Sandbox
+- Production is deployed from `main` at commit `9e0cc662040891b6c0a66987420e82d519dec044`; PR #82 completed the integrated site promotion. PR #83 supplied the first visual foundation. PR #84 was closed without merging. PR #51's design-monitoring documentation was merged.
+- The permanent Sandbox is `sandbox/integration` at the time of this note one commit ahead of Production. Continue all new development only on this branch. Cloudflare Pages Preview is restricted to this single branch; do not create feature-branch or temporary Preview deployments.
+- Production and Sandbox retain separate D1 databases and private KV upload namespaces. Never copy Preview test records into Production.
+- Production Pages environment has the required Telegram, Turnstile and owner-identity configuration keys. Secret values must never be copied into Git, chat, logs or Baserow. Configuration presence is not proof of a successful owner login; complete a real Telegram OIDC sign-in before claiming the owner panel is verified.
+
+### Current application features
+- Production includes the responsive home dashboard, portal search, illustrated weather/temperature in the compact header, colorful navigation, illustrated section heroes, history, people, directory, notifications and personal account pages.
+- Ride mode selection, community submissions and moderation are implemented.
+- User-submitted jobs are available to ordinary users and the owner; public listings expire after three calendar months from publication.
+- The honorary-resident moderation role is awarded after five published community submissions. Moderators may review other participants' submissions and rides; self-moderation is blocked. Service-listing moderation remains owner-only.
+- The services directory, public API and owner moderation tools are deployed. Production D1 migration `0017_services_directory.sql` is applied (recorded in `d1_migrations` as id 14); `services`, `service_rate_limits` and `service_moderation_events` exist in Production.
+
+### Data protection and verification
+- Read-only Production D1 count check after migration: 2 users, 3 active sessions, 0 submissions and 0 services. No Preview test records were copied. These are a point-in-time count, not a promise that future user data remains unchanged.
+- A pre-migration D1 export completed, but a durable retained copy and restore-to-scratch rehearsal were not verified. Do not run further Production exports, restores or migrations without an owner-approved maintenance window and an explicit backup/restore plan.
+- The Preview-only `ALLOW_PREVIEW_TEST_SUBMISSIONS` bypass is restricted in code to the exact permanent host `sandbox-integration.loshnica.pages.dev`; temporary branch previews must never bypass Turnstile.
+- GitHub CI and Cloudflare deployments passed for the Production integration and the follow-up Sandbox hardening. The real owner Telegram login, Turnstile submission flow, service/ride moderation flow and final iPad/iPhone visual acceptance still require end-to-end verification by the owner.
+
+No content is automatically posted to Telegram. Never set an editorial material to «Одобрено».
+
+
 ## Decision
 
 ## Mobile app target (approved 28 December 2026)
