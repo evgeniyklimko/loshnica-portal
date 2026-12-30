@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b9d1d7"/><stop offset="1" stop-color="#f3dfb8"/></linearGradient><linearGradient id="field" x2="0" y2="1"><stop stop-color="#9ca66a"/><stop offset="1" stop-color="#d4b56e"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#sky)"/><circle cx="1280" cy="170" r="75" fill="#f7e6b7" opacity=".8"/>
+<path d="M0 460 Q300 370 620 455 T1200 430 T1600 450 V900 H0Z" fill="#82936a"/><path d="M0 560 Q400 450 780 560 T1600 510 V900 H0Z" fill="url(#field)"/>
+<g fill="#536b4c"><path d="M80 480q-55-120 0-220q65 95 0 220M150 480q-45-100 10-190q60 90-10 190M1380 450q-45-100 5-190q65 95-5 190"/></g>
+<path d="M0 760 Q400 630 820 700 T1600 650" fill="none" stroke="#b48b58" stroke-width="95"/><path d="M0 760 Q400 630 820 700 T1600 650" fill="none" stroke="#e0c18a" stroke-width="5" stroke-dasharray="22 20"/>
+<g transform="translate(900 300)"><rect x="30" y="130" width="250" height="210" fill="#8b6549"/><path d="M0 145L155 35L310 145Z" fill="#5b5144"/><rect x="125" y="220" width="55" height="120" fill="#4a3a2d"/><rect x="65" y="180" width="35" height="45" fill="#d9c18c"/><rect x="210" y="180" width="35" height="45" fill="#d9c18c"/><path d="M115 35V-35H195V35Z" fill="#8b6549"/><path d="M105 -35Q155 -105 205 -35Z" fill="#55483d"/><path d="M155 -110V-145" stroke="#51483c" stroke-width="7"/><path d="M140 -137H170" stroke="#51483c" stroke-width="6"/></g>
+<g fill="#76533c"><path d="M180 550l100-75 100 75v100H180Z"/><path d="M540 570l90-70 90 70v95H540Z"/><path d="M1180 570l90-70 90 70v95h-180Z"/></g><g fill="#d8c49a"><rect x="225" y="580" width="28" height="35"/><rect x="590" y="595" width="26" height="32"/><rect x="1230" y="595" width="26" height="32"/></g>
+<g fill="#c6a45e"><path d="M90 660q100-130 200 0Z"/><path d="M1330 680q110-150 220 0Z"/></g>
+<text x="800" y="850" text-anchor="middle" font-family="Georgia,serif" font-size="32" fill="#574b3b">Сельский пейзаж начала XIX века · художественная реконструкция</text></svg>
