@@ -5,14 +5,14 @@ description: Поиск новостей, историй, объявлений, 
 permalink: /search/index.html
 ---
 <div class="dashboard-wrap search-page">
-  <section class="page-intro"><p class="eyebrow">ПОИСК ПО ПОРТАЛУ</p><h1>Найти нужное</h1><p class="dashboard-lead">Новости, истории, местные услуги и полезные адреса в одном месте.</p></section>
+  <section class="page-intro"><p class="eyebrow">ПОИСК ПО ПОРТАЛУ</p><h1>Найти нужное</h1><p class="dashboard-lead">Новости, истории, объявления жителей и местные услуги в одном месте.</p></section>
   <form class="search-page-form" id="portal-search-form" role="search">
     <label class="sr-only" for="portal-search-input">Поисковый запрос</label>
     <input id="portal-search-input" type="search" name="q" placeholder="Например, школа, работа, история…" autocomplete="off">
     <button class="btn" type="submit">Найти</button>
   </form>
   <p class="search-result-count" id="search-result-count" aria-live="polite">Загружаем индекс…</p>
-  <div class="search-results" id="search-results"><p class="empty">Подготавливаем результаты поиска…</p></div>
+  <div class="search-results" id="search-results" aria-live="polite"><p class="empty">Подготавливаем результаты поиска…</p></div>
 </div>
 <script>
 (() => {
@@ -22,14 +22,51 @@ permalink: /search/index.html
   const count = document.getElementById("search-result-count");
   const params = new URLSearchParams(location.search);
   input.value = params.get("q") || "";
+
   let index = [];
-  const render = () => {
-    const query = input.value.trim().toLocaleLowerCase("ru");
+  let communityItems = [];
+  let serviceItems = [];
+  let serviceRequest = 0;
+  let serviceTimer = null;
+
+  const normalize = value => String(value || "").trim().toLocaleLowerCase("ru");
+  const communityUrl = category => {
+    if (category === "Работа или услуга") return "/jobs/";
+    if (category === "История и воспоминание") return "/history/";
+    if (category === "Новость" || category === "Событие") return "/news/";
+    if (category === "Полезная информация" || category === "Другое") return "/community/";
+    return "/announcements/";
+  };
+  const makeResult = (category, title, description, url) => ({ category, title, description, url });
+
+  function render() {
+    const query = normalize(input.value);
     results.replaceChildren();
-    if (!query) { count.textContent = "Введите слово или название."; return; }
-    const matches = index.filter(item => [item.title, item.description, item.category].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(query));
-    count.textContent = matches.length ? "Найдено материалов: " + matches.length : "По запросу ничего не найдено.";
-    matches.slice(0, 60).forEach(item => {
+    if (!query) {
+      count.textContent = "Введите слово или название.";
+      return;
+    }
+    const matches = [
+      ...index.filter(item => normalize([item.title, item.description, item.category].filter(Boolean).join(" ")).includes(query)),
+      ...communityItems.filter(item => normalize([item.title, item.body, item.place, item.category].filter(Boolean).join(" ")).includes(query))
+        .map(item => makeResult(item.category || "Объявление жителей", item.title, [item.body, item.place].filter(Boolean).join(" · "), communityUrl(item.category))),
+      ...serviceItems.map(item => makeResult(
+        "Услуги мастеров · " + (item.category || "Специалисты"),
+        item.title,
+        [item.specialty, item.body, item.place || item.service_area, item.price_note].filter(Boolean).join(" · "),
+        "/services/"
+      ))
+    ];
+    const unique = [];
+    const seen = new Set();
+    for (const item of matches) {
+      const key = (item.url || "") + "|" + normalize(item.title);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      unique.push(item);
+    }
+    count.textContent = unique.length ? "Найдено материалов: " + unique.length : "По запросу ничего не найдено.";
+    unique.slice(0, 60).forEach(item => {
       const link = document.createElement("a");
       link.className = "search-result-card";
       const category = document.createElement("small");
@@ -38,13 +75,82 @@ permalink: /search/index.html
       title.textContent = item.title || "Без названия";
       const description = document.createElement("p");
       description.textContent = item.description || "";
-      link.href = item.url;
+      link.href = item.url || "/";
       link.append(category, title, description);
       results.append(link);
     });
-  };
-  form.addEventListener("submit", event => { event.preventDefault(); const url = new URL(location.href); url.searchParams.set("q", input.value.trim()); history.replaceState({}, "", url); render(); });
-  input.addEventListener("input", render);
-  fetch("/search-index.json", { cache: "no-cache" }).then(response => { if (!response.ok) throw new Error("Индекс поиска пока недоступен."); return response.json(); }).then(data => { index = Array.isArray(data) ? data : []; render(); }).catch(() => { count.textContent = "Не удалось загрузить поиск. Попробуйте обновить страницу."; results.replaceChildren(); });
+  }
+
+  async function loadCommunity() {
+    try {
+      const response = await fetch("/api/community", { credentials: "same-origin", cache: "no-store" });
+      if (!response.ok) return;
+      const data = await response.json();
+      communityItems = Array.isArray(data.items) ? data.items : [];
+      render();
+    } catch {}
+  }
+
+  async function loadServices(query) {
+    const requestId = ++serviceRequest;
+    if (query.length < 2) {
+      serviceItems = [];
+      render();
+      return;
+    }
+    try {
+      const response = await fetch("/api/services?q=" + encodeURIComponent(query), {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("services_unavailable");
+      const data = await response.json();
+      if (requestId !== serviceRequest) return;
+      serviceItems = Array.isArray(data.items) ? data.items : [];
+    } catch {
+      if (requestId === serviceRequest) serviceItems = [];
+    }
+    if (requestId === serviceRequest) render();
+  }
+
+  function queueServiceSearch() {
+    if (serviceTimer) clearTimeout(serviceTimer);
+    const query = normalize(input.value);
+    serviceItems = [];
+    serviceRequest++;
+    if (query.length < 2) {
+      render();
+      return;
+    }
+    count.textContent = "Ищем в публикациях, объявлениях и каталоге услуг…";
+    serviceTimer = setTimeout(() => loadServices(query), 250);
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const url = new URL(location.href);
+    const query = input.value.trim();
+    if (query) url.searchParams.set("q", query);
+    else url.searchParams.delete("q");
+    history.replaceState({}, "", url);
+    queueServiceSearch();
+    render();
+  });
+  input.addEventListener("input", () => {
+    render();
+    queueServiceSearch();
+  });
+
+  Promise.all([
+    fetch("/search-index.json", { cache: "no-cache" }).then(response => {
+      if (!response.ok) throw new Error("Индекс поиска пока недоступен.");
+      return response.json();
+    }).then(data => { index = Array.isArray(data) ? data : []; }).catch(() => {}),
+    loadCommunity()
+  ]).then(() => {
+    render();
+    if (normalize(input.value).length >= 2) loadServices(normalize(input.value));
+    if (!index.length) count.textContent = "Поиск редакционных материалов временно недоступен. Объявления жителей и услуги всё ещё можно найти ниже.";
+  });
 })();
 </script>

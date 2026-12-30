@@ -1,11 +1,12 @@
 import { json } from "../../../_lib/auth.js";
 import { getCommunityModerator } from "../../../_lib/community-moderator.js";
+import { isSameOrigin } from "../../../_lib/rides.js";
 
 const ALLOWED = new Set(["published", "rejected", "archived"]);
 
 export async function onRequestPatch({ request, env, params }) {
-  if (!env.DB || !env.PUBLIC_ORIGIN) return json({ error: "service_not_ready" }, 503);
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) return json({ error: "origin_not_allowed" }, 403);
+  if (!env.DB) return json({ error: "service_not_ready" }, 503);
+  if (!isSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
   const moderator = await getCommunityModerator(request, env);
   if (!moderator) return json({ error: "moderator_access_required" }, 403);
 

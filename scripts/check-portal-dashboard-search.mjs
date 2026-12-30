@@ -14,6 +14,8 @@ assert.ok(eleventy.includes('addCollection("newsPosts"'), "News must have its ow
 assert.ok(home.includes("dashboard-welcome") && home.includes("kpi-grid"), "Dashboard homepage is required");
 assert.ok(news.includes("collections.newsPosts"), "News page must not mix in history and people posts");
 assert.ok(search.includes("/search-index.json"), "Search page must load the static index");
+assert.ok(search.includes('fetch("/api/community"'), "Search must include published community submissions");
+assert.ok(search.includes('fetch("/api/services?q="'), "Search must query the published master-services directory");
 assert.ok(searchIndex.includes("collections.searchable"), "Search index must be generated from the collection");
 assert.ok(layout.includes('href="/search/"'), "Search must be reachable outside the header");
 assert.ok(layout.includes("data-weather-icon"), "Weather icon slot is required");

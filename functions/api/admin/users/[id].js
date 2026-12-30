@@ -1,11 +1,12 @@
 import { json } from "../../../_lib/auth.js";
 import { getSessionUser } from "../../../_lib/session.js";
+import { isSameOrigin } from "../../../_lib/rides.js";
 
 export async function onRequestPatch({ request, env, params }) {
-  if (!env.DB || !env.ADMIN_TELEGRAM_SUBJECT || !env.PUBLIC_ORIGIN) {
+  if (!env.DB || !env.ADMIN_TELEGRAM_SUBJECT) {
     return json({ error: "admin_not_configured" }, 503);
   }
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) return json({ error: "origin_not_allowed" }, 403);
+  if (!isSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
   const admin = await getSessionUser(request, env);
   if (!admin || admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT) return json({ error: "forbidden" }, 403);
 

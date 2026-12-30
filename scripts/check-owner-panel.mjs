@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [page, queueApi, actionApi, originHelper, authStart, authCallback, account, authMe, communityApi, submissionsApi, workflow] = await Promise.all([
+const [page, queueApi, actionApi, originHelper, authStart, authCallback, account, authMe, communityApi, submissionsApi, workflow, adminUsersApi, adminUsersAction, adminSubmissionsAction, moderatorQueueApi, moderatorActionApi, moderatorHelper, honoraryMigration] = await Promise.all([
   read("../src/owner.njk"),
   read("../functions/api/admin/jobs.js"),
   read("../functions/api/admin/jobs/[id].js"),
@@ -13,7 +13,14 @@ const [page, queueApi, actionApi, originHelper, authStart, authCallback, account
   read("../functions/api/auth/me.js"),
   read("../functions/api/community.js"),
   read("../functions/api/submissions.js"),
-  read("../.github/workflows/build.yml")
+  read("../.github/workflows/build.yml"),
+  read("../functions/api/admin/users.js"),
+  read("../functions/api/admin/users/[id].js"),
+  read("../functions/api/admin/submissions/[id].js"),
+  read("../functions/api/moderator/submissions.js"),
+  read("../functions/api/moderator/submissions/[id].js"),
+  read("../functions/_lib/community-moderator.js"),
+  read("../migrations/0004_honorary_resident_roles.sql")
 ]);
 
 const includes = (source, fragment, message) => {
@@ -105,3 +112,17 @@ assert.equal(communityApi.split("datetime(COALESCE(s.published_at, s.updated_at)
 // Keep this focused check in the required CI path before the static-site build.
 includes(workflow, 'node scripts/check-owner-panel.mjs');
 console.log("Owner panel checks passed: hidden-by-default UI, owner-only APIs, same-origin mutations, status guards, audit/notifications, matching three-month expiry and Preview OIDC origin.");
+
+for (const endpoint of [adminUsersAction, adminSubmissionsAction, moderatorActionApi]) {
+  includes(endpoint, 'import { isSameOrigin } from "../../../_lib/rides.js";');
+  includes(endpoint, "if (!isSameOrigin(request))");
+  assert.doesNotMatch(endpoint, /request\.headers\.get\("origin"\) !== env\.PUBLIC_ORIGIN/, "Preview mutations must not compare against the stale project-wide origin");
+}
+includes(adminUsersApi, "honorary_resident_awarded_at");
+includes(adminUsersApi, "community_moderator_revoked_at");
+includes(moderatorQueueApi, "getCommunityModerator");
+includes(moderatorHelper, "profile.honorary_resident_awarded_at");
+includes(moderatorHelper, "profile.community_moderator_revoked_at");
+includes(moderatorActionApi, "cannot_moderate_own_material");
+includes(moderatorActionApi, ">= 5");
+includes(honoraryMigration, ">= 5");
