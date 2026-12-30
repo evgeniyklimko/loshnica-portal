@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = path => readFile(new URL(path, import.meta.url), "utf8");
+const [page, queueApi, actionApi, originHelper, authStart, authCallback, account, workflow] = await Promise.all([
+  read("../src/owner.njk"),
+  read("../functions/api/admin/jobs.js"),
+  read("../functions/api/admin/jobs/[id].js"),
+  read("../functions/_lib/public-origin.js"),
+  read("../functions/api/auth/telegram/start.js"),
+  read("../functions/api/auth/telegram/callback.js"),
+  read("../src/account.njk"),
+  read("../.github/workflows/build.yml")
+]);
+
+const includes = (source, fragment, message) => {
+  assert.ok(source.includes(fragment), message || `Missing expected code: ${fragment}`);
+};
+
+// Owner interface: access is hidden until the API confirms the session and role.
+for (const fragment of [
+  'permalink: /owner/index.html',
+  'id="owner-admin-state"',
+  'id="owner-jobs-panel" hidden',
+  'id="owner-add-form" hidden',
+  'data-filter="all"',
+  'data-filter="pending"',
+  'data-filter="active"',
+  'data-filter="expired"',
+  'data-filter="archived"',
+  'data-action="save"',
+  'data-action="publish"',
+  'data-action="reject"',
+  'data-action="renew"',
+  'data-action="archive"',
+  'Вернуть в публикацию',
+  'fetch("/api/admin/jobs"',
+  'fetch("/api/admin/jobs/"',
+  'credentials: "same-origin"',
+  'window.confirm(',
+  'textContent'
+]) includes(page, fragment, `Owner panel is missing: ${fragment}`);
+assert.doesNotMatch(page, /\.innerHTML\s*=/, "Owner panel must not inject user content through innerHTML");
+
+// Queue API: active authenticated owner only; only job/service submissions are returned.
+for (const fragment of [
+  'if (!env.DB || !env.ADMIN_TELEGRAM_SUBJECT)',
+  'authentication_required',
+  'admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT',
+  "s.category = 'Работа или услуга'",
+  "LIMIT 200",
+  "'+3 months', 'floor'",
+  'items.filter(item => ["pending", "needs_info"]',
+  'items.filter(item => item.status === "published" && !item.expired)'
+]) includes(queueApi, fragment);
+
+// Mutation API: same-origin, owner session, allowlisted states, guarded transitions and audit trail.
+for (const fragment of [
+  'request.headers.get("origin") !== requestOrigin',
+  'const admin = await getSessionUser(request, env)',
+  'admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT',
+  'const ALLOWED_STATUSES = new Set(["published", "archived", "rejected"])',
+  'invalid_status_transition',
+  'WHERE id = ? AND category = \'Работа или услуга\'',
+  'env.DB.batch(statements)',
+  'INSERT INTO moderation_events',
+  'INSERT INTO notifications',
+  '.bind('
+]) includes(actionApi, fragment);
+assert.doesNotMatch(actionApi, /DELETE\s+FROM/i, "Owner actions must preserve history, not delete records");
+
+// Preview auth must use the active branch origin; Production remains pinned to PUBLIC_ORIGIN.
+includes(originHelper, 'env.CF_PAGES_BRANCH && env.CF_PAGES_BRANCH !== "main"');
+includes(originHelper, 'return requestOrigin;');
+includes(originHelper, 'return new URL(env.PUBLIC_ORIGIN).origin;');
+includes(authStart, 'getPublicOrigin(request, env)');
+includes(authCallback, 'getPublicOrigin(request, env)');
+includes(authCallback, 'url.origin !== publicOrigin');
+includes(authCallback, '"location": publicOrigin + "/submit/?login=ok"');
+includes(account, 'if (user.site_admin)');
+includes(account, 'ownerLink.href = "/owner/"');
+
+// Keep this focused check in the required CI path before the static-site build.
+includes(workflow, 'node scripts/check-owner-panel.mjs');
+console.log("Owner panel checks passed: hidden-by-default UI, owner-only APIs, same-origin mutations, status guards, audit/notifications and Preview OIDC origin.");
