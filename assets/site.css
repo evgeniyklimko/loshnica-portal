@@ -4985,3 +4985,107 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{
 }
 .moderation-feedback{color:var(--color-primary-hover)!important}
 .nav-alert-count{background:var(--color-primary)!important;color:#fff!important}
+
+
+/* FINAL CONSISTENCY PASS: one light theme and an unclipped mobile menu. */
+:root{
+  color-scheme:light;
+  --bg-main:#F5F6F8;
+  --bg-card:#FFFFFF;
+  --text-main:#1E293B;
+  --text-muted:#475569;
+  --border-color:#E2E8F0;
+  --color-primary:#1D4ED8;
+  --color-primary-hover:#1E40AF;
+  --color-accent:var(--color-primary);
+  --color-accent-hover:var(--color-primary-hover);
+  --ink:var(--text-main);
+  --muted:var(--text-muted);
+  --green:var(--color-primary);
+  --forest:var(--color-primary);
+  --forest-2:var(--color-primary-hover);
+  --forest-deep:var(--bg-card);
+  --cream:var(--bg-main);
+  --pale:var(--bg-main);
+  --sage:var(--bg-main);
+  --surface:var(--bg-card);
+  --paper:var(--bg-card);
+  --line:var(--border-color);
+  --rust:var(--color-primary-hover);
+  --clay:var(--color-primary);
+  --sun:var(--color-primary);
+  --accent-peach:var(--bg-main);
+  --accent-sky:var(--bg-main);
+  --accent-graphite:var(--text-muted);
+  --control-border:#64748B;
+}
+html,body{background:var(--bg-main)!important;color:var(--text-main)!important}
+body{background-image:none!important}
+.header,footer,.portal-footer{background:var(--bg-card)!important;color:var(--text-main);border-color:var(--border-color)}
+.hero,.hero.hero-home,.account-page .account-page-hero,
+.notifications-page .notifications-hero,.services-hero,
+.news-hero,.announcements-hero,.jobs-hero,.history-hero{
+  background:var(--bg-card)!important;
+  color:var(--text-main)!important;
+  border-color:var(--border-color)!important;
+  box-shadow:var(--shadow-soft)!important;
+}
+.hero h1,.hero .eyebrow,.hero .lead,.hero-home h1,.hero-home h1 em,
+.hero-home .eyebrow,.hero-home .lead,.hero-note,
+.account-page .account-page-hero h1,.account-page .account-page-hero .lead,
+.notifications-page .notifications-hero h1,.services-hero h1,
+.news-hero h1,.announcements-hero h1,.jobs-hero h1,.history-hero h1{
+  color:var(--text-main)!important;
+}
+.card,.moderation-card,.notification-card,.account-panel,.account-profile-panel,
+.ride-chat-panel,.rides-form-panel,.ride-card,.job-card,.directory-card,
+.comments-section,.submission-form,.community-card,.account-material-card,
+.account-profile-links>a,.account-profile-stats>div{
+  background:var(--bg-card)!important;
+  color:var(--text-main)!important;
+  border-color:var(--border-color)!important;
+}
+.portal-footer p,.portal-footer small,.portal-footer .footer-nav-group a,
+.portal-footer .footer-brand p,.portal-footer-bottom{color:var(--text-muted)!important}
+.portal-footer a{color:var(--color-primary)!important}
+.app-splash{
+  background:var(--bg-card)!important;
+  color:var(--text-main)!important;
+}
+.app-splash-shade{background:rgba(245,246,248,.82)!important}
+.app-splash-content h1,.app-splash-kicker,.app-splash-caption{color:var(--text-main)!important}
+.app-splash-progress{background:#E2E8F0!important}
+.app-splash-progress i{background:var(--color-primary)!important}
+@media(max-width:760px){
+  /* The dropdown is absolutely positioned inside nav. Earlier tablet rules
+     left overflow-y:hidden on this ancestor, clipping the expanded menu. */
+  .header .head>nav.nav-primary{
+    overflow:visible!important;
+    overflow-x:visible!important;
+    overflow-y:visible!important;
+    position:relative;
+    z-index:40;
+  }
+  .header .head>nav.nav-primary>.nav-more{
+    position:relative;
+    z-index:50;
+    flex:1 1 20%;
+    min-width:0;
+  }
+  .header .head>nav.nav-primary>.nav-more>summary.nav-tile{
+    width:100%;
+    min-width:0;
+    min-height:66px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .header .head>nav.nav-primary .nav-more-menu{
+    top:calc(100% + 6px);
+    right:0;
+    z-index:100;
+    max-height:min(65vh,420px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+}
