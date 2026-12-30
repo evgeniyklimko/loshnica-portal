@@ -2,7 +2,7 @@ name: Build site
 
 on:
   push:
-    branches: [main]
+    branches: [main, sandbox/integration, 'release/**']
   pull_request:
     branches: [main]
 
