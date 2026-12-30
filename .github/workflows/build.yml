@@ -28,5 +28,7 @@ jobs:
         run: node scripts/check-services-directory.mjs
       - name: Check illustrated section heroes
         run: node scripts/check-section-hero-illustrations.mjs
+      - name: Check dashboard, search and weather
+        run: node scripts/check-portal-dashboard-search.mjs
       - name: Build Eleventy site
         run: npm run build
