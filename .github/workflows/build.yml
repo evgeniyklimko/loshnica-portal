@@ -18,5 +18,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check services directory security and wiring
+        run: node scripts/check-services-directory.mjs
       - name: Build Eleventy site
         run: npm run build
