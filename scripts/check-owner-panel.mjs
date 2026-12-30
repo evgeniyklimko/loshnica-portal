@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [page, queueApi, actionApi, originHelper, authStart, authCallback, account, workflow] = await Promise.all([
+const [page, queueApi, actionApi, originHelper, authStart, authCallback, account, authMe, workflow] = await Promise.all([
   read("../src/owner.njk"),
   read("../functions/api/admin/jobs.js"),
   read("../functions/api/admin/jobs/[id].js"),
@@ -10,6 +10,7 @@ const [page, queueApi, actionApi, originHelper, authStart, authCallback, account
   read("../functions/api/auth/telegram/start.js"),
   read("../functions/api/auth/telegram/callback.js"),
   read("../src/account.njk"),
+  read("../functions/api/auth/me.js"),
   read("../.github/workflows/build.yml")
 ]);
 
@@ -88,7 +89,9 @@ includes(authCallback, 'getPublicOrigin(request, env)');
 includes(authCallback, 'url.origin !== publicOrigin');
 includes(authCallback, '"location": publicOrigin + "/submit/?login=ok"');
 includes(account, 'if (user.site_admin)');
-includes(account, 'ownerLink.href = "/owner/"');
+includes(account, 'ownerLink.href = "/owner/"')
+includes(authMe, 'getPublicOrigin(request, env)');
+includes(authMe, 'request.headers.get("origin") !== publicOrigin');;
 
 // Keep this focused check in the required CI path before the static-site build.
 includes(workflow, 'node scripts/check-owner-panel.mjs');
