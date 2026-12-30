@@ -29,7 +29,7 @@ const categories = [
 ];
 
 assert.match(page, /permalink: \/services\/index\.html/);
-assert.match(page, /12 направлений/);
+assert.match(page, /13 направлений/);
 assert.match(page, /data-service-mode="seeker"/);
 assert.match(page, /data-service-mode="provider"/);
 assert.match(page, /id="services-form"/);
