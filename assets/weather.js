@@ -41,7 +41,18 @@
     widget.dataset.weather = kind;
     widget.hidden = false;
     temperature.textContent = formatTemperature(value);
-    widget.setAttribute("aria-label", "Температура в Лошнице: " + temperature.textContent);
+    const icon = widget.querySelector("[data-weather-icon]");
+    if (icon) {
+      const image = document.createElement("img");
+      const safeKind = ["sunny", "cloudy", "rain", "storm", "snow", "sleet", "fog", "night"].includes(kind) ? kind : "cloudy";
+      image.src = "/assets/weather/" + safeKind + ".svg";
+      image.alt = "";
+      image.width = 28;
+      image.height = 28;
+      image.decoding = "async";
+      icon.replaceChildren(image);
+    }
+    widget.setAttribute("aria-label", "Погода в Лошнице: " + temperature.textContent);
   }
 
   async function refresh() {
