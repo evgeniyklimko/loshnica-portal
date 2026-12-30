@@ -40,7 +40,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const tokenHash = await sha256Hex(token);
     const session = await env.DB.prepare(
-      "SELECT u.id FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
+      "SELECT u.id, u.telegram_sub FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
       "WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'active' LIMIT 1"
     ).bind(tokenHash, new Date().toISOString()).first();
 
@@ -48,7 +48,7 @@ export async function onRequestGet({ request, env }) {
     const user = await getProfile(env, session.id);
     if (!user) return json({ authenticated: false }, 401);
 
-    return json({ authenticated: true, user: publicProfile(user) });
+    return json({ authenticated: true, user: { ...publicProfile(user), site_admin: Boolean(env.ADMIN_TELEGRAM_SUBJECT && session.telegram_sub === env.ADMIN_TELEGRAM_SUBJECT) } });
   } catch {
     return json({ authenticated: false, error: "session_unavailable" }, 503);
   }
