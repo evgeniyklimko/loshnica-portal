@@ -6189,9 +6189,9 @@ body.homepage .header .nav-more>summary:hover{
   color:#1D4ED8;
 }
 .home-feature-shell{
-  width:min(1120px,calc(100% - 40px));
+  width:100%;
   margin:0 auto 30px;
-  padding:0 0 16px;
+  padding:0 max(20px,calc((100vw - 1120px)/2)) 16px;
   overflow:hidden;
   border-radius:0 0 26px 26px;
   background:#EAF3FF;
@@ -6317,7 +6317,7 @@ body.homepage .header .nav-more>summary:hover{
 }
 @media(max-width:760px){
   body.homepage .header .head{padding-top:12px;padding-bottom:12px}
-  .home-feature-shell{width:calc(100% - 24px);margin-bottom:22px;border-radius:0 0 20px 20px}
+  .home-feature-shell{padding:0 12px 12px;margin-bottom:22px;border-radius:0 0 20px 20px}
   .home-feature{min-height:300px;border-radius:0 0 17px 17px}
   .home-feature-content{gap:10px;padding:24px 20px}
   .home-feature h1{font-size:clamp(1.8rem,7vw,2.55rem)}
