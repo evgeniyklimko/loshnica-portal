@@ -2,14 +2,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [page, publicApi, adminQueue, adminAction, migration, moderation, layout] = await Promise.all([
+const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, originHelper, authStart, authCallback] = await Promise.all([
   read("../src/services.njk"),
   read("../functions/api/services.js"),
   read("../functions/api/admin/services.js"),
   read("../functions/api/admin/services/[id].js"),
   read("../migrations/0017_services_directory.sql"),
   read("../src/moderation.njk"),
-  read("../src/_includes/layout.njk")
+  read("../src/_includes/layout.njk"),
+  read("../functions/_lib/public-origin.js"),
+  read("../functions/api/auth/telegram/start.js"),
+  read("../functions/api/auth/telegram/callback.js")
 ]);
 
 const categories = [
@@ -69,6 +72,14 @@ assert.ok(publicApi.includes("verifyTurnstile("), "The API must validate Turnsti
 assert.ok(publicApi.includes('env.ALLOW_PREVIEW_TEST_SUBMISSIONS === "true"'), "Preview bypass must require an explicit flag.");
 assert.ok(publicApi.includes('hostname !== "loshnica.pages.dev"'), "Preview bypass must never apply to the production hostname.");
 assert.ok(publicApi.includes("DELETE FROM service_rate_limits WHERE created_at < datetime('now', '-24 hours')"), "The rate-limit ledger must be cleaned up.");
+
+assert.match(originHelper, /CF_PAGES_BRANCH && env\.CF_PAGES_BRANCH !== "main"/);
+assert.match(originHelper, /return requestOrigin/);
+assert.match(originHelper, /return new URL\(env\.PUBLIC_ORIGIN\)\.origin/);
+assert.match(authStart, /getPublicOrigin\(request, env\)/);
+assert.match(authCallback, /getPublicOrigin\(request, env\)/);
+assert.match(authCallback, /url\.origin !== publicOrigin/);
+assert.match(authCallback, /"location": publicOrigin \+ "\/submit\/\?login=ok"/);
 
 assert.match(adminQueue, /admin\.telegram_sub !== env\.ADMIN_TELEGRAM_SUBJECT/);
 assert.match(adminAction, /admin\.telegram_sub !== env\.ADMIN_TELEGRAM_SUBJECT/);
