@@ -5517,3 +5517,13 @@ html,body{background:#F5F6F8!important;color:#1E293B!important}
 .app-splash-progress{background:#E2E8F0!important}.app-splash-progress i{background:#1D4ED8!important}
 .btn:not(.ghost):not(.secondary),button:not(.ghost):not(.secondary),.submission-submit,.nav-alert-count,.ride-choice.is-selected,.ride-choice[aria-pressed=true],.history-year-button.is-active,.directory-filter.is-active{background:#1D4ED8!important;color:#FFFFFF!important;border-color:#1D4ED8!important}
 .btn.ghost,.btn.secondary,.announcement-actions .btn-secondary{background:#EFF6FF!important;color:#1D4ED8!important;border-color:#BFDBFE!important}
+
+
+/* Keyboard-accessibility contrast correction. */
+.skip-link,.skip-link:focus,.skip-link:focus-visible{
+  background:#1D4ED8!important;
+  color:#FFFFFF!important;
+  border-color:#1D4ED8!important;
+  outline-color:#1D4ED8!important;
+}
+:focus-visible{outline-color:var(--color-primary)!important}
