@@ -4,17 +4,6 @@
   const temperature = widget.querySelector("[data-weather-temperature]");
   let loading = false;
 
-  const previewStates = {
-    sunny: "sunny", cloudy: "cloudy", rain: "rain", snow: "snow",
-    sleet: "sleet", fog: "fog", storm: "storm", night: "night"
-  };
-  const host = window.location.hostname;
-  const isPreviewHost = host.endsWith(".loshnica.pages.dev") && host !== "loshnica.pages.dev";
-  const requestedPreviewState = isPreviewHost
-    ? new URLSearchParams(window.location.search).get("weather-preview")
-    : null;
-  const previewState = previewStates[requestedPreviewState] || null;
-
   function formatTemperature(value) {
     const rounded = Math.round(Number(value));
     return (rounded > 0 ? "+" : rounded < 0 ? "−" : "") + rounded + "°";
@@ -36,9 +25,6 @@
   }
 
   function applyWeather(kind, value) {
-    document.documentElement.dataset.weather = kind;
-    document.documentElement.dataset.weatherDay = kind === "night" ? "night" : "day";
-    widget.dataset.weather = kind;
     widget.hidden = false;
     temperature.textContent = formatTemperature(value);
     const icon = widget.querySelector("[data-weather-icon]");
@@ -63,16 +49,9 @@
       if (!response.ok) throw new Error("Weather request failed");
       const data = await response.json();
       if (!Number.isFinite(Number(data.temperature_c)) || !Number.isFinite(Number(data.weather_code))) throw new Error("Weather data is incomplete");
-      applyWeather(previewState || describe(data), data.temperature_c);
+      applyWeather(describe(data), data.temperature_c);
     } catch {
-      if (previewState) {
-        document.documentElement.dataset.weather = previewState;
-        document.documentElement.dataset.weatherDay = previewState === "night" ? "night" : "day";
-        widget.dataset.weather = previewState;
-        widget.hidden = true;
-      } else if (!widget.dataset.weather) {
-        widget.hidden = true;
-      }
+      // Keep the last successful header reading; page backgrounds are weather-independent.
     } finally {
       loading = false;
     }
