@@ -77,7 +77,6 @@ assert.doesNotMatch(actionApi, /DELETE\s+FROM/i, "Owner actions must preserve hi
 // Preview auth must use the active branch origin; Production remains pinned to PUBLIC_ORIGIN.
 includes(originHelper, 'env.CF_PAGES_BRANCH && env.CF_PAGES_BRANCH !== "main"');
 includes(originHelper, 'const requestUrl = new URL(request.url);');
-includes(originHelper, 'env.CF_PAGES_BRANCH && env.CF_PAGES_BRANCH !== "main"');
 includes(originHelper, 'requestUrl.protocol !== "https:"');
 includes(originHelper, 'requestUrl.hostname.endsWith(".loshnica.pages.dev")');
 includes(originHelper, 'return requestUrl.origin;');
@@ -91,7 +90,7 @@ includes(authCallback, '"location": publicOrigin + "/submit/?login=ok"');
 includes(account, 'if (user.site_admin)');
 includes(account, 'ownerLink.href = "/owner/"')
 includes(authMe, 'getPublicOrigin(request, env)');
-includes(authMe, 'request.headers.get("origin") !== publicOrigin');;
+includes(authMe, 'request.headers.get("origin") !== publicOrigin');
 
 // Keep this focused check in the required CI path before the static-site build.
 includes(workflow, 'node scripts/check-owner-panel.mjs');
