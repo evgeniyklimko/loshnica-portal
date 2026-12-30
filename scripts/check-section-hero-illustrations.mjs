@@ -19,4 +19,5 @@ assert.match(sw, /const CACHE_PREFIX = "loshnica-public-"/);
 assert.match(sw, /const CACHE_NAME = CACHE_PREFIX \+ "v\d+"/);
 const css = await readFile(new URL("../assets/site.css", import.meta.url), "utf8");
 assert.equal((css.match(/{/g) || []).length, (css.match(/}/g) || []).length, "CSS braces must be balanced");
+assert.ok(!css.split("\n").some(line => /^\s*\+/.test(line)), "CSS must not contain accidental diff-marker lines");
 console.log("Section hero illustration checks passed.");
