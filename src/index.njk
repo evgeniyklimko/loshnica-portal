@@ -13,21 +13,21 @@ permalink: /
       <img class="home-feature-image" src="{{ featuredNews.data.image }}" alt="" fetchpriority="high" decoding="async">
       {% endif %}
       <span class="home-feature-shade" aria-hidden="true"></span>
-      <span class="home-feature-content">
+      <div class="home-feature-content">
         <span class="home-feature-meta">ПОСЛЕДНЯЯ НОВОСТЬ · {{ featuredNews.date | date("dd.LL.yyyy", "Europe/Minsk") }}</span>
         <h1 id="home-feature-title">{{ featuredNews.data.title }}</h1>
         {% if featuredNews.data.description %}<span class="home-feature-description">{{ featuredNews.data.description }}</span>{% endif %}
         <span class="home-feature-read">Читать новость <span aria-hidden="true">↗</span></span>
-      </span>
+      </div>
     </a>
     {% else %}
     <div class="home-feature home-feature-empty">
-      <span class="home-feature-content">
+      <div class="home-feature-content">
         <span class="home-feature-meta">ЛОШНИЦА · ЖИЗНЬ РЯДОМ</span>
         <h1>Новости нашего агрогородка</h1>
         <span class="home-feature-description">Здесь появится последняя опубликованная новость Лошницы.</span>
         <span class="home-feature-read">Смотреть все новости <span aria-hidden="true">↗</span></span>
-      </span>
+      </div>
     </div>
     {% endif %}
     <div class="home-feature-submit"><a href="/community/#submit-form">＋ Поделиться новостью</a></div>
