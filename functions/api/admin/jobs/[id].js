@@ -71,7 +71,7 @@ export async function onRequestPatch({ request, env, params }) {
     ).bind(params.id).first();
     if (!existing) return json({ error: "not_found" }, 404);
 
-    if (status === "published" && !["pending", "needs_info", "published"].includes(existing.status)) {
+    if (status === "published" && !["pending", "needs_info", "published", "archived", "rejected"].includes(existing.status)) {
       return json({ error: "invalid_status_transition" }, 409);
     }
     if (status === "archived" && existing.status !== "published") {
