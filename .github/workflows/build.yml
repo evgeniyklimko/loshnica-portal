@@ -26,5 +26,7 @@ jobs:
         run: node scripts/check-job-expiry.mjs
       - name: Check services directory security and wiring
         run: node scripts/check-services-directory.mjs
+      - name: Check illustrated section heroes
+        run: node scripts/check-section-hero-illustrations.mjs
       - name: Build Eleventy site
         run: npm run build

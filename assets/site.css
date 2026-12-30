@@ -3400,3 +3400,47 @@ html[data-weather="snow"] .submission-submit:after{
 .services-feed-empty{display:grid;justify-items:center;gap:10px;padding:30px 18px;border:1px dashed #cbd9c7;border-radius:18px;background:#f8faf5;text-align:center}
 .services-feed-empty>span{font-size:2rem}.services-feed-empty p{max-width:480px;margin:0;color:#71816d}.services-feed-empty .btn{border:0;cursor:pointer}
 @media(max-width:520px){.services-category-tools{width:100%;justify-content:space-between}.service-listing{padding:17px}.service-listing-footer{align-items:flex-start}.service-contact{width:100%}.service-listing-details{display:grid;gap:7px}}
+
+
+/* Illustrated section heroes */
+.history-hero-art{overflow:hidden}
+.history-hero-illustration{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(80,76,54,.12))}
+  .history-hero-art{width:136px;aspect-ratio:1}
+.news-hero{
+.news-hero-copy{min-width:0}
+.news-hero-copy .eyebrow{margin-top:0}
+.news-hero-copy h1{margin:.1em 0 .22em}
+.news-hero-copy .lead{max-width:620px;margin:0}
+.news-hero-art{width:100%;min-width:0}
+.news-hero-art img{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;filter:drop-shadow(0 7px 8px rgba(80,76,54,.1))}
+  .news-hero{grid-template-columns:1fr;gap:4px;padding:21px 19px;border-radius:22px}
+  .news-hero-art{width:132px;justify-self:end;margin-top:-3px}
+  .news-hero-art img{max-height:105px}
+.announcements-hero{
+.announcements-hero-copy{position:relative;z-index:1;min-width:0}
+.announcements-hero-copy .eyebrow{margin-top:0}
+.announcements-hero-copy h1{margin:.1em 0 .22em;color:var(--ink);font-size:clamp(2rem,4vw,2.65rem);letter-spacing:-.035em}
+.announcements-hero-copy .lead{max-width:620px;margin:0;line-height:1.6}
+.announcements-hero-note{display:flex;align-items:center;gap:8px;margin:16px 0 0;color:var(--forest);font-size:.84rem;font-weight:850}
+.announcements-hero-note span{color:#c78b58;font-size:.75rem}
+.announcements-hero-art{position:relative;z-index:0;width:100%;min-width:0;align-self:stretch;display:grid;place-items:center}
+.announcements-hero-art img{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;filter:drop-shadow(0 7px 8px rgba(80,76,54,.1))}
+  .announcements-hero{grid-template-columns:1fr;gap:0;min-height:0;padding:21px 19px 14px;border-radius:22px}
+  .announcements-hero-copy h1{font-size:clamp(1.8rem,7vw,2.2rem)}
+  .announcements-hero-copy .lead{font-size:.92rem}
+  .announcements-hero-art{width:136px;justify-self:end;margin-top:-3px}
+  .announcements-hero-art img{max-height:105px}
+  .announcements-hero-note{margin-top:12px}
+  .announcements-hero{padding:19px 15px 13px}
+  .announcements-hero-art{width:120px}
+.jobs-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,270px);align-items:center;gap:22px;min-height:222px;margin:0 0 26px;padding:24px 30px;overflow:hidden;border:1px solid rgba(133,119,91,.16);border-radius:26px;background:linear-gradient(112deg,#fbf7eb 0%,#f0eee0 58%,#e1ecdf 100%);box-shadow:0 10px 28px rgba(72,79,61,.07)}
+.jobs-hero-copy{position:relative;z-index:1;min-width:0}
+.jobs-hero-copy .eyebrow{margin-top:0}
+.jobs-hero-copy h1{margin:.1em 0 .22em;color:var(--ink);font-size:clamp(2rem,4vw,2.65rem);letter-spacing:-.035em}
+.jobs-hero-copy .lead{max-width:620px;margin:0;line-height:1.6}
+.jobs-hero-note{display:flex;align-items:center;gap:8px;margin:16px 0 0;color:var(--forest);font-size:.84rem;font-weight:850}
+.jobs-hero-note span{color:#c78b58;font-size:.75rem}
+.jobs-hero-art{position:relative;z-index:0;width:100%;min-width:0;align-self:stretch;display:grid;place-items:center}
+.jobs-hero-art img{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;filter:drop-shadow(0 7px 8px rgba(80,76,54,.1))}
+@media(max-width:620px){.jobs-hero{grid-template-columns:1fr;gap:0;min-height:0;padding:21px 19px 14px;border-radius:22px}.jobs-hero-copy h1{font-size:clamp(1.8rem,7vw,2.2rem)}.jobs-hero-copy .lead{font-size:.92rem}.jobs-hero-art{width:136px;justify-self:end;margin-top:-3px}.jobs-hero-art img{max-height:105px}.jobs-hero-note{margin-top:12px}}
+@media(max-width:360px){.jobs-hero{padding:19px 15px 13px}.jobs-hero-art{width:120px}}

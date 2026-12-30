@@ -5,9 +5,15 @@ description: Вакансии, местные услуги и предложен
 permalink: /jobs/index.html
 ---
 <div class="wrap page jobs-page">
-  <p class="eyebrow">ВОЗМОЖНОСТИ РЯДОМ</p>
-  <h1>Работа и услуги</h1>
-  <p class="lead">Вакансии, местные услуги и предложения жителей. Редакционные карточки и опубликованные предложения участников собраны в одном месте.</p>
+  <section class="jobs-hero" aria-labelledby="jobs-title">
+    <div class="jobs-hero-copy">
+      <p class="eyebrow">ВОЗМОЖНОСТИ РЯДОМ</p>
+      <h1 id="jobs-title">Работа и услуги</h1>
+      <p class="lead">Вакансии, местные услуги и предложения жителей. Редакционные карточки и опубликованные предложения участников собраны в одном месте.</p>
+      <p class="jobs-hero-note"><span aria-hidden="true">●</span> Находите своих специалистов и новые возможности</p>
+    </div>
+    <div class="jobs-hero-art" aria-hidden="true"><img src="/assets/jobs-illustration.svg" alt="" width="520" height="360" fetchpriority="high"></div>
+  </section>
   {% if collections.jobs.length %}
   <section class="listing-section" aria-labelledby="editor-jobs-title">
     <h2 id="editor-jobs-title">Подборка редакции</h2>
