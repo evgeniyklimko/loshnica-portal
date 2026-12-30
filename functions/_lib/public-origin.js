@@ -1,12 +1,18 @@
 export function getPublicOrigin(request, env) {
-  const requestOrigin = new URL(request.url).origin;
+  const requestUrl = new URL(request.url);
 
-  // Preview deployments use the origin the visitor actually opened. This keeps
-  // Telegram's redirect URI and the state cookie on the same branch alias.
-  // Production remains pinned to the configured canonical origin.
+  // Branch previews use their own HTTPS Pages alias so Telegram's OAuth
+  // state cookie and callback stay on the same deployment origin.
   if (env.CF_PAGES_BRANCH && env.CF_PAGES_BRANCH !== "main") {
-    return requestOrigin;
+    if (requestUrl.protocol !== "https:" || !requestUrl.hostname.endsWith(".loshnica.pages.dev")) {
+      throw new Error("Untrusted Pages preview origin");
+    }
+    return requestUrl.origin;
   }
 
-  return new URL(env.PUBLIC_ORIGIN).origin;
+  const configuredOrigin = new URL(env.PUBLIC_ORIGIN);
+  if (configuredOrigin.protocol !== "https:") {
+    throw new Error("Production origin must use HTTPS");
+  }
+  return configuredOrigin.origin;
 }
