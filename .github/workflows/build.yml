@@ -20,5 +20,11 @@ jobs:
         run: npm install
       - name: Check ride mode choice controls
         run: node scripts/check-ride-mode-choices.mjs
+      - name: Check owner panel security and wiring
+        run: node scripts/check-owner-panel.mjs
+      - name: Check exact job expiry
+        run: node scripts/check-job-expiry.mjs
+      - name: Check services directory security and wiring
+        run: node scripts/check-services-directory.mjs
       - name: Build Eleventy site
         run: npm run build

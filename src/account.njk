@@ -109,6 +109,13 @@ permalink: /account/index.html
         ? 'Звание «Почётный житель» получено. Опубликовано материалов: ' + user.published_count + '.'
         : 'До звания «Почётный житель» осталось опубликованных материалов: ' + remaining + '.';
       profile.hidden = false;
+      if (user.site_admin) {
+        const ownerLink = document.createElement("a");
+        ownerLink.href = "/owner/";
+        ownerLink.className = "btn";
+        ownerLink.textContent = "Управление сайтом";
+        document.getElementById("account-role-actions").append(ownerLink);
+      }
       if (user.community_moderator) {
         const moderationLink = document.createElement('a');
         moderationLink.href = '/moderator/';

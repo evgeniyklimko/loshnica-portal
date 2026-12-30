@@ -1,4 +1,5 @@
 import { getCookie, json, sha256Hex } from "../../_lib/auth.js";
+import { getPublicOrigin } from "../../_lib/public-origin.js";
 
 const PARTICIPANT_TYPES = new Set(["Гость", "Житель Лошницы"]);
 
@@ -40,7 +41,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const tokenHash = await sha256Hex(token);
     const session = await env.DB.prepare(
-      "SELECT u.id FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
+      "SELECT u.id, u.telegram_sub FROM auth_sessions s JOIN users u ON u.id = s.user_id " +
       "WHERE s.token_hash = ? AND s.expires_at > ? AND u.status = 'active' LIMIT 1"
     ).bind(tokenHash, new Date().toISOString()).first();
 
@@ -48,7 +49,7 @@ export async function onRequestGet({ request, env }) {
     const user = await getProfile(env, session.id);
     if (!user) return json({ authenticated: false }, 401);
 
-    return json({ authenticated: true, user: publicProfile(user) });
+    return json({ authenticated: true, user: { ...publicProfile(user), site_admin: Boolean(env.ADMIN_TELEGRAM_SUBJECT && session.telegram_sub === env.ADMIN_TELEGRAM_SUBJECT) } });
   } catch {
     return json({ authenticated: false, error: "session_unavailable" }, 503);
   }
@@ -56,7 +57,10 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPatch({ request, env }) {
   if (!env.DB || !env.PUBLIC_ORIGIN) return json({ error: "service_not_ready" }, 503);
-  if (request.headers.get("origin") !== env.PUBLIC_ORIGIN) return json({ error: "origin_not_allowed" }, 403);
+  let publicOrigin;
+  try { publicOrigin = getPublicOrigin(request, env); }
+  catch { return json({ error: "origin_not_allowed" }, 403); }
+  if (request.headers.get("origin") !== publicOrigin) return json({ error: "origin_not_allowed" }, 403);
 
   const token = getCookie(request, "loshnica_session");
   if (!token) return json({ error: "authentication_required" }, 401);
