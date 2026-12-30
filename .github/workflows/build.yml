@@ -2,7 +2,7 @@ name: Build site
 
 on:
   push:
-    branches: [main, sandbox/integration, 'release/**']
+    branches: [main, sandbox/integration]
   pull_request:
     branches: [main]
 
@@ -18,5 +18,17 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check ride mode choice controls
+        run: node scripts/check-ride-mode-choices.mjs
+      - name: Check owner panel security and wiring
+        run: node scripts/check-owner-panel.mjs
+      - name: Check exact job expiry
+        run: node scripts/check-job-expiry.mjs
+      - name: Check services directory security and wiring
+        run: node scripts/check-services-directory.mjs
+      - name: Check illustrated section heroes
+        run: node scripts/check-section-hero-illustrations.mjs
+      - name: Check dashboard, search and weather
+        run: node scripts/check-portal-dashboard-search.mjs
       - name: Build Eleventy site
         run: npm run build

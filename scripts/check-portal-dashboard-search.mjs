@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+const [eleventy, home, news, search, searchIndex, layout, weather, sw, css] = await Promise.all([
+  read(".eleventy.js"), read("src/index.njk"), read("src/news.njk"),
+  read("src/search.njk"), read("src/search-index.njk"),
+  read("src/_includes/layout.njk"), read("assets/weather.js"),
+  read("src/sw.js"), read("assets/site.css")
+]);
+assert.ok(eleventy.includes('addCollection("searchable"'), "Searchable collection is required");
+assert.ok(eleventy.includes('addCollection("latestPosts"'), "Homepage latest-posts collection is required");
+assert.ok(eleventy.includes('addCollection("newsPosts"'), "News must have its own collection");
+assert.ok(home.includes("dashboard-welcome") && home.includes("kpi-grid"), "Dashboard homepage is required");
+assert.ok(news.includes("collections.newsPosts"), "News page must not mix in history and people posts");
+assert.ok(search.includes("/search-index.json"), "Search page must load the static index");
+assert.ok(search.includes('fetch("/api/community"'), "Search must include published community submissions");
+assert.ok(search.includes('fetch("/api/services?q="'), "Search must query the published master-services directory");
+assert.ok(searchIndex.includes("collections.searchable"), "Search index must be generated from the collection");
+assert.ok(layout.includes('href="/search/"'), "Search must be reachable outside the header");
+assert.ok(layout.includes("data-weather-icon"), "Weather icon slot is required");
+const states = ["sunny", "cloudy", "rain", "storm", "snow", "sleet", "fog", "night"];
+for (const state of states) {
+  assert.ok(weather.includes(state), "Weather script must support " + state);
+  const icon = await read("assets/weather/" + state + ".svg");
+  assert.match(icon, /<svg[\s>]/i, state + " icon must be valid SVG markup");
+  assert.ok(sw.includes("/assets/weather/" + state + ".svg"), "Service Worker must precache " + state);
+}
+assert.ok(css.includes(".dashboard-welcome") && css.includes(".search-page-form"), "Dashboard and search styles are required");
+assert.equal((css.match(/{/g) || []).length, (css.match(/}/g) || []).length, "CSS braces must be balanced");
+console.log("Portal dashboard, search and weather checks passed.");

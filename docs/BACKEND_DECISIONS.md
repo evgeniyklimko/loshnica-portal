@@ -1,6 +1,6 @@
 # Backend decisions and deployment boundaries
 
-Updated: 27 December 2026. This note supplements docs/TECHNICAL_SPEC.md.
+Updated: 30 December 2026. This note supplements docs/TECHNICAL_SPEC.md.
 
 ## Decision
 
@@ -27,7 +27,7 @@ Use Telegram Login with the current OpenID Connect flow as the preferred sign-in
 - Store only hashed session tokens in D1; use Secure, HttpOnly, SameSite cookies.
 - Keep the Client Secret in Cloudflare Secrets, never in the browser or repository.
 
-Telegram requires a bot and registered Allowed URLs in @BotFather. For the current Preview branch, register the origin https://feature-community-submission.loshnica.pages.dev and callback https://feature-community-submission.loshnica.pages.dev/api/auth/telegram/callback. For Production, register https://loshnica.pages.dev and https://loshnica.pages.dev/api/auth/telegram/callback. The bot's Login Widget and Allowed URLs must be configured. Production and Preview must each have TELEGRAM_CLIENT_ID and the matching encrypted TELEGRAM_CLIENT_SECRET configured in their respective Pages environments. Do not mark login as ready until GET /api/health reports auth_ready=true and /api/auth/me returns 401 for a signed-out visitor (not 503 with login_configured=false). Never paste the secret into chat or commit it to Git. Do not paste the secret into chat or commit it to Git. Keep Telegram's default RS256 signing algorithm. Do not request phone-number scope unless the owner later explicitly chooses it.
+Telegram requires a bot and registered Allowed URLs in @BotFather. For the permanent Sandbox, register the origin https://sandbox-integration.loshnica.pages.dev and callback https://sandbox-integration.loshnica.pages.dev/api/auth/telegram/callback. For Production, register https://loshnica.pages.dev and https://loshnica.pages.dev/api/auth/telegram/callback. Cloudflare Pages Preview deployments are restricted to the single branch sandbox/integration; do not register temporary deployment-ID or feature-branch URLs. The bot's Login Widget and Allowed URLs must be configured. Sandbox and Production require separate TELEGRAM_CLIENT_ID and encrypted TELEGRAM_CLIENT_SECRET values in their respective Pages environments. Do not mark login as ready until GET /api/health reports auth_ready=true and /api/auth/me returns 401 for a signed-out visitor (not 503 with login_configured=false). Never paste secrets into chat or commit them to Git. Keep Telegram's default RS256 signing algorithm. Do not request phone-number scope unless the owner later explicitly chooses it.
 
 Official docs: https://core.telegram.org/bots/telegram-login
 
@@ -38,9 +38,9 @@ Two D1 databases were created under the account's free D1 allowance:
 | Purpose | Database | ID |
 |---|---|---|
 | Preview / test | loshnica-portal-preview | dee98903-c7f1-47b8-be5c-2866a2205260 |
-| Production (empty until release) | loshnica-portal | 9dea213d-587f-4b47-9da5-546aea642601 |
+| Production (active; contains existing records) | loshnica-portal | 9dea213d-587f-4b47-9da5-546aea642601 |
 
-Both databases were created in Cloudflare's EEUR region. The production database received the three application schema migrations on 28 December 2026. It contains no user rows, login sessions, OIDC transactions, submissions or photos.
+Both databases were created in Cloudflare's EEUR region. Production is an active database and must not be treated as empty or reset. Aggregate read-only snapshot on 30 December 2026: Production has 2 users, 3 auth sessions, 0 OIDC transactions, 0 submissions, 0 comments and 0 rides. Preview has 2 users, 3 auth sessions, 0 OIDC transactions, 9 submissions, 3 comments and 3 rides. These are counts only, can change over time, and do not authorize copying or deleting records. Preview additionally contains the new services tables; Production does not yet contain those tables.
 
 The schema migrations are in migrations/0001_community_submissions.sql, migrations/0002_telegram_auth_transactions.sql and migrations/0003_submission_controls.sql. All three are applied to Preview and Production. Together they cover:
 - users and Telegram identities;
@@ -50,13 +50,13 @@ The schema migrations are in migrations/0001_community_submissions.sql, migratio
 - private photo object metadata;
 - moderation event history.
 
-All three migrations have been applied to both databases. Production schema was verified through sqlite_master and PRAGMA table_info; no user rows, login sessions, OIDC transactions or photos exist.
+All three initial schema migrations were applied to both databases. Current Production and Preview tables were rechecked through sqlite_master on 30 December 2026. Production contains existing user and session records; preserve them. Any new schema migration must first be tested on Sandbox D1 and must not be applied to Production until backup, restore validation and release checks are complete.
 
 The Pages Wrangler config uses separate D1 bindings:
 - local/default and Preview: loshnica-portal-preview;
 - Production: loshnica-portal.
 
-The health endpoint is GET /api/health. It reveals only readiness flags and a table count, never identifiers or user data. Telegram OIDC routes are implemented at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. They require TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET in Pages Preview and Production. Production has these values; Preview still needs the matching Client ID and encrypted Client Secret, so Preview login has not been tested end-to-end.
+The health endpoint is GET /api/health. It reveals only readiness flags and a table count, never identifiers or user data. Telegram OIDC routes are implemented at GET /api/auth/telegram/start, GET /api/auth/telegram/callback, GET /api/auth/me and POST /api/auth/logout. They use Authorization Code + PKCE, a short-lived server-side state/nonce transaction, server-side RS256/JWKS validation and hashed session tokens. Both environments require separate TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET values. Cloudflare masks secret values in API responses, so an empty returned value does not prove a secret is absent. Confirm readiness through /api/health and real E2E login on the permanent Sandbox before release; do not claim login is ready from configuration metadata alone.
 
 ## Photo storage: Workers KV
 
@@ -89,15 +89,15 @@ Official docs:
 ## What is not enabled yet
 
 - R2 is intentionally not used. Dedicated private Workers KV namespaces are provisioned and bound in Preview and Production.
-- Telegram OIDC credentials are present in Production but still need to be added to Preview. The bot's Allowed URLs must include both Preview and Production origins and callback URLs.
+- Telegram OIDC credentials must be configured separately for Sandbox and Production. Secret values are masked by Cloudflare; verify each environment through /api/health and real E2E login. The bot's Allowed URLs must include the permanent Sandbox and Production origins and callback URLs.
 - The submission POST endpoint is enabled in Production when the private Workers KV binding, Telegram credentials and Turnstile secret are present.
 - The moderation queue is at /moderation/; admin API requires ADMIN_TELEGRAM_SUBJECT, which must be set after the owner completes Telegram login.
 - Public approved materials are served through /community/ and the /api/community endpoint; private photos are served only after publication.
-- No user data has been collected and no user material is published automatically.
+- Production and Sandbox already contain user/application records; do not treat either database as empty. No user material is published automatically.
 - Comments and rides remain future stages.
 
-The /submit/ form is wired to authentication, Turnstile and multipart photo submission. Production Telegram OIDC credentials and Turnstile secret are configured. The moderation queue still requires ADMIN_TELEGRAM_SUBJECT to be set after the owner completes Telegram login and confirms their identity. Preview Telegram OIDC credentials remain a separate pending setup. JPEG, PNG and WebP files are validated and stripped of metadata server-side; HEIC is converted to JPEG in the browser when supported.
+The /submit/ form is wired to authentication, Turnstile and multipart photo submission. Cloudflare API responses redact secret values, so current TELEGRAM_CLIENT_SECRET and TURNSTILE_SECRET_KEY presence/correctness cannot be inferred from configuration output. Verify auth_ready and turnstile_ready via /api/health separately on Sandbox and Production; complete real E2E tests on Sandbox first. The moderation queue requires ADMIN_TELEGRAM_SUBJECT to be set only after the owner completes Telegram login and confirms their identity. JPEG, PNG and WebP files are validated and stripped of metadata server-side; HEIC is converted to JPEG in the browser when supported.
 
 ## Release boundary
 
-The owner explicitly instructed applying this implementation to the new production Pages site. Preview and Production remain isolated, each with its own D1 database and KV namespace. Production has schema, Telegram OIDC credentials, Turnstile secret and storage binding configured. `ADMIN_TELEGRAM_SUBJECT` must be set only after the owner signs in through Telegram and confirms the account. No user material is published automatically.
+The owner explicitly instructed applying approved achievements to the existing Production Pages site only after Sandbox acceptance. The two permanent environments are Production (`main`, https://loshnica.pages.dev) and Sandbox (`sandbox/integration`, https://sandbox-integration.loshnica.pages.dev). They remain isolated, each with its own D1 database and KV namespace. Production already contains user and session records; preserve them. Secret values are masked and readiness must be verified through health checks and E2E tests, not inferred from configuration output. `ADMIN_TELEGRAM_SUBJECT` must be set only after the owner signs in through Telegram and confirms the account. No user material is published automatically.
