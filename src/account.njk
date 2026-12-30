@@ -237,7 +237,10 @@ permalink: /account/index.html
         editButton.className = 'btn ghost';
         editButton.textContent = 'Редактировать';
         editButton.dataset.editId = item.id;
+        editButton.setAttribute('aria-expanded', 'false');
+        editButton.setAttribute('aria-controls', 'account-edit-form-' + item.id);
         const editForm = document.createElement('form');
+        editForm.id = 'account-edit-form-' + item.id;
         editForm.hidden = true;
         editForm.className = 'submission-form account-edit-form';
         editForm.dataset.editFormId = item.id;
@@ -294,7 +297,12 @@ permalink: /account/index.html
         cancel.type = 'button';
         cancel.className = 'btn ghost';
         cancel.textContent = 'Отмена';
-        cancel.addEventListener('click', () => { editForm.hidden = true; editButton.hidden = false; });
+        cancel.addEventListener('click', () => {
+          editForm.hidden = true;
+          editButton.hidden = false;
+          editButton.setAttribute('aria-expanded', 'false');
+          editButton.focus();
+        });
         editForm.append(hint, save, cancel);
         editWrap.append(editButton, editForm);
         card.append(editWrap);
@@ -356,7 +364,13 @@ permalink: /account/index.html
     const editButton = event.target.closest('button[data-edit-id]');
     if (editButton) {
       const form = list.querySelector('form[data-edit-form-id="' + CSS.escape(editButton.dataset.editId) + '"]');
-      if (form) { form.hidden = false; editButton.hidden = true; }
+      if (form) {
+        form.hidden = false;
+        editButton.setAttribute('aria-expanded', 'true');
+        editButton.hidden = true;
+        const firstField = form.querySelector('select, input, textarea, button');
+        if (firstField) firstField.focus();
+      }
       return;
     }
     const photoDelete = event.target.closest('button[data-photo-delete]');
