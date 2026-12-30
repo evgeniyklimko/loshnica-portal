@@ -92,7 +92,7 @@ permalink: /
   if (donut) {
     const values = donut.dataset.values.split(",").map(value => Math.max(0, Number(value) || 0));
     const total = values.reduce((sum, value) => sum + value, 0);
-    const colors = ["#e8bfa9", "#cbd8c5", "#c5dbe0", "#d9d0e8", "#efdfb4", "#d9c9b9"];
+    const colors = ["#1D4ED8", "#3B82F6", "#60A5FA", "#93C5FD", "#BFDBFE", "#E2E8F0"];
     let cursor = 0;
     const stops = values.map((value, index) => {
       const start = cursor;
