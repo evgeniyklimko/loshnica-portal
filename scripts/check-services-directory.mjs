@@ -76,6 +76,8 @@ assert.ok(publicApi.includes('env.ALLOW_PREVIEW_TEST_SUBMISSIONS === "true"'), "
 assert.ok(publicApi.includes('hostname === "sandbox-integration.loshnica.pages.dev"'), "Preview bypass must be restricted to the permanent Sandbox hostname.");
 assert.ok(!publicApi.includes('hostname.endsWith(".loshnica.pages.dev")'), "Temporary branch previews must not bypass Turnstile.");
 assert.ok(publicApi.includes("DELETE FROM service_rate_limits WHERE created_at < datetime('now', '-24 hours')"), "The rate-limit ledger must be cleaned up.");
+assert.ok(page.includes("form.reset();form.elements.mode.value=mode;category.value=selectedCategory;"), "A successful submission must preserve the selected mode and category for the next entry.");
+assert.ok(page.includes("window.turnstile.reset()"), "The Turnstile challenge must reset after every submission attempt so its one-time token is not reused.");
 
 assert.match(originHelper, /CF_PAGES_BRANCH && env\.CF_PAGES_BRANCH !== "main"/);
 assert.match(originHelper, /return requestUrl\.origin/);
