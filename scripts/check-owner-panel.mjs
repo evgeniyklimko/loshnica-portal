@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [page, queueApi, actionApi, originHelper, authStart, authCallback, account, authMe, communityApi, workflow] = await Promise.all([
+const [page, queueApi, actionApi, originHelper, authStart, authCallback, account, authMe, communityApi, submissionsApi, workflow] = await Promise.all([
   read("../src/owner.njk"),
   read("../functions/api/admin/jobs.js"),
   read("../functions/api/admin/jobs/[id].js"),
@@ -12,6 +12,7 @@ const [page, queueApi, actionApi, originHelper, authStart, authCallback, account
   read("../src/account.njk"),
   read("../functions/api/auth/me.js"),
   read("../functions/api/community.js"),
+  read("../functions/api/submissions.js"),
   read("../.github/workflows/build.yml")
 ]);
 
@@ -92,6 +93,11 @@ includes(account, 'if (user.site_admin)');
 includes(account, 'ownerLink.href = "/owner/"')
 includes(authMe, 'getPublicOrigin(request, env)');
 includes(authMe, 'request.headers.get("origin") !== publicOrigin');
+includes(submissionsApi, 'getPublicOrigin(request, env)');
+includes(submissionsApi, 'request.headers.get("origin") !== publicOrigin');
+includes(submissionsApi, 'new URL(publicOrigin).hostname');
+includes(submissionsApi, '"Работа или услуга"');
+
 includes(communityApi, "datetime(COALESCE(s.published_at, s.updated_at), '+3 months', 'floor') > datetime('now')");
 assert.equal(communityApi.split("datetime(COALESCE(s.published_at, s.updated_at), '+3 months', 'floor') > datetime('now')").length - 1, 2, "Public jobs feed must apply the same three-calendar-month expiry in both query modes.");
 
