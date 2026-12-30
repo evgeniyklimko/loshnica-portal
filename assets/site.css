@@ -4797,3 +4797,9 @@ button:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--
   }
   .header .head>nav.nav-primary .nav-tile-label{font-size:.58rem}
 }
+
+
+/* Scale the complete weather widget in the header by 1.5x. */
+.header .head>.weather-temp{
+  zoom:1.5;
+}
