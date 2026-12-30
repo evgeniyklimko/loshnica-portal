@@ -7,7 +7,7 @@ Updated: 30 December 2026. This note supplements docs/TECHNICAL_SPEC.md.
 This dated status supersedes earlier deployment snapshots and future-stage notes below. Historical decisions remain useful, but do not use their old deployment status as the current state.
 
 ### Production and Sandbox
-- Production is deployed from `main` at commit `9e0cc662040891b6c0a66987420e82d519dec044`; PR #82 completed the integrated site promotion. PR #83 supplied the first visual foundation. PR #84 was closed without merging. PR #51's design-monitoring documentation was merged.
+- Production is deployed from `main` at commit `438fcd2a3e32e6bf2d9a0dc6ad4a6ce9934aad69` (verified 30 December 2026); PR #82 completed the integrated site promotion. PR #83 supplied the first visual foundation. PR #84 was closed without merging. PR #51's design-monitoring documentation was merged.
 - The permanent Sandbox is branch `sandbox/integration`. It may contain unpromoted follow-up fixes and documentation; continue all new development only on this branch and keep it aligned with `main` before each promotion. Cloudflare Pages Preview is restricted to this single branch; do not create feature-branch or temporary Preview deployments.
 - Production and Sandbox retain separate D1 databases and private KV upload namespaces. Never copy Preview test records into Production.
 - Production Pages environment has the required Telegram, Turnstile and owner-identity configuration keys. Secret values must never be copied into Git, chat, logs or Baserow. Configuration presence is not proof of a successful owner login; complete a real Telegram OIDC sign-in before claiming the owner panel is verified.
@@ -120,7 +120,7 @@ Official docs:
 - The moderation queue is at /moderation/; admin API requires ADMIN_TELEGRAM_SUBJECT, which must be set after the owner completes Telegram login.
 - Public approved materials are served through /community/ and the /api/community endpoint; private photos are served only after publication.
 - Production and Sandbox already contain user/application records; do not treat either database as empty. No user material is published automatically.
-- Comments and rides remain future stages.
+- Reader comments with pre-moderation and the «Попутчики» service (requests, private conversations and agreement flow) are implemented in the current code and present on the Production branch. The full two-account acceptance scenario in `docs/RIDES_ACCEPTANCE_TEST.md` and final iPad/iPhone visual checks remain open; do not describe these features as future-stage work.
 
 The /submit/ form is wired to authentication, Turnstile and multipart photo submission. Cloudflare API responses redact secret values, so current TELEGRAM_CLIENT_SECRET and TURNSTILE_SECRET_KEY presence/correctness cannot be inferred from configuration output. Verify auth_ready and turnstile_ready via /api/health separately on Sandbox and Production; complete real E2E tests on Sandbox first. The moderation queue requires ADMIN_TELEGRAM_SUBJECT to be set only after the owner completes Telegram login and confirms their identity. JPEG, PNG and WebP files are validated and stripped of metadata server-side; HEIC is converted to JPEG in the browser when supported.
 
