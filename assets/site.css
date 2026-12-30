@@ -5155,3 +5155,12 @@ body{background-image:none!important}
 }
 .rides-page .ride-choice-icon{background:#EFF6FF!important;color:var(--color-primary)!important}
 .rides-page .ride-status-pending{background:#EFF6FF!important;color:var(--color-primary-hover)!important;border-color:#BFDBFE!important}
+
+
+/* Final orange-free interface accents and illustration details. */
+.service-mode-tag.is-seeker{background:#EFF6FF!important;color:#1D4ED8!important;border-color:#BFDBFE!important}
+.news-hero-note span,.announcements-hero-note span,.jobs-hero-note span,
+.dashboard-welcome h1 span{color:var(--color-primary)!important}
+.kpi-peach{background:#EFF6FF!important;color:var(--text-main)!important;border-color:#BFDBFE!important}
+.hero-art .village-house:before{background:#64748B!important}
+.hero-art .hero-stamp,.hero-landscape .hero-stamp{background:rgba(29,78,216,.9)!important;color:#fff!important;border-color:rgba(255,255,255,.65)!important}
