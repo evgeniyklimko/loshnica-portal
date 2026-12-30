@@ -1593,13 +1593,23 @@ html[data-weather="snow"] .submission-submit:after{
   box-shadow:0 12px 30px #163a2e18;
 }
 .nav-more-menu a{
-  display:block;
-  padding:9px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:42px;
+  padding:8px 12px;
   border-radius:9px;
   color:#526b58;
   font-size:.88rem;
   font-weight:700;
   line-height:1.25;
+}
+.nav-more-menu a img{
+  display:block;
+  flex:0 0 22px;
+  width:22px;
+  height:22px;
+  object-fit:contain;
 }
 .nav-more-menu a:hover,.nav-more-menu a[aria-current="page"]{background:#edf0e9;color:#526b58}
 .head nav.nav-primary .nav-alert-count{top:0;right:calc(50% - 23px)}
