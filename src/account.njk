@@ -47,7 +47,7 @@ permalink: /account/index.html
       <button class="btn ghost" type="button" data-filter="all" aria-pressed="false">Все</button>
       <button class="btn ghost account-refresh" type="button" id="materials-refresh">Обновить список</button>
     </div>
-    <div id="materials-state" class="empty">Сначала войдите через Telegram.</div>
+    <div id="materials-state" class="empty" role="status" aria-live="polite" tabindex="-1">Сначала войдите через Telegram.</div>
     <div id="materials-list" class="cards account-materials"></div>
   </section>
 </div>
@@ -331,6 +331,12 @@ permalink: /account/index.html
     renderMaterials();
   }
 
+  async function reloadMaterialsWithStatus(message) {
+    await loadMaterials();
+    listState.textContent = message;
+    listState.focus();
+  }
+
   document.getElementById('materials-filters').addEventListener('click', event => {
     const button = event.target.closest('button[data-filter]');
     if (!button) return;
@@ -389,7 +395,7 @@ permalink: /account/index.html
             : 'Не удалось удалить фотографию.';
           throw new Error(message);
         }
-        await loadMaterials();
+        await reloadMaterialsWithStatus('Фотография удалена. Список материалов обновлён.');
       } catch (error) {
         photoDelete.disabled = false;
         photoDelete.textContent = 'Убрать фото';
@@ -421,7 +427,7 @@ permalink: /account/index.html
           : 'Не удалось отозвать материал. Попробуйте ещё раз.';
         throw new Error(message);
       }
-      await loadMaterials();
+      await reloadMaterialsWithStatus('Материал отозван и перемещён в архив.');
     } catch (error) {
       button.disabled = false;
       button.textContent = published ? 'Снять с публикации' : 'Отозвать материал';
@@ -459,8 +465,7 @@ permalink: /account/index.html
           };
           throw new Error(messages[result.error] || 'Не удалось добавить фотографию.');
         }
-        await loadMaterials();
-        window.alert('Фотография добавлена. Материал снова ожидает проверки редакции.');
+        await reloadMaterialsWithStatus('Фотография добавлена. Материал снова ожидает проверки редакции.');
       } catch (error) {
         submit.disabled = false;
         submit.textContent = 'Добавить фото и отправить на проверку';
@@ -494,8 +499,7 @@ permalink: /account/index.html
         };
         throw new Error(messages[result.error] || 'Не удалось сохранить изменения.');
       }
-      await loadMaterials();
-      window.alert('Изменения сохранены. Материал снова ожидает проверки редакции.');
+      await reloadMaterialsWithStatus('Изменения сохранены. Материал снова ожидает проверки редакции.');
     } catch (error) {
       save.disabled = false;
       save.textContent = 'Сохранить и отправить на проверку';
