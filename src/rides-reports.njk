@@ -9,7 +9,7 @@ permalink: /moderation/rides/reports/index.html
   <h1>Жалобы на поездки</h1>
   <p class="lead">Просматривайте сообщения участников о проблемных объявлениях. Решение по жалобе не меняет статус поездки автоматически.</p>
   <p><a class="btn ghost" href="/moderation/rides/">Вернуться к поездкам</a></p>
-  <div id="ride-reports-state" class="submission-notice" role="status" aria-live="polite">Загружаем жалобы…</div>
+  <div id="ride-reports-state" class="submission-notice" role="status" tabindex="-1" aria-live="polite">Загружаем жалобы…</div>
   <div id="ride-reports-list" class="moderation-list"></div>
 </div>
 <script>
@@ -49,7 +49,13 @@ permalink: /moderation/rides/reports/index.html
         body:JSON.stringify({status:button.dataset.status})
       });
       if(!response.ok)throw new Error('Не удалось сохранить решение.');
-      card.remove();state.textContent=list.children.length?'Решение сохранено.':'Очередь жалоб пуста.';
+      const cardIndex=Array.from(list.children).indexOf(card);
+      card.remove();
+      state.textContent=list.children.length?'Решение сохранено.':'Очередь жалоб пуста.';
+      if(list.children.length){
+        const nextCard=list.children[Math.min(cardIndex,list.children.length-1)];
+        nextCard?.querySelector('button[data-status]')?.focus();
+      }else state.focus();
     }catch(error){feedback.textContent=error.message;actionButtons.forEach(actionButton=>{actionButton.disabled=false;});}
   });
   load();
