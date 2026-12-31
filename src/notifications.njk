@@ -94,6 +94,7 @@ permalink: /notifications/index.html
           mark.type = 'button';
           mark.textContent = 'Прочитано';
           mark.addEventListener('click', async () => {
+            const cardIndex = Array.from(list.children).indexOf(mark.closest('.notification-card'));
             mark.disabled = true;
             try {
               const result = await fetch('/api/notifications', {
@@ -104,6 +105,10 @@ permalink: /notifications/index.html
               });
               if (!result.ok) throw new Error('Не удалось отметить уведомление прочитанным.');
               await load();
+              const nextCard = list.children[Math.min(cardIndex, list.children.length - 1)];
+              const nextAction = nextCard?.querySelector('a, button');
+              if (nextAction) nextAction.focus();
+              else state.focus();
             } catch {
               state.textContent = 'Не удалось обновить уведомление. Проверьте соединение и попробуйте ещё раз.';
               mark.disabled = false;
