@@ -399,7 +399,8 @@ permalink: /account/index.html
       } catch (error) {
         photoDelete.disabled = false;
         photoDelete.textContent = 'Убрать фото';
-        window.alert(error.message);
+        listState.textContent = error.message || 'Не удалось удалить фотографию.';
+        listState.focus();
       }
       return;
     }
@@ -431,7 +432,8 @@ permalink: /account/index.html
     } catch (error) {
       button.disabled = false;
       button.textContent = published ? 'Снять с публикации' : 'Отозвать материал';
-      window.alert(error.message);
+      listState.textContent = error.message || 'Не удалось отозвать материал.';
+      listState.focus();
     }
   });
 
@@ -469,7 +471,8 @@ permalink: /account/index.html
       } catch (error) {
         submit.disabled = false;
         submit.textContent = 'Добавить фото и отправить на проверку';
-        window.alert(error.message);
+        listState.textContent = error.message || 'Не удалось добавить фотографию.';
+        listState.focus();
       }
       return;
     }
@@ -503,7 +506,8 @@ permalink: /account/index.html
     } catch (error) {
       save.disabled = false;
       save.textContent = 'Сохранить и отправить на проверку';
-      window.alert(error.message);
+      listState.textContent = error.message || 'Не удалось сохранить изменения.';
+      listState.focus();
     }
   });
 
