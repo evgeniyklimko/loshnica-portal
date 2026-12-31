@@ -59,7 +59,7 @@
       </div>
 
       <button class="btn submission-submit" type="submit">Отправить на модерацию</button>
-      <p id="submission-status" class="submission-status" role="status" aria-live="polite">После отправки материал появится в редакционной очереди. Публичным он станет только после ручной публикации.</p>
+      <p id="submission-status" class="submission-status" role="status" aria-live="polite" tabindex="-1">После отправки материал появится в редакционной очереди. Публичным он станет только после ручной публикации.</p>
     </form>
 
     <aside class="submission-side">
@@ -167,10 +167,16 @@
     clearPreview();
     selectedFiles = [];
     const files = Array.from(filesInput.files || []);
+    if (!files.length) {
+      status.textContent = 'Выберите от одной до пяти фотографий.';
+      status.focus();
+      return;
+    }
     if (files.length > maxFiles || files.some(file => file.size > maxBytes)) {
       filesInput.value = '';
       status.textContent = 'Допускается от 1 до 5 фотографий, каждая до 8 МБ.';
       status.classList.add('is-warning');
+      status.focus();
       return;
     }
 
@@ -198,6 +204,7 @@
         preview.append(item);
       });
       status.textContent = 'Подготовлено фотографий: ' + selectedFiles.length + '. Геометки и EXIF будут удалены на сервере.';
+      status.focus();
     } catch (error) {
       if (selectionVersion !== fileSelectionVersion) return;
       selectedFiles = [];
@@ -205,6 +212,7 @@
       clearPreview();
       status.textContent = error.message || 'Не удалось подготовить фотографии.';
       status.classList.add('is-warning');
+      status.focus();
     }
   });
 
@@ -264,9 +272,11 @@
       clearPreview();
       if (window.turnstile) window.turnstile.reset();
       status.textContent = 'Готово! Материал отправлен на модерацию. Он появится на сайте только после ручной публикации редактором.';
+      status.focus();
     } catch (error) {
       status.textContent = error.message || 'Не удалось отправить материал.';
       status.classList.add('is-warning');
+      status.focus();
       if (window.turnstile) window.turnstile.reset();
     } finally {
       submitButton.disabled = false;
