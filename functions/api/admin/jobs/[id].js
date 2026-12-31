@@ -92,13 +92,16 @@ export async function onRequestPatch({ request, env, params }) {
     }
     fields.push("updated_at = ?");
     values.push(now);
-    values.push(params.id);
+    values.push(params.id, existing.status);
 
     const action = status || "edited";
     const statements = [
       env.DB.prepare(
-        "UPDATE submissions SET " + fields.join(", ") + " WHERE id = ? AND category = 'Работа или услуга'"
+        "UPDATE submissions SET " + fields.join(", ") + " WHERE id = ? AND category = 'Работа или услуга' AND status = ?"
       ).bind(...values),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      ),
       env.DB.prepare(
         "INSERT INTO moderation_events (id, submission_id, actor_kind, actor_id, action, note) " +
         "VALUES (?, ?, 'admin', ?, ?, ?)"
@@ -131,7 +134,10 @@ export async function onRequestPatch({ request, env, params }) {
 
     await env.DB.batch(statements);
     return json({ ok: true, id: params.id, status: status || existing.status, updated: fields.length > 1 });
-  } catch {
+  } catch (error) {
+    if (String(error?.message || "").toLowerCase().includes("integer overflow")) {
+      return json({ error: "invalid_status_transition" }, 409);
+    }
     return json({ error: "job_update_failed" }, 503);
   }
 }
