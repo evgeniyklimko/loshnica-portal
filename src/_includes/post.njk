@@ -3,7 +3,7 @@ layout: layout.njk
 ---
 <article class="wrap article article-page" aria-labelledby="article-title">
   <nav class="article-breadcrumbs" aria-label="Навигация по материалам">
-    <a href="/news/">Новости и материалы</a>
+    {% if category == "История" %}<a href="/history/">История Лошницы</a>{% else %}<a href="/news/">Новости и материалы</a>{% endif %}
     <span aria-hidden="true">/</span>
     <span aria-current="page">{{ category or "Материал" }}</span>
   </nav>
@@ -11,7 +11,7 @@ layout: layout.njk
   <header class="article-header">
     <p class="article-meta">
       <span class="article-category">{{ category or "МАТЕРИАЛ" }}</span>
-      <time datetime="{{ page.date | date('yyyy-MM-dd', 'Europe/Minsk') }}">{{ page.date | date("dd.LL.yyyy", "Europe/Minsk") }}</time>
+      <time datetime="{{ event_date_iso or page.date | date('yyyy-MM-dd', 'Europe/Minsk') }}">{{ event_date or (page.date | date("dd.LL.yyyy", "Europe/Minsk")) }}</time>
     </p>
     <h1 id="article-title">{{ title }}</h1>
     {% if description %}<p class="lead article-deck">{{ description }}</p>{% endif %}
@@ -20,6 +20,7 @@ layout: layout.njk
   {% if image %}
   <figure class="article-cover">
     <img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}" fetchpriority="high">
+    {% if image_credit %}<figcaption class="article-image-credit">{{ image_credit }}</figcaption>{% endif %}
   </figure>
   {% endif %}
 
@@ -27,8 +28,10 @@ layout: layout.njk
     <div class="prose">{{ content | safe }}</div>
   </div>
 
+  {% if source_url %}<aside class="article-source"><span class="article-section-kicker">ИСТОЧНИК</span><a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">{{ source or "Открыть источник" }} <span aria-hidden="true">↗</span></a></aside>{% endif %}
+
   <div class="article-end">
-    <a class="article-back-link" href="/news/"><span aria-hidden="true">←</span> Все материалы</a>
+    <a class="article-back-link" href="{% if category == "История" %}/history/{% else %}/news/{% endif %}"><span aria-hidden="true">←</span> {% if category == "История" %}К исторической ленте{% else %}Все материалы{% endif %}</a>
   </div>
 
   <section class="comments-section" id="comments" data-post-path="{{ page.url }}">

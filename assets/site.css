@@ -7407,3 +7407,16 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
   .jobs-page .community-card.resident-listing,
   .announcements-page .community-card.resident-listing{transition:none!important}
 }
+
+/* Historical editorial cards and article credits */
+.history-entry-card{position:relative;overflow:hidden}
+.history-entry-cover{display:block;width:100%;margin:12px 0 14px;overflow:hidden;border-radius:14px;aspect-ratio:16/7;background:#e8eef5}
+.history-entry-cover img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.history-entry:hover .history-entry-cover img{transform:scale(1.025)}
+.history-entry-date{font-variant-numeric:tabular-nums}
+.article-image-credit{margin:10px 0 0;color:#64748b;font-size:.82rem;line-height:1.5}
+.article-source{max-width:760px;margin:34px auto 0;padding:18px 20px;border:1px solid #e4eaf1;border-radius:18px;background:#f5f8fc;display:grid;gap:8px}
+.article-source a{color:#2457c5;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.article-source a:hover{text-decoration:underline}
+@media(max-width:680px){.history-entry-cover{aspect-ratio:16/9;margin:10px 0 12px}.article-source{margin-top:24px;padding:16px}}
+@media(prefers-reduced-motion:reduce){.history-entry-cover img{transition:none!important}}
