@@ -8,7 +8,7 @@ permalink: /moderator/index.html
   <p class="eyebrow">СООБЩЕСТВО ЛОШНИЦЫ</p>
   <h1>Модерация материалов</h1>
   <p class="lead">Здесь можно помочь редакции: просматривать материалы других участников, публиковать подходящие, отклонять неподходящие и скрывать устаревшие публикации. Свои материалы модерировать нельзя.</p>
-  <div id="community-moderator-state" class="submission-notice" role="status" aria-live="polite">Проверяем полномочия…</div>
+  <div id="community-moderator-state" class="submission-notice" role="status" tabindex="-1" aria-live="polite">Проверяем полномочия…</div>
   <div id="community-moderator-list" class="moderation-list"></div>
   <p class="section"><a class="btn ghost" href="/moderator/rides/">Модерация поездок</a></p>
   <p class="section"><a class="btn ghost" href="/account/">В личный кабинет</a></p>
@@ -140,8 +140,15 @@ permalink: /moderator/index.html
       if (!response.ok) throw new Error(result.error === 'cannot_moderate_own_material'
         ? 'Нельзя модерировать собственный материал.'
         : 'Не удалось сохранить решение (' + response.status + ').');
+      const cardIndex = Array.from(list.children).indexOf(card);
       card.remove();
-      if (!list.children.length) state.textContent = 'Спасибо за помощь! Сейчас очередь пуста.';
+      if (!list.children.length) {
+        state.textContent = 'Спасибо за помощь! Сейчас очередь пуста.';
+        state.focus();
+      } else {
+        const nextCard = list.children[Math.min(cardIndex, list.children.length - 1)];
+        nextCard?.querySelector('button[data-action]')?.focus();
+      }
     } catch (error) {
       feedback.textContent = error.message;
       actionButtons.forEach(actionButton => { actionButton.disabled = false; });
