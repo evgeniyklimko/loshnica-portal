@@ -1,19 +1,54 @@
 ---
 layout: layout.njk
 ---
-<article class="wrap article"><p class="eyebrow">{{ category or "МАТЕРИАЛ" }} · {{ page.date | date("dd.LL.yyyy", "Europe/Minsk") }}</p><h1>{{ title }}</h1>{% if description %}<p class="lead">{{ description }}</p>{% endif %}{% if image %}<img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}">{% endif %}<div class="prose">{{ content | safe }}</div><p><a href="/news/">← Все материалы</a></p><section class="comments-section" id="comments" data-post-path="{{ page.url }}">
-  <h2>Комментарии</h2>
-  <p class="field-hint">Комментарии появляются после проверки редакцией.</p>
-  <div id="comments-state" class="submission-notice" role="status" aria-live="polite">Загружаем комментарии…</div>
-  <div id="comments-list" class="comments-list"></div>
-  <div id="comments-account" class="field-hint"></div>
-  <form id="comment-form" class="comment-form" hidden>
-    <label class="field-label" for="comment-body">Ваш комментарий</label>
-    <textarea id="comment-body" name="body" rows="3" maxlength="1000" minlength="2" placeholder="Напишите по теме публикации…" required></textarea>
-    <button class="btn" type="submit">Отправить комментарий</button>
-    <p class="field-hint">Не более трёх комментариев в час. Текст до 1 000 символов.</p>
-  </form>
-</section>
+<article class="wrap article article-page" aria-labelledby="article-title">
+  <nav class="article-breadcrumbs" aria-label="Навигация по материалам">
+    <a href="/news/">Новости и материалы</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ category or "Материал" }}</span>
+  </nav>
+
+  <header class="article-header">
+    <p class="article-meta">
+      <span class="article-category">{{ category or "МАТЕРИАЛ" }}</span>
+      <time datetime="{{ page.date | date('yyyy-MM-dd', 'Europe/Minsk') }}">{{ page.date | date("dd.LL.yyyy", "Europe/Minsk") }}</time>
+    </p>
+    <h1 id="article-title">{{ title }}</h1>
+    {% if description %}<p class="lead article-deck">{{ description }}</p>{% endif %}
+  </header>
+
+  {% if image %}
+  <figure class="article-cover">
+    <img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}" fetchpriority="high">
+  </figure>
+  {% endif %}
+
+  <div class="article-body">
+    <div class="prose">{{ content | safe }}</div>
+  </div>
+
+  <div class="article-end">
+    <a class="article-back-link" href="/news/"><span aria-hidden="true">←</span> Все материалы</a>
+  </div>
+
+  <section class="comments-section" id="comments" data-post-path="{{ page.url }}">
+    <div class="comments-heading">
+      <div>
+        <p class="article-section-kicker">ОБСУЖДЕНИЕ</p>
+        <h2>Комментарии</h2>
+      </div>
+      <p class="field-hint">Комментарии появляются после проверки редакцией.</p>
+    </div>
+    <div id="comments-state" class="submission-notice" role="status" aria-live="polite">Загружаем комментарии…</div>
+    <div id="comments-list" class="comments-list"></div>
+    <div id="comments-account" class="field-hint"></div>
+    <form id="comment-form" class="comment-form" hidden>
+      <label class="field-label" for="comment-body">Ваш комментарий</label>
+      <textarea id="comment-body" name="body" rows="3" maxlength="1000" minlength="2" placeholder="Напишите по теме публикации…" required></textarea>
+      <button class="btn" type="submit">Отправить комментарий</button>
+      <p class="field-hint">Не более трёх комментариев в час. Текст до 1 000 символов.</p>
+    </form>
+  </section>
 <script>
 (() => {
   const section = document.getElementById('comments');
