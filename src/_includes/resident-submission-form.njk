@@ -86,6 +86,7 @@
   const maxFiles = 5, maxBytes = 8 * 1024 * 1024;
   let accountUser = null;
   let selectedFiles = [];
+  let fileSelectionVersion = 0;
   let objectUrls = [];
 
   async function loadAccount() {
@@ -162,6 +163,7 @@
   }
 
   filesInput.addEventListener('change', async () => {
+    const selectionVersion = ++fileSelectionVersion;
     clearPreview();
     selectedFiles = [];
     const files = Array.from(filesInput.files || []);
@@ -181,6 +183,7 @@
         if (['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return file;
         throw new Error('Поддерживаются JPEG, PNG, WebP и HEIC (с преобразованием в JPEG).');
       }));
+      if (selectionVersion !== fileSelectionVersion) return;
       if (selectedFiles.some(file => file.size > maxBytes)) throw new Error('После преобразования фото превышает 8 МБ.');
       selectedFiles.forEach(file => {
         const url = URL.createObjectURL(file);
@@ -196,6 +199,7 @@
       });
       status.textContent = 'Подготовлено фотографий: ' + selectedFiles.length + '. Геометки и EXIF будут удалены на сервере.';
     } catch (error) {
+      if (selectionVersion !== fileSelectionVersion) return;
       selectedFiles = [];
       filesInput.value = '';
       clearPreview();
