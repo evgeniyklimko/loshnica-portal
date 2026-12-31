@@ -28,7 +28,7 @@ layout: layout.njk
     <div class="prose">{{ content | safe }}</div>
   </div>
 
-  {% if source_url %}<aside class="article-source"><span class="article-section-kicker">ИСТОЧНИК</span><a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">{{ source or "Открыть источник" }} <span aria-hidden="true">↗</span></a></aside>{% endif %}
+  {% if source or source_url %}<aside class="article-source"><span class="article-section-kicker">ИСТОЧНИК</span>{% if source_url %}<a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">{{ source or "Открыть источник" }} <span aria-hidden="true">↗</span></a>{% else %}<span>{{ source }}</span>{% endif %}</aside>{% endif %}
 
   <div class="article-end">
     <a class="article-back-link" href="{% if category == "История" %}/history/{% else %}/news/{% endif %}"><span aria-hidden="true">←</span> {% if category == "История" %}К исторической ленте{% else %}Все материалы{% endif %}</a>
