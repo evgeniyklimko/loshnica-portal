@@ -83,10 +83,14 @@ permalink: /directory/index.html
           <div class="directory-detail directory-phone-detail">
             <span aria-hidden="true">☎</span>
             <div class="directory-phone-list" role="group" aria-label="Телефоны">
-              {% for phone in item.data.phone | split(",") %}
+              {% if item.data.phones %}
+              {% for phone in item.data.phones %}
               {% set cleanPhone = phone | trim %}
               <a href="tel:{{ cleanPhone | replace(' ', '') }}" aria-label="Позвонить: {{ cleanPhone }}">{{ cleanPhone }}</a>
               {% endfor %}
+              {% else %}
+              <a href="tel:{{ item.data.phone | replace(' ', '') }}" aria-label="Позвонить: {{ item.data.phone }}">{{ item.data.phone }}</a>
+              {% endif %}
             </div>
           </div>
           {% endif %}
