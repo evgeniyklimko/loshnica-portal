@@ -8853,3 +8853,21 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 .history-timeline.is-gallery .history-entry-visual.history-visual-vector{
   background:linear-gradient(145deg,#F1F4F1 0%,#E8EEF0 52%,#F5F1E8 100%);
 }
+
+
+/* Editorial photo cards for resident stories: magazine discovery without changing the feed. */
+.people-story-image{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:220px;
+  aspect-ratio:16/10;
+  object-fit:cover;
+  border:1px solid #E5EAF1;
+  border-radius:13px;
+  background:#F1F5F9;
+}
+.people-story-card .people-story-image + .people-story-date{margin-top:1px}
+@media(max-width:680px){
+  .people-story-image{max-height:240px;aspect-ratio:16/9}
+}
