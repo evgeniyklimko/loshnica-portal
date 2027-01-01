@@ -8138,3 +8138,159 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
   .services-category-card{transition:none!important}
   .services-category-card:hover{transform:none}
 }
+
+
+/* Directory finish: make local contacts easier to scan and act on. */
+.directory-browser-heading{align-items:flex-end}
+.directory-result-count{
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.directory-tools{
+  align-items:start;
+  padding:18px;
+  border:1px solid #E5EBF3;
+  border-radius:18px;
+  background:#F8FAFD;
+}
+.directory-search>span:first-child,
+.directory-filter-label{
+  color:#526174;
+  font-size:.78rem;
+  font-weight:800;
+  letter-spacing:.025em;
+}
+.directory-search-field{
+  min-height:50px;
+  border-radius:13px;
+}
+.directory-search-field input{min-height:46px}
+.directory-filters{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:7px;
+}
+.directory-filter{
+  min-height:36px;
+  padding:7px 12px;
+  border-radius:999px;
+  font-size:.78rem;
+  font-weight:750;
+}
+.directory-grid{gap:17px}
+.directory-card{
+  position:relative;
+  overflow:hidden;
+  min-height:235px;
+  padding:20px;
+  border-color:#E2E9F1;
+  background:#FFFFFF;
+  box-shadow:0 6px 20px rgba(20,39,66,.045);
+}
+.directory-card:before{
+  position:absolute;
+  top:0;
+  right:0;
+  left:0;
+  height:3px;
+  background:linear-gradient(90deg,#2457C5 0%,#82A8DF 72%,#E56D50 100%);
+  content:"";
+}
+.directory-card-symbol{
+  border:1px solid #DCE7F4;
+  background:#F1F6FC;
+}
+.directory-card-symbol img{opacity:.82}
+.directory-card-category{
+  padding:5px 9px;
+  border:1px solid #E0EAF7;
+  border-radius:999px;
+  background:#F2F6FC;
+  color:#315B91;
+  font-size:.7rem;
+  font-weight:800;
+}
+.directory-demo-tag{
+  padding:5px 8px;
+  border:1px solid #F3D7CC;
+  border-radius:999px;
+  background:#FFF5F1;
+  color:#A94D36;
+  font-size:.68rem;
+  font-weight:800;
+}
+.directory-card h3{
+  color:#1B3555;
+  font-size:1.12rem;
+  letter-spacing:-.02em;
+}
+.directory-card-description{
+  color:#5F6F83;
+  line-height:1.6;
+}
+.directory-card-details{
+  gap:10px;
+  padding-top:14px;
+  border-color:#E8EDF3;
+}
+.directory-detail>span{
+  display:grid;
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  place-items:center;
+  border-radius:8px;
+  background:#F1F6FC;
+  color:#315B91;
+}
+.directory-detail a{
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+}
+.directory-detail a:hover{color:#173F91}
+.directory-card-no-contact{
+  margin-top:auto;
+  padding-top:12px;
+  border-top:1px solid #E8EDF3;
+  font-size:.82rem;
+}
+.directory-no-results{
+  margin:16px 0 0;
+  padding:24px;
+  border:1px dashed #C9D7E8;
+  border-radius:16px;
+  background:#F8FAFD;
+  color:#526174;
+  text-align:center;
+}
+.directory-empty{
+  border:1px solid #E2E9F1;
+  border-radius:22px;
+  background:linear-gradient(145deg,#FFFFFF,#F5F8FC);
+}
+@media(hover:hover) and (pointer:fine){
+  .directory-card:hover{
+    border-color:#B8CBE3;
+    box-shadow:0 13px 28px rgba(20,39,66,.085);
+  }
+}
+@media(max-width:680px){
+  .directory-tools{padding:14px;border-radius:16px}
+  .directory-filters{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 2px 9px;
+    scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  .directory-filter{flex:0 0 auto;scroll-snap-align:start}
+  .directory-card{min-height:0;padding:18px}
+  .directory-no-results{padding:20px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .directory-card{transition:none!important}
+  .directory-card:hover{transform:none}
+}
