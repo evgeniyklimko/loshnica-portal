@@ -9090,3 +9090,44 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 @media(max-width:680px){
   .jobs-page .job-card-detail{min-height:32px}
 }
+
+
+/* Local directory: make every published phone number a separate tap target. */
+.directory-phone-detail{align-items:flex-start}
+.directory-phone-list{display:flex;min-width:0;flex-wrap:wrap;gap:7px 12px}
+.directory-phone-list a{
+  display:inline-flex;
+  min-height:36px;
+  align-items:center;
+  padding:5px 10px;
+  border:1px solid #DCE7F4;
+  border-radius:10px;
+  background:#F5F8FD;
+  color:#2457C5;
+  font-size:.84rem;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+  text-decoration:none;
+  text-underline-offset:3px;
+}
+.directory-phone-list a:hover{
+  border-color:#AFC5E2;
+  background:#EDF4FF;
+  color:#173F91;
+  text-decoration:underline;
+}
+.directory-phone-list a:focus-visible{
+  outline:3px solid rgba(36,87,197,.25);
+  outline-offset:2px;
+}
+.directory-card-symbol{
+  display:grid;
+  place-items:center;
+  color:#315B91;
+  font-size:1.15rem;
+  font-weight:900;
+}
+@media(max-width:420px){
+  .directory-phone-list{gap:6px}
+  .directory-phone-list a{min-height:40px;padding:6px 9px;font-size:.8rem}
+}
