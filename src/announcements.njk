@@ -30,14 +30,16 @@ permalink: /announcements/index.html
     <p class="field-hint">Вещи, мебель, книги, одежда и другие полезные предметы, которыми жители готовы поделиться без оплаты. Условия передачи автор указывает в описании.</p>
     <label class="listing-search-label" for="free-giveaways-search">Найти по названию, описанию или месту</label>
     <input class="listing-search" id="free-giveaways-search" type="search" placeholder="Например, стул, книги, самовывоз" autocomplete="off">
-    <div class="community-feed" id="free-giveaways-feed" aria-live="polite"><p class="empty">Загружаем предложения…</p></div>
+    <p id="free-giveaways-status" class="field-hint" role="status" aria-live="polite" aria-atomic="true">Загружаем предложения…</p>
+    <div class="community-feed" id="free-giveaways-feed" aria-busy="true"><p class="empty">Загружаем предложения…</p></div>
   </section>
   <section class="listing-section" aria-labelledby="resident-announcements-title">
     <h2 id="resident-announcements-title">Объявления жителей</h2>
     <p class="field-hint">Публикуются только материалы, прошедшие модерацию. Контакт, указанный автором только для редакции, здесь не показывается.</p>
     <label class="listing-search-label" for="resident-announcements-search">Найти по названию, тексту или месту</label>
     <input class="listing-search" id="resident-announcements-search" type="search" placeholder="Что ищем?" autocomplete="off">
-    <div class="community-feed" id="resident-announcements-feed" aria-live="polite"><p class="empty">Загружаем объявления жителей…</p></div>
+    <p id="resident-announcements-status" class="field-hint" role="status" aria-live="polite" aria-atomic="true">Загружаем объявления жителей…</p>
+    <div class="community-feed" id="resident-announcements-feed" aria-busy="true"><p class="empty">Загружаем объявления жителей…</p></div>
   </section>
   <div class="section announcement-actions"><a class="btn" href="/community/?category=Объявление#submit-form">Разместить объявление</a><a class="btn btn-secondary" href="/community/?category=Отдам%20бесплатно#submit-form">Отдать вещь бесплатно</a></div>
 </div>
@@ -45,6 +47,7 @@ permalink: /announcements/index.html
 (() => {
   const feed = document.getElementById("free-giveaways-feed");
   const search = document.getElementById("free-giveaways-search");
+  const status = document.getElementById("free-giveaways-status");
   const emptyText = "Пока никто ничего не отдаёт бесплатно. Будьте первым, кто поделится полезной вещью!";
   const formatDate = value => {
     if (!value) return "";
@@ -90,6 +93,7 @@ permalink: /announcements/index.html
     }
     const empty = document.getElementById("free-giveaways-feed-empty");
     if (empty) empty.hidden = visible !== 0;
+    status.textContent = visible ? "Показано предложений: " + visible : (query ? "По вашему запросу ничего не найдено." : emptyText);
   }
   async function load() {
     try {
@@ -97,7 +101,7 @@ permalink: /announcements/index.html
       if (!response.ok) throw new Error("Пока не удалось загрузить объявления.");
       const data = await response.json();
       const items = data.items || [];
-      if (!items.length) { feed.replaceChildren(make("p", "empty", emptyText)); return; }
+      if (!items.length) { feed.replaceChildren(make("p", "empty", emptyText)); status.textContent = emptyText; feed.setAttribute("aria-busy", "false"); return; }
       const fragment = document.createDocumentFragment();
       for (const item of items) {
         const card = make("article", "community-card resident-listing");
@@ -124,13 +128,17 @@ permalink: /announcements/index.html
         cards.push(card);
       }
       feed.replaceChildren(fragment);
+      feed.setAttribute("aria-busy", "false");
       const empty = make("p", "empty", "По вашему запросу ничего не найдено.");
       empty.id = "free-giveaways-feed-empty";
       empty.hidden = true;
       feed.append(empty);
       applySearch();
     } catch (error) {
-      feed.replaceChildren(make("p", "empty", error.message || "Публикации временно недоступны."));
+      const message = error.message || "Публикации временно недоступны.";
+      feed.replaceChildren(make("p", "empty", message));
+      status.textContent = message;
+      feed.setAttribute("aria-busy", "false");
     }
   }
   search.addEventListener("input", applySearch);
@@ -141,6 +149,7 @@ permalink: /announcements/index.html
 (() => {
   const feed = document.getElementById("resident-announcements-feed");
   const search = document.getElementById("resident-announcements-search");
+  const status = document.getElementById("resident-announcements-status");
   const emptyText = "Пока нет опубликованных объявлений жителей.";
   const formatDate = value => {
     if (!value) return "";
@@ -186,6 +195,7 @@ permalink: /announcements/index.html
     }
     const empty = document.getElementById("resident-announcements-feed-empty");
     if (empty) empty.hidden = visible !== 0;
+    status.textContent = visible ? "Показано объявлений: " + visible : (query ? "По вашему запросу ничего не найдено." : emptyText);
   }
   async function load() {
     try {
