@@ -5627,3 +5627,5 @@ html,body{background:#F5F6F8!important;color:#1E293B!important}
 @media(prefers-reduced-motion:reduce){
  .history-entry-card,.history-era-button,.history-utility-button{transition:none!important}
 }
+
+.article-history-visual{margin:24px 0}.article-history-visual img{display:block;width:100%;height:auto;border-radius:16px}.article-history-visual figcaption{margin-top:8px;color:var(--muted);font-size:.8rem}.history-visual-archival-bw img{filter:grayscale(1) contrast(1.04)}.history-visual-archival-color img{filter:saturate(.82) sepia(.08)}.history-image-pending{padding:18px;border:1px dashed #D8CBB7;border-radius:14px;background:#F8F1E5;color:#625442;font-size:.9rem}
