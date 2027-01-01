@@ -7581,3 +7581,60 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 @media(prefers-reduced-motion:reduce){
   .portal-footer a{transition:none!important}
 }
+
+
+/* Porto-inspired article reading experience and community discussion. */
+.article-page{padding-bottom:clamp(34px,5vw,64px)}
+.article-breadcrumbs{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 0;color:#64748B}
+.article-breadcrumbs a{color:#2457C5;font-weight:750;text-decoration:none}
+.article-breadcrumbs a:hover{text-decoration:underline;text-underline-offset:4px}
+.article-header{padding:clamp(18px,3vw,30px) 0 8px}
+.article-meta time{font-variant-numeric:tabular-nums}
+.article-category{letter-spacing:.055em}
+.article-cover{overflow:hidden;border:1px solid #E4EAF1;border-radius:24px;background:#FFFFFF;box-shadow:0 12px 34px rgba(23,38,59,.08)}
+.article-cover .article-image{border-radius:0}
+.article-image-credit{padding:0 14px 12px;color:#64748B;font-size:.78rem;line-height:1.5}
+.article-body .prose a{color:#2457C5;text-decoration-thickness:1px;text-underline-offset:3px}
+.article-body .prose a:hover{color:#173F91}
+.article-body .prose ul,.article-body .prose ol{padding-left:1.35em}
+.article-body .prose li{margin:.45em 0;padding-left:.2em}
+.article-body .prose img{display:block;max-width:100%;height:auto;margin:1.5em auto;border-radius:16px}
+.article-body .prose hr{margin:2.2em 0;border:0;border-top:1px solid #E4EAF1}
+.article-source{display:grid;gap:9px;margin:32px auto 0;padding:18px 20px;border:1px solid #E4EAF1;border-left:4px solid #E56D50;border-radius:0 16px 16px 0;background:#F5F7FA}
+.article-section-kicker{margin:0;color:#64748B;font-size:.7rem;font-weight:900;letter-spacing:.13em}
+.article-source a{width:fit-content;color:#2457C5;font-weight:800;text-decoration:none;overflow-wrap:anywhere}
+.article-source a:hover{text-decoration:underline;text-underline-offset:4px}
+.article-end{max-width:760px;margin:24px auto 0}
+.article-back-link{display:inline-flex;min-height:44px;align-items:center;gap:9px;padding:8px 14px;border:1px solid #D8E2EF;border-radius:999px;background:#FFFFFF;color:#2457C5;font-weight:800;text-decoration:none}
+.article-back-link:hover{background:#EFF6FF;border-color:#B8CEF0}
+.comments-section{max-width:900px;margin:42px auto 0;padding:clamp(18px,3vw,28px);border:1px solid #E4EAF1;border-radius:22px;background:#FFFFFF;box-shadow:0 8px 28px rgba(23,38,59,.045)}
+.comments-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding-bottom:16px;border-bottom:1px solid #EAF0F6}
+.comments-heading h2{margin:5px 0 0;color:#17263B;font-size:clamp(1.45rem,3vw,1.9rem);letter-spacing:-.035em}
+.comments-heading .field-hint{max-width:34ch;margin:0;color:#64748B;line-height:1.55}
+.comments-section .submission-notice{margin:16px 0;padding:12px 14px;border-radius:12px;background:#F5F7FA;color:#475569}
+.comments-list{gap:10px;margin:16px 0}
+.comment-card{padding:16px 18px;border:1px solid #E4EAF1;border-radius:15px;background:#F8FAFC}
+.comment-meta{font-size:.78rem;font-weight:750;line-height:1.5}
+.comment-body{color:#26364A;line-height:1.7}
+.comment-form{padding-top:16px;border-top:1px solid #EAF0F6}
+.comment-form textarea{min-height:112px;border-color:#CBD5E1;border-radius:14px;background:#FFFFFF;line-height:1.55}
+.comment-form textarea:focus-visible{outline:3px solid rgba(36,87,197,.2);border-color:#2457C5}
+.comment-form button{min-height:44px;padding:10px 18px;border-radius:999px}
+.comment-form button:disabled{opacity:.6;cursor:wait}
+.article-page a:focus-visible,.comments-section button:focus-visible,.comments-section textarea:focus-visible{outline:3px solid #2457C5;outline-offset:3px}
+@media(max-width:680px){
+  .article-breadcrumbs{font-size:.78rem;margin-bottom:12px}
+  .article-header{padding-top:12px}
+  .article-cover{margin:0 -4px 24px;border-radius:17px}
+  .article-cover .article-image{aspect-ratio:4/3;max-height:390px}
+  .article-image-credit{font-size:.72rem}
+  .article-source{margin-top:24px;padding:15px}
+  .article-end{margin-top:20px}
+  .comments-section{margin:28px -2px 0;padding:17px;border-radius:18px}
+  .comments-heading{display:block}
+  .comments-heading .field-hint{margin-top:8px}
+  .comment-card{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .article-page a,.comments-section button{scroll-behavior:auto;transition:none!important}
+}
