@@ -6,7 +6,7 @@ year: 1563
 event_date: "1563 год"
 event_date_iso: "1563"
 description: "В краеведческой летописи именно 1563 год обозначен как первое известное письменное упоминание Лошницы."
-image: "https://upload.wikimedia.org/wikipedia/commons/3/3b/Horadnia._%D0%93%D0%BE%D1%80%D0%B0%D0%B4%D0%BD%D1%8F_%281567%29.jpg"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Horadnia._%D0%93%D0%BE%D1%80%D0%B0%D0%B4%D0%BD%D1%8F_%281567%29.jpg/1280px-Horadnia._%D0%93%D0%BE%D1%80%D0%B0%D0%B4%D0%BD%D1%8F_%281567%29.jpg"
 visual_type: "period-artwork"
 image_alt: "Гравюра Гродно 1567 года, историческая визуальная параллель эпохи; изображена Гродно, не Лошница."
 image_credit: "М. Цюндт, гравюра «Гродно», 1567; Public Domain, Wikimedia Commons. Это не изображение Лошницы."
