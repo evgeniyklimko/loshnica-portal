@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, originHelper, authStart, authCallback, directoryPage, hospitalDirectoryEntry] = await Promise.all([
+const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, originHelper, authStart, authCallback, directoryPage, hospitalDirectoryEntry, committeeDirectoryEntry, kindergartenDirectoryEntry, triTsenyDirectoryEntry, feedMillDirectoryEntry] = await Promise.all([
   read("../src/services.njk"),
   read("../functions/api/services.js"),
   read("../functions/api/admin/services.js"),
@@ -14,7 +14,11 @@ const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, 
   read("../functions/api/auth/telegram/start.js"),
   read("../functions/api/auth/telegram/callback.js"),
   read("../src/directory.njk"),
-  read("../src/directory/loshnitsa-hospital.md")
+  read("../src/directory/loshnitsa-hospital.md"),
+  read("../src/directory/loshnitsa-rural-executive-committee.md"),
+  read("../src/directory/loshnitsa-kindergarten.md"),
+  read("../src/directory/loshnitsa-tri-tseny.md"),
+  read("../src/directory/loshnitsa-feed-mill.md")
 ]);
 
 const categories = [
@@ -53,6 +57,15 @@ assert.ok(directoryPage.includes('role="group" aria-label="Телефоны"'), 
 assert.ok(directoryPage.includes('query.replace(/\\D/g, "")') && directoryPage.includes('cardDigits.includes(queryDigits)'), "The directory search must find phone numbers regardless of spaces and punctuation.");
 for (const phone of ["+375 17 772-53-13", "+375 17 772-57-39", "+375 17 772-52-16", "+375 17 772-52-35"]) {
   assert.ok(hospitalDirectoryEntry.includes(phone), "The hospital directory entry is missing a phone number: " + phone);
+}
+
+for (const phone of ["+375 17 772-52-17", "+375 17 772-53-17", "+375 17 772-56-16", "+375 17 772-58-34"]) {
+  assert.ok(committeeDirectoryEntry.includes(phone), "The rural executive committee entry is missing a contact: " + phone);
+}
+assert.ok(kindergartenDirectoryEntry.includes("+375 17 772-56-54"), "The kindergarten directory entry must include its published contact.");
+assert.ok(triTsenyDirectoryEntry.includes("+375 29 340-14-48"), "The Tri Tseny directory entry must include the number from the official chain listing.");
+for (const phone of ["+375 17 772-52-83", "+375 17 772-56-66", "+375 17 772-69-90"]) {
+  assert.ok(feedMillDirectoryEntry.includes(phone), "The feed mill directory entry is missing a published contact: " + phone);
 }
 assert.match(moderation, /Услуги мастеров: очередь модерации/);
 assert.match(moderation, /fetch\('\/api\/admin\/services'/);
