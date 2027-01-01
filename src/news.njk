@@ -3,6 +3,8 @@ layout: layout.njk
 title: Новости
 permalink: /news/index.html
 ---
+{% set newsItems = collections.newsPosts %}
+{% set featuredNews = newsItems[0] %}
 <div class="wrap page news-page">
   <section class="news-hero">
     <div class="news-hero-copy">
@@ -11,4 +13,43 @@ permalink: /news/index.html
       <p class="lead">То, что происходит рядом и важно местным жителям.</p>
     </div>
     <div class="news-hero-art" aria-hidden="true"><img src="/assets/news-illustration.svg" alt=""></div>
-  </section>{% set newsItems = collections.newsPosts %}{% if newsItems.length %}<div class="cards">{% for post in newsItems %}<a class="card" href="{{ post.url }}">{% if post.data.image %}<img class="card-image" src="{{ post.data.image }}" alt="{{ post.data.image_alt or post.data.title }}" width="800" height="500" loading="lazy" decoding="async">{% endif %}<div class="card-content"><small>{{ post.date | date("dd.LL.yyyy", "Europe/Minsk") }} · {{ post.data.category or "Материал" }}</small><b>{{ post.data.title }}</b><p>{{ post.data.description }}</p></div></a>{% endfor %}</div>{% else %}<div class="empty">Пока нет новостей. Истории и материалы других разделов доступны в соответствующих разделах сайта.</div>{% endif %}</div>
+  </section>
+  {% if featuredNews %}
+  <a class="news-featured-card" href="{{ featuredNews.url }}" aria-label="Главный материал: {{ featuredNews.data.title }}">
+    {% if featuredNews.data.image %}
+      <img class="news-featured-image" src="{{ featuredNews.data.image }}" alt="{{ featuredNews.data.image_alt or featuredNews.data.title }}" width="1200" height="750" fetchpriority="high" decoding="async">
+    {% else %}
+      <span class="news-featured-image news-featured-placeholder" aria-hidden="true">Л</span>
+    {% endif %}
+    <span class="news-featured-copy">
+      <small>ГЛАВНЫЙ МАТЕРИАЛ · {{ featuredNews.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small>
+      <strong>{{ featuredNews.data.title }}</strong>
+      {% if featuredNews.data.description %}<span class="news-featured-description">{{ featuredNews.data.description }}</span>{% endif %}
+      <span class="news-featured-link">Читать материал <span aria-hidden="true">↗</span></span>
+    </span>
+  </a>
+  {% endif %}
+  {% set remainingNews = newsItems.slice(1) %}
+  {% if remainingNews.length %}
+  <div class="news-list-heading">
+    <h2>Другие новости</h2>
+    <span>{{ remainingNews.length }} материалов</span>
+  </div>
+  <div class="cards">
+    {% for post in remainingNews %}
+    <a class="card" href="{{ post.url }}">
+      {% if post.data.image %}<img class="card-image" src="{{ post.data.image }}" alt="{{ post.data.image_alt or post.data.title }}" width="800" height="500" loading="lazy" decoding="async">{% endif %}
+      <div class="card-content">
+        <small>{{ post.date | date("dd.LL.yyyy", "Europe/Minsk") }} · {{ post.data.category or "Материал" }}</small>
+        <b>{{ post.data.title }}</b>
+        <p>{{ post.data.description }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% elif not featuredNews %}
+  <div class="empty">Пока нет новостей. Истории и материалы других разделов доступны в соответствующих разделах сайта.</div>
+  {% else %}
+  <p class="news-list-empty">Пока это главный материал раздела. Новые новости появятся здесь после публикации.</p>
+  {% endif %}
+</div>
