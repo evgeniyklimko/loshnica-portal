@@ -1,4 +1,5 @@
 ---
+eleventyExcludeFromCollections: true
 title: "9 сентября 1919 года: самолёт поднялся с поля у Приямино"
 category: "История"
 date: 1919-09-09
