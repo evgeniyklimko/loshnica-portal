@@ -1,16 +1,16 @@
 ---
 layout: layout.njk
-title: Работа и услуги
-description: Вакансии, местные услуги и предложения жителей Лошницы.
+title: Вакансии
+description: Работа и открытые вакансии в Лошнице и ближайших окрестностях.
 permalink: /jobs/index.html
 ---
 <div class="wrap page jobs-page">
   <section class="jobs-hero" aria-labelledby="jobs-title">
     <div class="jobs-hero-copy">
-      <p class="eyebrow">ВОЗМОЖНОСТИ РЯДОМ</p>
-      <h1 id="jobs-title">Работа и услуги</h1>
-      <p class="lead">Вакансии, местные услуги и предложения жителей. Редакционные карточки и опубликованные предложения участников собраны в одном месте.</p>
-      <p class="jobs-hero-note"><span aria-hidden="true">●</span> Находите своих специалистов и новые возможности</p>
+      <p class="eyebrow">РАБОТА В ЛОШНИЦЕ И РЯДОМ</p>
+      <h1 id="jobs-title">Вакансии</h1>
+      <p class="lead">Ищете работу или хотите найти сотрудника? Здесь собраны вакансии от местных работодателей и объявления жителей.</p>
+      <p class="jobs-hero-note"><span aria-hidden="true">●</span> Работа рядом с домом начинается здесь</p>
     </div>
     <div class="jobs-hero-art" aria-hidden="true"><img src="/assets/jobs-illustration.svg" alt="" width="520" height="360" fetchpriority="high"></div>
   </section>
@@ -25,19 +25,19 @@ permalink: /jobs/index.html
   </section>
   {% endif %}
   <section class="listing-section" aria-labelledby="resident-jobs-title">
-    <h2 id="resident-jobs-title">Предложения жителей</h2>
-    <p class="field-hint">Вакансию или предложение о работе/услуге может добавить любой пользователь, вошедший через Telegram, в том числе владелец сайта. После ручной публикации объявление показывается три месяца, затем автоматически исчезает из открытых списков. Запись и история модерации сохраняются.</p>
-    <label class="listing-search-label" for="resident-jobs-search">Найти по названию, описанию или месту</label>
-    <input class="listing-search" id="resident-jobs-search" type="search" placeholder="Например, водитель, ремонт, Лошница" autocomplete="off">
+    <h2 id="resident-jobs-title">Вакансии от жителей и работодателей</h2>
+    <p class="field-hint">Добавить вакансию может любой пользователь после входа через Telegram, в том числе владелец сайта. Каждое объявление проходит ручную модерацию. После публикации оно показывается три календарных месяца, затем скрывается из открытого списка. Запись и история сохраняются.</p>
+    <label class="listing-search-label" for="resident-jobs-search">Поиск по вакансиям</label>
+    <input class="listing-search" id="resident-jobs-search" type="search" placeholder="Например, водитель, продавец, тракторист" autocomplete="off">
     <div class="community-feed" id="resident-jobs-feed" aria-live="polite"><p class="empty">Загружаем предложения жителей…</p></div>
   </section>
-  <p class="section"><a class="btn" href="/community/?category=Работа%20или%20услуга#submit-form">Добавить вакансию или услугу</a></p>
+  <p class="section"><a class="btn" href="/community/?category=Работа%20или%20услуга#submit-form">Добавить вакансию</a></p>
 </div>
 <script>
 (() => {
   const feed = document.getElementById("resident-jobs-feed");
   const search = document.getElementById("resident-jobs-search");
-  const emptyText = "Пока нет опубликованных предложений жителей.";
+  const emptyText = "Пока нет опубликованных вакансий. Загляните позже или добавьте первую.";
   const formatDate = value => {
     if (!value) return "";
     const date = new Date(value.replace(" ", "T") + (value.endsWith("Z") ? "" : "Z"));
@@ -104,7 +104,7 @@ permalink: /jobs/index.html
         const card = make("article", "community-card resident-listing");
         card.dataset.search = [item.title, item.body, item.place, item.author_name].filter(Boolean).join(" ").toLocaleLowerCase("ru");
         const meta = make("div", "community-card-meta");
-        meta.append(make("span", "", item.category || "Материал"), make("time", "", formatDate(item.published_at)));
+        meta.append(make("span", "job-card-type", "Вакансия"), make("time", "", formatDate(item.published_at)));
         const title = make("h3", "", item.title || "");
         const author = makeAuthor(item);
         card.append(meta, title, author);
@@ -115,7 +115,7 @@ permalink: /jobs/index.html
           for (const photoId of photoIds) {
             const image = make("img");
             image.src = "/api/community/photos/" + encodeURIComponent(photoId);
-            image.alt = "Фотография к объявлению";
+            image.alt = "Фото к вакансии";
             image.loading = "lazy";
             photos.append(image);
           }
