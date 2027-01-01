@@ -9027,3 +9027,18 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 @media(prefers-reduced-motion:reduce){
   .news-featured-card{scroll-behavior:auto}
 }
+
+/* History hero: on narrow phones, stack the title and date seal instead of squeezing both columns. */
+@media(max-width:620px){
+  .history-page .history-hero{
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+    padding:22px 18px 18px;
+  }
+  .history-page .history-hero-copy{min-width:0}
+  .history-page .history-hero-stamp{
+    width:112px;
+    justify-self:end;
+    margin:0 2px 0 0;
+  }
+}
