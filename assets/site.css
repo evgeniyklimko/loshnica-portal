@@ -9042,3 +9042,18 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
     margin:0 2px 0 0;
   }
 }
+
+/* Gallery mode must preserve maps and authored artwork rather than crop every image like a photo. */
+.history-timeline.is-gallery .history-entry-visual.history-visual-vector img,
+.history-timeline.is-gallery .history-entry-visual.history-visual-period-map img,
+.history-timeline.is-gallery .history-entry-visual.history-visual-period-artwork img,
+.history-timeline.is-gallery .history-entry-visual.history-visual-period-painting img{
+  object-fit:contain;
+  padding:10px;
+}
+.history-timeline.is-gallery .history-entry-visual.history-visual-vector,
+.history-timeline.is-gallery .history-entry-visual.history-visual-period-map,
+.history-timeline.is-gallery .history-entry-visual.history-visual-period-artwork,
+.history-timeline.is-gallery .history-entry-visual.history-visual-period-painting{
+  background:linear-gradient(145deg,#F5F3EC 0%,#EEF2F4 58%,#F8F7F1 100%);
+}
