@@ -7795,3 +7795,70 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
   .search-result-card{transition:none!important}
   .search-result-card:hover{transform:none}
 }
+
+
+/* Search page finishing pass: target the actual live result counter and empty state. */
+#search-result-count{
+  min-height:24px;
+  margin:20px 2px 12px;
+  color:#526174;
+  font-size:.9rem;
+  font-weight:750;
+  line-height:1.5;
+}
+.search-page .search-results{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  align-items:stretch;
+}
+.search-page .search-result-card{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+  min-height:132px;
+  color:#1e293b;
+  text-decoration:none;
+  background:#fff;
+  box-shadow:0 5px 16px rgba(15,23,42,.045);
+}
+.search-page .search-result-card small{
+  display:inline-flex;
+  align-items:center;
+  min-height:24px;
+  padding:4px 9px;
+  border-radius:999px;
+  background:#eff6ff;
+  color:#2457c5;
+  font-size:.68rem;
+  font-weight:850;
+  letter-spacing:.025em;
+}
+.search-page .search-result-card b{
+  color:#17263b;
+  font-size:1.02rem;
+  font-weight:800;
+  line-height:1.35;
+}
+.search-page .search-result-card p{
+  margin:0;
+  color:#64748b;
+  font-size:.88rem;
+  line-height:1.55;
+}
+.search-page .search-results>.empty{
+  grid-column:1/-1;
+  margin:0;
+  padding:22px;
+  border:1px dashed #cbd5e1;
+  border-radius:16px;
+  background:#fff;
+  color:#64748b;
+  text-align:center;
+}
+@media(max-width:760px){
+  #search-result-count{margin:16px 2px 10px}
+  .search-page .search-results{grid-template-columns:minmax(0,1fr)}
+  .search-page .search-result-card{min-height:0}
+}
