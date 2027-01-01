@@ -6,11 +6,11 @@ year: 1563
 event_date: "1563 год"
 event_date_iso: "1563"
 description: "В краеведческой летописи именно 1563 год обозначен как первое известное письменное упоминание Лошницы."
-image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Horadnia._%D0%93%D0%BE%D1%80%D0%B0%D0%B4%D0%BD%D1%8F_%281567%29.jpg/1280px-Horadnia._%D0%93%D0%BE%D1%80%D0%B0%D0%B4%D0%BD%D1%8F_%281567%29.jpg"
-visual_type: "period-artwork"
-image_alt: "Гравюра Гродно 1567 года, историческая визуальная параллель эпохи; изображена Гродно, не Лошница."
-image_credit: "М. Цюндт, гравюра «Гродно», 1567; Public Domain, Wikimedia Commons. Это не изображение Лошницы."
-image_origin: "Wikimedia Commons, public domain; M. Zündt, 1567; визуальная параллель эпохи, не локальный вид."
+image: "https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9B%D0%BE%D1%88%D0%BD%D0%B8%D1%86%D0%B0%2C_%D0%91%D0%BE%D1%80%D0%B8%D1%81%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%2C_%D0%9C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%2C_%D0%91%D0%B5%D0%BB%D0%B0%D1%80%D1%83%D1%81%D1%8C_02.jpg"
+visual_type: "photograph"
+image_alt: "Современный вид Лошницы, фотография сделана 20 октября 2020 года; не изображает Лошницу XVI века."
+image_credit: "Фото: Denis Blisch, 20 октября 2020 года. Wikimedia Commons, CC BY-SA 4.0. Изменения не вносились."
+image_origin: "Wikimedia Commons, файл «Лошница, Борисовский район, Минская область, Беларусь 02.jpg»; автор Denis Blisch; CC BY-SA 4.0; https://commons.wikimedia.org/wiki/File:Лошница,_Борисовский_район,_Минская_область,_Беларусь_02.jpg"
 source: "Краеведческая страница «Лошница»"
 source_url: "https://spadchyna.info/ru/belarus/miensk-region/barysau-district/losnica/"
 research_notes: "1563 год принят в книге как первое известное письменное упоминание. Это не дата основания поселения."
@@ -23,4 +23,4 @@ research_notes: "1563 год принят в книге как первое из
 
 Так начинается письменная летопись Лошницы: не обязательно история самого поселения, а история сохранившихся свидетельств о нём.
 
-*Гравюра в карточке показывает Гродно 1567 года и служит только визуальной параллелью эпохи. Она не изображает Лошницу.*
+*Фотография показывает современную Лошницу (2020 год), а не поселение XVI века. Она помогает увидеть само место, о котором идёт речь, но не служит реконструкцией его средневекового облика.*
