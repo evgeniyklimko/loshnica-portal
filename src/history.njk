@@ -61,7 +61,7 @@ permalink: /history/index.html
     <div class="history-timeline" id="history-timeline">
       {% for item in items %}
       {% set year = item.data.year or (item.date | year) %}
-      <a class="history-entry" href="{{ item.url }}" data-year="{{ year }}" data-era="{% if year < 1795 %}early{% elif year < 1918 %}empire{% elif year < 1941 %}interwar{% elif year < 1946 %}war{% elif year < 1992 %}soviet{% else %}modern{% endif %}" data-search="{{ item.data.title }} {{ item.data.description }} {{ item.data.topic or '' }} {{ item.data.people or '' }} {{ item.data.place or '' }}">
+      <a class="history-entry" href="{{ item.url }}" data-year="{{ year }}" data-era="{% if year < 1795 %}early{% elif year < 1918 %}empire{% elif year < 1941 %}interwar{% elif year < 1946 %}war{% elif year < 1992 %}soviet{% else %}modern{% endif %}" data-search="{{ item.data.title | escape }} {{ item.data.description | escape }} {{ item.data.topic | default('', true) | escape }} {{ item.data.people | default('', true) | escape }} {{ item.data.place | default('', true) | escape }}">
         <span class="history-entry-date">{{ item.data.event_date or year }}</span>
         <span class="history-entry-marker" aria-hidden="true"><span></span></span>
         <span class="history-entry-card">
