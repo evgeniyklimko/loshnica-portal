@@ -34,6 +34,6 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v30"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v31"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(layout.includes('rel="apple-touch-icon"') && layout.includes('navigator.serviceWorker.register'), "PWA icon and Service Worker registration are required");
 console.log("Portal dashboard, search, PWA and weather checks passed.");
