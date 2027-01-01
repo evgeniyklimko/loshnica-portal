@@ -1,4 +1,5 @@
 ---
+eleventyExcludeFromCollections: true
 title: "1916 год: в архиве сохранилось дело о дороге Лошница — Борисов"
 category: "История"
 date: 1916-01-01
