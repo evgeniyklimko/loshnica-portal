@@ -8527,3 +8527,36 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
     transition:none;
   }
 }
+
+/* Историческая лента: выбор эпохи, года и события */
+.history-hero-stamp{display:flex;flex-direction:column;align-items:center;justify-content:center;justify-self:center;width:min(100%,230px);aspect-ratio:1;border:1px solid #D8CBB7;border-radius:50%;background:radial-gradient(circle,#F8F1E5 0 58%,#E9DDC9 59% 60%,#F8F1E5 61%);color:#4B4033;box-shadow:0 12px 30px rgba(67,51,32,.12);transform:rotate(-5deg)}
+.history-hero-stamp span,.history-hero-stamp small{font-size:.62rem;font-weight:900;letter-spacing:.18em}
+.history-hero-stamp strong{font-family:Georgia,serif;font-size:clamp(4rem,9vw,6rem);line-height:1.05}
+.history-discovery{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.32fr);gap:14px;margin-bottom:16px}
+.history-year-filter{display:flex;flex-direction:column;gap:8px;min-width:0}
+.history-year-filter>span,.history-filter-label{color:var(--ink);font-size:.77rem;font-weight:900}
+.history-year-filter select{width:100%;min-height:48px;padding:8px 36px 8px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:.92rem}
+.history-era-picker{padding:15px;border:1px solid var(--line);border-radius:18px;background:#F8FAFC}
+.history-filter-label{display:block;margin-bottom:10px}
+.history-era-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.history-era-button,.history-utility-button{min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:.77rem;font-weight:850;cursor:pointer}
+.history-era-button.is-active{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+.history-era-button:focus-visible,.history-utility-button:focus-visible{outline:3px solid rgba(29,78,216,.3);outline-offset:2px}
+.history-results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 0;color:var(--muted);font-size:.8rem;font-weight:750}
+.history-results-actions{display:flex;flex-wrap:wrap;gap:7px}
+.history-utility-button{min-height:34px;padding:6px 10px}
+.history-entry-visual,.history-entry-visual-placeholder{display:flex;position:relative;flex-direction:column;overflow:hidden;width:100%;margin:0 0 15px;border:1px solid var(--line);border-radius:13px;aspect-ratio:16/7;background:#F1F5F9}
+.history-entry-visual img{display:block;width:100%;height:100%;object-fit:cover}
+.history-visual-archival-bw img{filter:grayscale(1) contrast(1.04)}
+.history-visual-archival-color img{filter:saturate(.82) sepia(.08)}
+.history-visual-painting img{filter:saturate(.9) contrast(1.02)}
+.history-visual-label{position:absolute;right:9px;bottom:9px;padding:5px 8px;border-radius:7px;background:rgba(15,23,42,.78);color:#fff;font-size:.65rem;font-weight:800}
+.history-entry-visual-placeholder{align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#F7F1E7,#E9E0D1);border-color:#D8CBB7;color:#625442}
+.history-placeholder-year{font-family:Georgia,serif;font-size:clamp(2rem,6vw,3.8rem);font-weight:700;line-height:1}
+.history-placeholder-caption{font-size:.55rem;font-weight:950;letter-spacing:.18em}
+.history-placeholder-note{max-width:90%;font-size:.66rem;text-align:center}
+.history-entry-era{display:inline-flex;align-items:center;min-height:24px;padding:5px 9px;border:1px solid #E2E8F0;border-radius:999px;background:#F8FAFC;color:#475569;font-size:.67rem;font-weight:850}
+.history-entry[hidden]{display:none!important}
+.article-history-visual{margin:24px 0}.article-history-visual img{display:block;width:100%;height:auto;border-radius:16px}.article-history-visual figcaption{margin-top:8px;color:var(--muted);font-size:.8rem}.history-image-pending{padding:18px;border:1px dashed #D8CBB7;border-radius:14px;background:#F8F1E5;color:#625442;font-size:.9rem}
+@media(max-width:680px){.history-hero-stamp{width:118px;justify-self:end;margin-top:-5px}.history-hero-stamp strong{font-size:3.2rem}.history-hero-stamp span,.history-hero-stamp small{font-size:.48rem}.history-discovery{grid-template-columns:1fr}.history-results-toolbar{align-items:flex-start;flex-direction:column}.history-results-actions{width:100%}.history-era-button{font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){.history-entry-card,.history-era-button,.history-utility-button{transition:none!important}}
