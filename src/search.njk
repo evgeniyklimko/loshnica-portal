@@ -21,7 +21,7 @@ permalink: /search/index.html
     </select></div>
   </div>
   <p class="search-result-count" id="search-result-count" aria-live="polite" role="status">Загружаем индекс…</p>
-  <div class="search-results" id="search-results" aria-live="polite"><p class="empty">Подготавливаем результаты поиска…</p></div>
+  <div class="search-results" id="search-results" role="list" aria-busy="true"><p class="empty">Подготавливаем результаты поиска…</p></div>
   <nav class="search-pagination" id="search-pagination" aria-label="Страницы результатов поиска" hidden></nav>
 </div>
 <script>
@@ -176,6 +176,7 @@ permalink: /search/index.html
     matches.slice(firstItem, firstItem + pageSize).forEach(item => {
       const link = document.createElement("a");
       link.className = "search-result-card";
+      link.setAttribute("role", "listitem");
       const category = document.createElement("small");
       const dateLabel = formatDate(item.date);
       category.textContent = item.category + (dateLabel ? " · " + dateLabel : "");
@@ -248,7 +249,10 @@ permalink: /search/index.html
     } catch {
       if (requestId === serviceRequest) serviceItems = [];
     }
-    if (requestId === serviceRequest) render();
+    if (requestId === serviceRequest) {
+      results.setAttribute("aria-busy", "false");
+      render();
+    }
   }
 
   function queueServiceSearch() {
@@ -257,9 +261,11 @@ permalink: /search/index.html
     serviceItems = [];
     serviceRequest++;
     if (query.length < 2) {
+      results.setAttribute("aria-busy", "false");
       render();
       return;
     }
+    results.setAttribute("aria-busy", "true");
     count.textContent = "Ищем в публикациях, объявлениях и каталоге услуг…";
     serviceTimer = setTimeout(() => loadServices(query), 250);
   }
@@ -296,6 +302,7 @@ permalink: /search/index.html
     loadCommunity()
   ]).then(() => {
     dataReady = true;
+    results.setAttribute("aria-busy", "false");
     render();
     if (tokensFor(input.value).length >= 2) loadServices(normalize(input.value));
     if (!index.length) count.textContent = "Поиск редакционных материалов временно недоступен. Объявления жителей и услуги всё ещё можно найти ниже.";
