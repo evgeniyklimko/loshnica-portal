@@ -5572,3 +5572,15 @@ html,body{background:#F5F6F8!important;color:#1E293B!important}
  }
 }
 @media(max-width:380px){.header .head>nav.nav-tiles.nav-primary .nav-tile-label{font-size:.54rem!important}}
+
+
+/* Search filters: compact, keyboard-visible and touch-friendly. */
+.search-page-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:720px;margin-top:12px}
+.search-page-filters[hidden]{display:none}
+.search-page-filters>div{min-width:0}
+.search-page-filters label{display:grid;gap:6px;color:#1E293B;font-size:.84rem;font-weight:800}
+.search-page-filters select{width:100%;min-height:44px;padding:10px 38px 10px 13px;border:0;border-radius:13px;background:#FFFFFF;color:var(--ink);box-shadow:var(--shadow-inset);font:inherit}
+.search-page-form input:focus-visible,.search-page-form button:focus-visible,.search-page-filters select:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
+.search-page-form button{min-height:44px;min-width:88px}
+.search-result-card{min-height:104px}
+@media(max-width:520px){.search-page-filters{grid-template-columns:1fr}.search-page-form{flex-wrap:wrap}.search-page-form input{flex-basis:100%}.search-page-form button{width:100%}}
