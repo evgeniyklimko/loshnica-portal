@@ -5629,3 +5629,13 @@ html,body{background:#F5F6F8!important;color:#1E293B!important}
 }
 
 .article-history-visual{margin:24px 0}.article-history-visual img{display:block;width:100%;height:auto;border-radius:16px}.article-history-visual figcaption{margin-top:8px;color:var(--muted);font-size:.8rem}.history-visual-archival-bw img{filter:grayscale(1) contrast(1.04)}.history-visual-archival-color img{filter:saturate(.82) sepia(.08)}.history-image-pending{padding:18px;border:1px dashed #D8CBB7;border-radius:14px;background:#F8F1E5;color:#625442;font-size:.9rem}
+
+
+/* Search result pagination */
+.search-pagination{display:flex;align-items:center;justify-content:center;gap:12px;max-width:720px;margin:22px auto 10px}
+.search-pagination[hidden]{display:none}
+.search-pagination-button{min-width:104px;min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);font:inherit;font-weight:850;cursor:pointer}
+.search-pagination-button:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
+.search-pagination-button:disabled{opacity:.48;cursor:not-allowed}
+.search-pagination>span{color:#1E293B;font-size:.84rem;font-weight:800}
+@media(max-width:520px){.search-pagination{gap:8px;flex-wrap:wrap}.search-pagination-button{flex:1;min-width:82px}}

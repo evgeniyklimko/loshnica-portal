@@ -29,6 +29,8 @@ for (const state of states) {
 assert.ok(css.includes(".dashboard-welcome") && css.includes(".search-page-form"), "Dashboard and search styles are required");
 assert.equal((css.match(/{/g) || []).length, (css.match(/}/g) || []).length, "CSS braces must be balanced");
 assert.ok(search.includes("search-category") && search.includes("search-sort"), "Search category and sort filters are required");
+assert.ok(search.includes("search-pagination") && search.includes("function renderPagination") && search.includes("pageSize = 12"), "Search results must use accessible pagination");
+assert.ok(search.includes('url.searchParams.set("page"'), "Search page number must be shareable in the URL");
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");

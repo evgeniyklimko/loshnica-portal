@@ -22,18 +22,22 @@ permalink: /search/index.html
   </div>
   <p class="search-result-count" id="search-result-count" aria-live="polite" role="status">Загружаем индекс…</p>
   <div class="search-results" id="search-results" aria-live="polite"><p class="empty">Подготавливаем результаты поиска…</p></div>
+  <nav class="search-pagination" id="search-pagination" aria-label="Страницы результатов поиска" hidden></nav>
 </div>
 <script>
 (() => {
   const form = document.getElementById("portal-search-form");
   const input = document.getElementById("portal-search-input");
   const results = document.getElementById("search-results");
+  const pagination = document.getElementById("search-pagination");
   const count = document.getElementById("search-result-count");
   const filters = document.getElementById("search-page-filters");
   const categoryFilter = document.getElementById("search-category");
   const sortFilter = document.getElementById("search-sort");
   const params = new URLSearchParams(location.search);
   const allowedSorts = new Set(["relevance", "newest", "oldest", "title"]);
+  const pageSize = 12;
+  let currentPage = Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1);
   input.value = params.get("q") || "";
   let requestedCategory = params.get("category") || "";
   sortFilter.value = allowedSorts.has(params.get("sort")) ? params.get("sort") : "relevance";
@@ -85,6 +89,8 @@ permalink: /search/index.html
     else url.searchParams.delete("category");
     if (sort && sort !== "relevance") url.searchParams.set("sort", sort);
     else url.searchParams.delete("sort");
+    if (currentPage > 1) url.searchParams.set("page", String(currentPage));
+    else url.searchParams.delete("page");
     history.replaceState({}, "", url);
   }
 
@@ -138,6 +144,8 @@ permalink: /search/index.html
     results.replaceChildren();
     if (!tokens.length) {
       filters.hidden = true;
+      pagination.hidden = true;
+      pagination.replaceChildren();
       count.textContent = "Введите слово или название.";
       return;
     }
@@ -159,7 +167,13 @@ permalink: /search/index.html
     count.textContent = matches.length
       ? "Найдено материалов: " + matches.length
       : "По выбранным условиям ничего не найдено.";
-    matches.slice(0, 60).forEach(item => {
+    const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+    if (currentPage > pageCount) {
+      currentPage = pageCount;
+      updateUrl();
+    }
+    const firstItem = (currentPage - 1) * pageSize;
+    matches.slice(firstItem, firstItem + pageSize).forEach(item => {
       const link = document.createElement("a");
       link.className = "search-result-card";
       const category = document.createElement("small");
@@ -173,6 +187,38 @@ permalink: /search/index.html
       link.append(category, title, description);
       results.append(link);
     });
+    renderPagination(pageCount);
+  }
+
+  function renderPagination(pageCount) {
+    pagination.replaceChildren();
+    pagination.hidden = pageCount <= 1;
+    if (pageCount <= 1) return;
+    const previous = document.createElement("button");
+    previous.type = "button";
+    previous.className = "search-pagination-button";
+    previous.textContent = "Назад";
+    previous.disabled = currentPage <= 1;
+    previous.setAttribute("aria-label", "Предыдущая страница результатов");
+    previous.addEventListener("click", () => {
+      currentPage = Math.max(1, currentPage - 1);
+      updateUrl();
+      render();
+    });
+    const status = document.createElement("span");
+    status.textContent = "Страница " + currentPage + " из " + pageCount;
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "search-pagination-button";
+    next.textContent = "Далее";
+    next.disabled = currentPage >= pageCount;
+    next.setAttribute("aria-label", "Следующая страница результатов");
+    next.addEventListener("click", () => {
+      currentPage = Math.min(pageCount, currentPage + 1);
+      updateUrl();
+      render();
+    });
+    pagination.append(previous, status, next);
   }
 
   async function loadCommunity() {
@@ -220,20 +266,24 @@ permalink: /search/index.html
 
   form.addEventListener("submit", event => {
     event.preventDefault();
+    currentPage = 1;
     updateUrl();
     queueServiceSearch();
     render();
   });
   input.addEventListener("input", () => {
+    currentPage = 1;
     render();
     queueServiceSearch();
   });
   categoryFilter.addEventListener("change", () => {
     requestedCategory = categoryFilter.value;
+    currentPage = 1;
     updateUrl();
     render();
   });
   sortFilter.addEventListener("change", () => {
+    currentPage = 1;
     updateUrl();
     render();
   });
