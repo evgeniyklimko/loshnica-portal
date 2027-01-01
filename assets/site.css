@@ -9057,3 +9057,36 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 .history-timeline.is-gallery .history-entry-visual.history-visual-period-painting{
   background:linear-gradient(145deg,#F5F3EC 0%,#EEF2F4 58%,#F8F7F1 100%);
 }
+
+
+/* Vacancy cards: expose practical details at a glance. */
+.jobs-page .job-editor-card .card-content{gap:11px}
+.jobs-page .job-editor-card .card-content>p{margin-bottom:2px}
+.jobs-page .job-card-details{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:auto;
+  padding-top:5px;
+}
+.jobs-page .job-card-detail{
+  display:inline-flex;
+  align-items:center;
+  min-height:30px;
+  padding:6px 10px;
+  border:1px solid #E1E8F0;
+  border-radius:999px;
+  background:#F7F9FC;
+  color:#52657D;
+  font-size:.72rem;
+  font-weight:750;
+  line-height:1.25;
+}
+.jobs-page .job-card-detail.job-card-salary{
+  border-color:#D7E4F4;
+  background:#EEF4FC;
+  color:#2457A6;
+}
+@media(max-width:680px){
+  .jobs-page .job-card-detail{min-height:32px}
+}
