@@ -62,6 +62,16 @@ permalink: /history/index.html
       </div>
     </div>
 
+    <div class="history-time-jump" aria-label="Быстрый переход по годам">
+      <div class="history-time-jump-heading">
+        <label for="history-time-range">Перемещение по времени</label>
+        <output id="history-time-output" for="history-time-range">Выберите год</output>
+      </div>
+      <input id="history-time-range" type="range" min="0" max="0" value="0" step="1" disabled aria-label="Выбрать год исторической хроники">
+      <div class="history-time-jump-scale"><span id="history-time-first">Ранние годы</span><span id="history-time-last">Наши дни</span></div>
+      <button type="button" id="history-time-go" class="history-utility-button" disabled>Перейти к выбранному году</button>
+    </div>
+
     <div class="history-results-toolbar">
       <span id="history-results-label">Хронология от ранних лет к нашим дням</span>
       <div class="history-results-actions">
@@ -118,6 +128,11 @@ permalink: /history/index.html
     const reset = root.querySelector("#history-reset-button");
     const sortButton = root.querySelector("#history-sort-button");
     const resultsLabel = root.querySelector("#history-results-label");
+    const timeRange = root.querySelector("#history-time-range");
+    const timeOutput = root.querySelector("#history-time-output");
+    const timeFirst = root.querySelector("#history-time-first");
+    const timeLast = root.querySelector("#history-time-last");
+    const timeGo = root.querySelector("#history-time-go");
     const entries = [...timeline.querySelectorAll(".history-entry")];
     const years = [...new Set(entries.map(entry => entry.dataset.year).filter(Boolean))].sort((a,b) => Number(a)-Number(b));
     let selectedEra = "all";
@@ -129,6 +144,19 @@ permalink: /history/index.html
       option.textContent = year;
       yearSelect.append(option);
     });
+    if (years.length) {
+      timeRange.max = String(years.length - 1);
+      timeRange.disabled = false;
+      timeGo.disabled = false;
+      timeFirst.textContent = years[0];
+      timeLast.textContent = years[years.length - 1];
+      timeOutput.textContent = years[0];
+    }
+
+    function syncTimeJump() {
+      const index = Math.max(0, Math.min(years.length - 1, Number(timeRange.value) || 0));
+      timeOutput.textContent = years[index] || "Год не выбран";
+    }
 
     function render() {
       const query = search.value.trim().toLocaleLowerCase("ru");
@@ -165,6 +193,17 @@ permalink: /history/index.html
     });
     search.addEventListener("input", render);
     yearSelect.addEventListener("change", render);
+    timeRange.addEventListener("input", syncTimeJump);
+    timeGo.addEventListener("click", () => {
+      const year = years[Number(timeRange.value)];
+      if (!year) return;
+      selectedEra = "all";
+      search.value = "";
+      yearSelect.value = year;
+      render();
+      const target = entries.find(entry => entry.dataset.year === year);
+      if (target) target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    });
     sortButton.addEventListener("click", () => { newestFirst = !newestFirst; render(); });
     reset.addEventListener("click", () => {
       selectedEra = "all";
