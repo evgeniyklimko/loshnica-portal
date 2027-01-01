@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [eleventy, home, news, search, searchIndex, layout, weather, sw, css] = await Promise.all([
+const [eleventy, home, news, search, searchIndex, layout, weather, sw, css, jobs] = await Promise.all([
   read(".eleventy.js"), read("src/index.njk"), read("src/news.njk"),
   read("src/search.njk"), read("src/search-index.njk"),
   read("src/_includes/layout.njk"), read("assets/weather.js"),
-  read("src/sw.js"), read("assets/site.css")
+  read("src/sw.js"), read("assets/site.css"), read("src/jobs.njk")
 ]);
 assert.ok(eleventy.includes('addCollection("searchable"'), "Searchable collection is required");
 assert.ok(eleventy.includes('addCollection("latestPosts"'), "Homepage latest-posts collection is required");
@@ -35,5 +35,9 @@ assert.ok(search.includes("aria-live") && search.includes("history.replaceState"
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
 assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v31"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(jobs.includes('id="resident-jobs-status"') && jobs.includes('aria-atomic="true"'), "Vacancy feed must expose a concise accessible status");
+assert.ok(jobs.includes('id="resident-jobs-feed" aria-busy="true"') && !jobs.includes('id="resident-jobs-feed" aria-live="polite"'), "Vacancy cards must not be announced as one large live region");
+assert.ok(jobs.includes('feed.replaceChildren(make("p", "empty", emptyText))') && jobs.includes('feed.setAttribute("aria-busy", "false")'), "Vacancy feed must clear loading state for empty results");
+assert.ok(jobs.includes("Показано вакансий:"), "Vacancy search must announce the result count");
 assert.ok(layout.includes('rel="apple-touch-icon"') && layout.includes('navigator.serviceWorker.register'), "PWA icon and Service Worker registration are required");
 console.log("Portal dashboard, search, PWA and weather checks passed.");
