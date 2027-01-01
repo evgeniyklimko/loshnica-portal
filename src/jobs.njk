@@ -104,7 +104,7 @@ permalink: /jobs/index.html
         const card = make("article", "community-card resident-listing");
         card.dataset.search = [item.title, item.body, item.place, item.author_name].filter(Boolean).join(" ").toLocaleLowerCase("ru");
         const meta = make("div", "community-card-meta");
-        meta.append(make("span", "job-card-type", "Вакансия"), make("time", "", formatDate(item.published_at)));
+        meta.append(make("span", "job-card-type", "Объявление"), make("time", "", formatDate(item.published_at)));
         const title = make("h3", "", item.title || "");
         const author = makeAuthor(item);
         card.append(meta, title, author);
