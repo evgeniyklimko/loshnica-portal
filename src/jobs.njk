@@ -19,7 +19,21 @@ permalink: /jobs/index.html
     <h2 id="editor-jobs-title">Подборка редакции</h2>
     <div class="cards">
       {% for item in collections.jobs %}
-      <a class="card" href="{{ item.url }}"><div class="card-content"><small>{{ item.data.kind or "Предложение" }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div></a>
+      <a class="card job-editor-card" href="{{ item.url }}">
+        <div class="card-content">
+          <small>{{ item.data.kind or "Предложение" }}</small>
+          <b>{{ item.data.title }}</b>
+          <p>{{ item.data.description }}</p>
+          {% if item.data.location or item.data.employment or item.data.schedule or item.data.salary %}
+          <span class="job-card-details">
+            {% if item.data.location %}<span class="job-card-detail">{{ item.data.location }}</span>{% endif %}
+            {% if item.data.employment %}<span class="job-card-detail">{{ item.data.employment }}</span>{% endif %}
+            {% if item.data.schedule %}<span class="job-card-detail">{{ item.data.schedule }}</span>{% endif %}
+            {% if item.data.salary %}<span class="job-card-detail job-card-salary">{{ item.data.salary }}</span>{% endif %}
+          </span>
+          {% endif %}
+        </div>
+      </a>
       {% endfor %}
     </div>
   </section>
