@@ -123,6 +123,8 @@ permalink: /services/index.html
 (() => {
  const search=document.getElementById("services-category-search"), cards=[...document.querySelectorAll(".services-category-card")], empty=document.getElementById("services-no-categories"), note=document.getElementById("services-mode-note"), modes=[...document.querySelectorAll("[data-service-mode]")], form=document.getElementById("services-form"), account=document.getElementById("services-account-state"), category=document.getElementById("services-form-category"), feed=document.getElementById("services-live-feed"), liveMode=document.getElementById("services-live-mode"), liveSearch=document.getElementById("services-live-search");
  let mode="seeker", items=[], selectedCategory="";
+ const categoryCount=document.querySelector(".services-category-tools .services-category-count");
+ if(categoryCount)categoryCount.textContent=cards.length+" направлений";
  const scrollToElement=(element)=>{if(!element)return;const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;element.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});};
  const esc=v=>String(v||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  function filterCategories(){const q=search.value.trim().toLocaleLowerCase("ru");let n=0;cards.forEach(card=>{const ok=!q||(card.dataset.category+" "+card.dataset.terms).toLocaleLowerCase("ru").includes(q);card.hidden=!ok;if(ok)n++;});empty.hidden=n!==0;}
