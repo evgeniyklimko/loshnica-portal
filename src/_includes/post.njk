@@ -17,12 +17,19 @@ layout: layout.njk
     {% if description %}<p class="lead article-deck">{{ description }}</p>{% endif %}
   </header>
 
-  {% if image %}
+  {% if image and category == "История" and visual_type and visual_type != "vector" %}
+  <figure class="article-cover article-history-visual history-visual-{{ visual_type }}">
+    <img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}" fetchpriority="high">
+    <figcaption class="article-image-credit">{% if visual_type == "painting" %}Живописная реконструкция{% elif visual_type == "archival-bw" %}Архивная чёрно-белая фотография{% elif visual_type == "archival-color" %}Цветная архивная фотография{% elif visual_type == "digital-photo" %}Современная цифровая фотография{% endif %}{% if image_credit %} · {{ image_credit }}{% endif %}</figcaption>
+  </figure>
+{% elif image and category != "История" %}
   <figure class="article-cover">
     <img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}" fetchpriority="high">
     {% if image_credit %}<figcaption class="article-image-credit">{{ image_credit }}</figcaption>{% endif %}
   </figure>
-  {% endif %}
+{% elif category == "История" %}
+  <p class="history-image-pending">Изображение для этой исторической публикации подбирается по эпохе. Векторная заглушка не используется.</p>
+{% endif %}
 
   <div class="article-body">
     <div class="prose">{{ content | safe }}</div>
