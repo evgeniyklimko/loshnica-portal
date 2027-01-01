@@ -9131,3 +9131,55 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
   .directory-phone-list{gap:6px}
   .directory-phone-list a{min-height:40px;padding:6px 9px;font-size:.8rem}
 }
+
+
+/* Services discovery: align the category finder with the portal's editorial surfaces. */
+.services-page .services-hero{
+  border-color:#E2EAF3;
+  background:
+    radial-gradient(circle at 88% 18%,rgba(36,87,197,.09),transparent 30%),
+    linear-gradient(118deg,#F7FAFE 0%,#FFFFFF 58%,#F8FAFD 100%);
+}
+.services-page .services-discovery{
+  margin:12px 0 28px;
+  padding:clamp(20px,3vw,30px);
+  border:1px solid #E2E9F1;
+  border-radius:24px;
+  background:linear-gradient(145deg,#F8FAFD 0%,#FFFFFF 62%);
+  box-shadow:0 8px 24px rgba(20,39,66,.035);
+}
+.services-page .services-search{
+  border-color:#D7E1EC;
+  background:#FFFFFF;
+  box-shadow:0 3px 12px rgba(23,38,59,.035);
+}
+.services-page .services-category-card{
+  min-height:132px;
+  border-color:#E1E8F0;
+  background:#FFFFFF;
+  box-shadow:0 6px 18px rgba(20,39,66,.045);
+}
+.services-page .services-category-card.is-selected{
+  border-color:#8EACD4;
+  background:#F2F6FC;
+  box-shadow:0 0 0 2px rgba(36,87,197,.10);
+}
+.services-page .services-category-card:hover{
+  border-color:#AFC5E2;
+  background:#F8FAFE;
+}
+.services-page .services-category-card.is-selected:hover{background:#EDF4FF}
+.services-page .services-category-count{
+  border:1px solid #E1EAF5;
+  background:#F2F6FC;
+  color:#315B91;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:760px){
+  .services-page .services-discovery{padding:18px 15px;border-radius:20px}
+  .services-page .services-category-card{min-height:124px}
+}
+@media(max-width:420px){
+  .services-page .services-discovery{padding:16px 12px}
+  .services-page .services-category-card{min-height:116px}
+}
