@@ -8418,3 +8418,112 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
     transition:none;
   }
 }
+
+
+/* Form usability pass: rides and local services. */
+.rides-page .ride-options label,
+.rides-page .consent-row,
+.services-page .services-publish .consent-row{
+  min-width:0;
+  padding:12px 14px;
+  border:1px solid #E4EAF1;
+  border-radius:14px;
+  background:#F8FAFD;
+  line-height:1.45;
+}
+.rides-page .ride-options label{
+  align-items:center;
+  min-height:48px;
+  cursor:pointer;
+}
+.rides-page .ride-options input,
+.rides-page .consent-row input,
+.services-page .services-publish .consent-row input{
+  flex:0 0 20px;
+  width:20px;
+  height:20px;
+  margin:0;
+  accent-color:#2457C5;
+}
+.rides-page .consent-row,
+.services-page .services-publish .consent-row{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin:14px 0;
+  color:#334155;
+  cursor:pointer;
+}
+.rides-page .ride-form-grid .field-label,
+.services-page .services-publish form>.field-label{
+  min-width:0;
+  color:#26364B;
+  font-weight:750;
+}
+.rides-page .ride-form-grid input:focus-visible,
+.rides-page .ride-form-grid select:focus-visible,
+.rides-page .ride-chat-form textarea:focus-visible,
+.rides-page .ride-terms-form input:focus-visible,
+.services-page .services-publish input:not([type=checkbox]):focus-visible,
+.services-page .services-publish select:focus-visible,
+.services-page .services-publish textarea:focus-visible{
+  outline:3px solid rgba(36,87,197,.16);
+  outline-offset:1px;
+  border-color:#2457C5;
+}
+.services-page .services-publish form{
+  gap:16px;
+  align-items:start;
+}
+.services-page .services-publish form>.field-label{
+  gap:7px;
+  line-height:1.4;
+}
+.services-page .services-publish input:not([type=checkbox]),
+.services-page .services-publish select{
+  min-height:48px;
+  border-color:#CBD5E1;
+  border-radius:13px;
+  font-size:16px;
+}
+.services-page .services-publish textarea{
+  min-height:116px;
+  border-color:#CBD5E1;
+  border-radius:13px;
+  font-size:16px;
+}
+.services-page .services-publish form>button[type="submit"],
+.rides-page .rides-form-panel form>button[type="submit"]{
+  min-height:50px;
+  padding:12px 22px;
+  border-radius:14px;
+  font-weight:850;
+}
+.services-page .services-publish #services-form-status,
+.rides-page #ride-form-status,
+.rides-page #ride-terms-status,
+.rides-page #ride-chat-status{
+  padding:10px 12px;
+  border-radius:12px;
+  background:#F1F5F9;
+  color:#475569;
+  line-height:1.5;
+}
+@media(max-width:680px){
+  .rides-page .ride-options label,
+  .rides-page .consent-row,
+  .services-page .services-publish .consent-row{
+    padding:12px;
+  }
+  .services-page .services-publish form>button[type="submit"],
+  .rides-page .rides-form-panel form>button[type="submit"]{
+    width:100%;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .rides-page .ride-options label,
+  .rides-page .consent-row,
+  .services-page .services-publish .consent-row{
+    transition:none;
+  }
+}
