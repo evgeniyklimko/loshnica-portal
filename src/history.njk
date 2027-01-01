@@ -23,7 +23,7 @@ permalink: /history/index.html
         <h2 id="history-library-title">Историческая лента</h2>
         <p>Откройте любую дату, чтобы прочитать отдельную историю с иллюстрацией, контекстом и источником.</p>
       </div>
-      <span class="history-count" id="history-count" aria-live="polite">{{ items.length }} материалов</span>
+      <span class="history-count" id="history-count" aria-live="polite">{{ items.length }} историй</span>
     </div>
 
     <div class="history-controls">
@@ -52,7 +52,7 @@ permalink: /history/index.html
             <span class="history-entry-category">{{ item.data.category or "История" }}</span>
             {% if "ТЕСТ" in item.data.title %}<span class="history-entry-demo">Демонстрационный материал</span>{% endif %}
           </span>
-          {% if item.data.image %}<span class="history-entry-cover"><img src="{{ item.data.image }}" alt="" loading="lazy"></span>{% endif %}
+          {% if item.data.image %}<span class="history-entry-cover"><img src="{{ item.data.image }}" alt="{{ item.data.image_alt or item.data.title }}" loading="lazy" decoding="async"></span>{% endif %}
           <strong>{{ item.data.title }}</strong>
           {% if item.data.description %}<span class="history-entry-description">{{ item.data.description }}</span>{% endif %}
           <span class="history-entry-link">Читать материал <span aria-hidden="true">↗</span></span>
