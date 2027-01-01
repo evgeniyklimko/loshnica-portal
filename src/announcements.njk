@@ -203,7 +203,7 @@ permalink: /announcements/index.html
       if (!response.ok) throw new Error("Пока не удалось загрузить объявления.");
       const data = await response.json();
       const items = data.items || [];
-      if (!items.length) { feed.replaceChildren(make("p", "empty", emptyText)); return; }
+      if (!items.length) { feed.replaceChildren(make("p", "empty", emptyText)); status.textContent = emptyText; feed.setAttribute("aria-busy", "false"); return; }
       const fragment = document.createDocumentFragment();
       for (const item of items) {
         const card = make("article", "community-card resident-listing");
@@ -230,13 +230,17 @@ permalink: /announcements/index.html
         cards.push(card);
       }
       feed.replaceChildren(fragment);
+      feed.setAttribute("aria-busy", "false");
       const empty = make("p", "empty", "По вашему запросу ничего не найдено.");
       empty.id = "resident-announcements-feed-empty";
       empty.hidden = true;
       feed.append(empty);
       applySearch();
     } catch (error) {
-      feed.replaceChildren(make("p", "empty", error.message || "Публикации временно недоступны."));
+      const message = error.message || "Публикации временно недоступны.";
+      feed.replaceChildren(make("p", "empty", message));
+      status.textContent = message;
+      feed.setAttribute("aria-busy", "false");
     }
   }
   search.addEventListener("input", applySearch);
