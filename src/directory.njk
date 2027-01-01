@@ -60,7 +60,12 @@ permalink: /directory/index.html
       <article class="directory-card" data-category="{{ item.data.category or 'Другое' }}">
         <div class="directory-card-top">
           <span class="directory-card-symbol" aria-hidden="true">
-            <img src="/assets/icons/compass.svg" alt="">
+            {% if item.data.category == "Медицина" %}✚
+            {% elif item.data.category == "Образование" %}▤
+            {% elif item.data.category == "Почта и связь" %}✉
+            {% elif item.data.category == "Банки и финансы" %}₽
+            {% elif item.data.category == "Государственные службы" %}⌂
+            {% else %}⌖{% endif %}
           </span>
           <div class="directory-card-tags">
             <span class="directory-card-category">{{ item.data.category or "Полезное" }}</span>
@@ -75,7 +80,15 @@ permalink: /directory/index.html
           <div class="directory-detail"><span aria-hidden="true">⌖</span><p>{{ item.data.address }}</p></div>
           {% endif %}
           {% if item.data.phone %}
-          <div class="directory-detail"><span aria-hidden="true">☎</span><a href="tel:{{ item.data.phone }}">{{ item.data.phone }}</a></div>
+          <div class="directory-detail directory-phone-detail">
+            <span aria-hidden="true">☎</span>
+            <div class="directory-phone-list" aria-label="Телефоны">
+              {% for phone in item.data.phone | split(",") %}
+              {% set cleanPhone = phone | trim %}
+              <a href="tel:{{ cleanPhone | replace(' ', '') }}" aria-label="Позвонить: {{ cleanPhone }}">{{ cleanPhone }}</a>
+              {% endfor %}
+            </div>
+          </div>
           {% endif %}
           {% if item.data.website %}
           <div class="directory-detail"><span aria-hidden="true">↗</span><a href="{{ item.data.website }}" target="_blank" rel="noopener noreferrer">Сайт или источник данных</a></div>
