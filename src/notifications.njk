@@ -94,9 +94,25 @@ permalink: /notifications/index.html
           mark.type = 'button';
           mark.textContent = 'Прочитано';
           mark.addEventListener('click', async () => {
+            const cardIndex = Array.from(list.children).indexOf(mark.closest('.notification-card'));
             mark.disabled = true;
-            const result = await fetch('/api/notifications', {method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({action:'read',id:item.id})});
-            if (result.ok) load(); else mark.disabled = false;
+            try {
+              const result = await fetch('/api/notifications', {
+                method: 'PATCH',
+                credentials: 'same-origin',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ action: 'read', id: item.id })
+              });
+              if (!result.ok) throw new Error('Не удалось отметить уведомление прочитанным.');
+              await load();
+              const nextCard = list.children[Math.min(cardIndex, list.children.length - 1)];
+              const nextAction = nextCard?.querySelector('a, button');
+              if (nextAction) nextAction.focus();
+              else state.focus();
+            } catch {
+              state.textContent = 'Не удалось обновить уведомление. Проверьте соединение и попробуйте ещё раз.';
+              mark.disabled = false;
+            }
           });
           const actions = document.createElement('div');
           actions.className = 'actions';

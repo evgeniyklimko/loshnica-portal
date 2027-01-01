@@ -5,15 +5,35 @@ description: Местные новости, события, объявления
 permalink: /
 ---
 <div class="dashboard-wrap">
-  <section class="dashboard-welcome">
-    <div class="welcome-copy">
-      <p class="eyebrow">ЛОШНИЦА · ЖИЗНЬ РЯДОМ</p>
-      <h1>Добро пожаловать домой<span> ☀</span></h1>
-      <p class="dashboard-lead">Всё, чем живёт наш агрогородок: новости соседей, полезные объявления, встречи и истории знакомых мест.</p>
+  {% set featuredNews = collections.newsPosts[0] %}
+  <section class="home-feature-shell" aria-label="Последняя новость Лошницы">
+    {% if featuredNews %}
+    <a class="home-feature" href="{{ featuredNews.url }}" aria-labelledby="home-feature-title">
+      {% if featuredNews.data.image %}
+      <img class="home-feature-image" src="{{ featuredNews.data.image }}" alt="" fetchpriority="high" decoding="async">
+      {% endif %}
+      <span class="home-feature-shade" aria-hidden="true"></span>
+      <div class="home-feature-content">
+        <span class="home-feature-meta">ПОСЛЕДНЯЯ НОВОСТЬ · {{ featuredNews.date | date("dd.LL.yyyy", "Europe/Minsk") }}</span>
+        <h1 id="home-feature-title">{{ featuredNews.data.title }}</h1>
+        {% if featuredNews.data.description %}<span class="home-feature-description">{{ featuredNews.data.description }}</span>{% endif %}
+        <span class="home-feature-read">Читать новость <span aria-hidden="true">↗</span></span>
+      </div>
+    </a>
+    {% else %}
+    <div class="home-feature home-feature-empty">
+      <div class="home-feature-content">
+        <span class="home-feature-meta">ЛОШНИЦА · ЖИЗНЬ РЯДОМ</span>
+        <h1>Новости нашего агрогородка</h1>
+        <span class="home-feature-description">Здесь появится последняя опубликованная новость Лошницы.</span>
+        <a class="home-feature-read" href="/news/">Смотреть все новости <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
-    <a class="welcome-action" href="/community/#submit-form"><span>+</span><span><b>Поделиться новостью</b><small>Расскажите, что происходит рядом</small></span></a>
-    <div class="welcome-landscape" aria-hidden="true"><img src="/assets/loshnica-landscape.svg" alt=""></div>
+    {% endif %}
+    <div class="home-feature-submit"><a href="/community/#submit-form">＋ Поделиться новостью</a></div>
   </section>
+
+  <div class="dashboard-wrap">
 
   {% set newsCount = collections.newsPosts | length %}
   {% set historyCount = collections.historyPosts | length %}
@@ -92,7 +112,7 @@ permalink: /
   if (donut) {
     const values = donut.dataset.values.split(",").map(value => Math.max(0, Number(value) || 0));
     const total = values.reduce((sum, value) => sum + value, 0);
-    const colors = ["#e8bfa9", "#cbd8c5", "#c5dbe0", "#d9d0e8", "#efdfb4", "#d9c9b9"];
+    const colors = ["#1D4ED8", "#3B82F6", "#60A5FA", "#93C5FD", "#BFDBFE", "#E2E8F0"];
     let cursor = 0;
     const stops = values.map((value, index) => {
       const start = cursor;

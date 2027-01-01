@@ -17,7 +17,7 @@ export async function onRequestPatch({ request, env, params }) {
 
   try {
     const target = await env.DB.prepare(
-      "SELECT id, telegram_sub FROM users WHERE id = ? AND status = 'active' LIMIT 1"
+      "SELECT id, telegram_sub, community_moderator_revoked_at FROM users WHERE id = ? AND status = 'active' LIMIT 1"
     ).bind(params.id).first();
     if (!target) return json({ error: "not_found" }, 404);
     if (target.telegram_sub === env.ADMIN_TELEGRAM_SUBJECT) return json({ error: "cannot_change_admin" }, 403);
@@ -27,15 +27,32 @@ export async function onRequestPatch({ request, env, params }) {
       env.DB.prepare(
         "UPDATE users SET community_moderator_revoked_at = ?, " +
         "community_moderator_revoked_by = ?, community_moderator_revoke_note = ?, " +
-        "updated_at = CURRENT_TIMESTAMP WHERE id = ?"
-      ).bind(body.revoked ? now : null, body.revoked ? admin.id : null, body.revoked ? (note || null) : null, target.id),
+        "updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'active' " +
+        "AND telegram_sub <> ? AND community_moderator_revoked_at IS ?"
+      ).bind(
+        body.revoked ? now : null,
+        body.revoked ? admin.id : null,
+        body.revoked ? (note || null) : null,
+        target.id,
+        env.ADMIN_TELEGRAM_SUBJECT,
+        target.community_moderator_revoked_at
+      ),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      ),
       env.DB.prepare(
         "INSERT INTO community_moderator_admin_events (id, target_user_id, actor_user_id, action, note) " +
-        "VALUES (?, ?, ?, ?, ?)"
-      ).bind(crypto.randomUUID(), target.id, admin.id, body.revoked ? "revoked" : "restored", note || null)
+        "SELECT ?, ?, ?, ?, ? WHERE changes() = 1"
+      ).bind(crypto.randomUUID(), target.id, admin.id, body.revoked ? "revoked" : "restored", note || null),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      )
     ]);
     return json({ ok: true, user_id: target.id, community_moderator_revoked: body.revoked });
-  } catch {
+  } catch (error) {
+    if (String(error?.message || "").toLowerCase().includes("integer overflow")) {
+      return json({ error: "moderator_state_changed", message: "Статус участника уже изменился. Обновите список и повторите действие." }, 409);
+    }
     return json({ error: "moderator_access_update_failed" }, 503);
   }
 }
