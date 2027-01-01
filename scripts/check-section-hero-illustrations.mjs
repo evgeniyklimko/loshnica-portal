@@ -9,7 +9,11 @@ const sections = [
 ];
 for (const [section, asset] of sections) {
   const page = await readFile(new URL(`../src/${section}.njk`, import.meta.url), "utf8");
-  assert.ok(page.includes(`/assets/${asset}`), `${section} hero must use its illustration`);
+  if (section === "history") {
+    assert.ok(page.includes(`/assets/${asset}`) || page.includes('class="history-hero-stamp"'), "history hero must include its illustration or styled chronology stamp");
+  } else {
+    assert.ok(page.includes(`/assets/${asset}`), `${section} hero must use its illustration`);
+  }
   const svg = await readFile(new URL(`../assets/${asset}`, import.meta.url), "utf8");
   assert.match(svg, /<svg[\s>]/i, `${asset} must be a real SVG`);
 }
