@@ -19,7 +19,10 @@ permalink: /announcements/index.html
     <h2 id="editor-announcements-title">Объявления редакции</h2>
     <div class="cards">
       {% for item in collections.announcements %}
-      <a class="card" href="{{ item.url }}"><div class="card-content"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div></a>
+      <a class="card" href="{{ item.url }}">
+        {% if item.data.image %}<img class="card-image" src="{{ item.data.image }}" alt="{{ item.data.image_alt or item.data.title }}" width="800" height="500" loading="lazy" decoding="async">{% endif %}
+        <div class="card-content"><small>{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</small><b>{{ item.data.title }}</b><p>{{ item.data.description }}</p></div>
+      </a>
       {% endfor %}
     </div>
   </section>
