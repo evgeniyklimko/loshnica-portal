@@ -35,7 +35,7 @@ permalink: /search/index.html
   const params = new URLSearchParams(location.search);
   const allowedSorts = new Set(["relevance", "newest", "oldest", "title"]);
   input.value = params.get("q") || "";
-  categoryFilter.value = params.get("category") || "";
+  let requestedCategory = params.get("category") || "";
   sortFilter.value = allowedSorts.has(params.get("sort")) ? params.get("sort") : "relevance";
 
   let index = [];
@@ -89,12 +89,13 @@ permalink: /search/index.html
   }
 
   function syncCategoryOptions(items) {
-    const selected = categoryFilter.value;
+    const selected = categoryFilter.value || requestedCategory;
     const categories = [...new Set(items.map(item => item.category).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b, "ru"));
     categoryFilter.replaceChildren(new Option("Все разделы", ""));
     categories.forEach(category => categoryFilter.add(new Option(category, category)));
     categoryFilter.value = categories.includes(selected) ? selected : "";
+    requestedCategory = categoryFilter.value;
   }
 
   function collectMatches(tokens) {
@@ -228,6 +229,7 @@ permalink: /search/index.html
     queueServiceSearch();
   });
   categoryFilter.addEventListener("change", () => {
+    requestedCategory = categoryFilter.value;
     updateUrl();
     render();
   });
