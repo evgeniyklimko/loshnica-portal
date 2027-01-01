@@ -8871,3 +8871,67 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 @media(max-width:680px){
   .people-story-image{max-height:240px;aspect-ratio:16/9}
 }
+
+/* History article media: keep illustrations, maps and period artwork visible without cropping. */
+.article-history-visual{
+  overflow:hidden;
+  border:1px solid #E5EAF1;
+  border-radius:20px;
+  background:#F8FAFC;
+}
+.article-history-visual .article-image{
+  display:block;
+  width:100%;
+  max-height:560px;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:0;
+}
+.article-history-visual.history-visual-vector,
+.article-history-visual.history-visual-period-map,
+.article-history-visual.history-visual-period-artwork,
+.article-history-visual.history-visual-period-painting{
+  padding:clamp(12px,2.5vw,26px);
+  background:linear-gradient(145deg,#F5F3EC 0%,#EEF2F4 58%,#F8F7F1 100%);
+}
+.article-history-visual.history-visual-vector .article-image,
+.article-history-visual.history-visual-period-map .article-image,
+.article-history-visual.history-visual-period-artwork .article-image,
+.article-history-visual.history-visual-period-painting .article-image{
+  max-height:520px;
+  aspect-ratio:auto;
+  object-fit:contain;
+  mix-blend-mode:normal;
+}
+.article-history-visual.history-visual-vector .article-image{mix-blend-mode:multiply}
+.article-history-visual.history-visual-archival-bw .article-image{filter:grayscale(1) contrast(1.04)}
+.article-history-visual.history-visual-archival-color .article-image{filter:saturate(.86) sepia(.06)}
+.article-history-visual .article-image-credit{
+  display:block;
+  margin:0;
+  padding:12px 15px 14px;
+  color:#64748B;
+  font-size:.78rem;
+  line-height:1.55;
+}
+.article-visual-kind{
+  display:inline-flex;
+  align-items:center;
+  min-height:24px;
+  padding:4px 9px;
+  border:1px solid #DCE5EF;
+  border-radius:999px;
+  background:#F1F5F9;
+  color:#405873;
+  font-size:.68rem;
+  font-weight:850;
+}
+@media(max-width:680px){
+  .article-history-visual{margin:18px 0 24px;border-radius:16px}
+  .article-history-visual .article-image{aspect-ratio:4/3}
+  .article-history-visual.history-visual-vector .article-image,
+  .article-history-visual.history-visual-period-map .article-image,
+  .article-history-visual.history-visual-period-artwork .article-image,
+  .article-history-visual.history-visual-period-painting .article-image{aspect-ratio:auto}
+  .article-history-visual .article-image-credit{padding:10px 11px 12px;font-size:.72rem}
+}
