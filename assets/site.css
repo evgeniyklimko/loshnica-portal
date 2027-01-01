@@ -5650,3 +5650,9 @@ html,body{background:#F5F6F8!important;color:#1E293B!important}
 .history-current-view figcaption{margin-top:8px;color:var(--muted);font-size:.69rem;line-height:1.45}
 .history-current-view figcaption a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 @media(max-width:680px){.history-current-view{grid-template-columns:1fr;gap:14px;padding:14px}.history-current-view img{max-height:280px}}
+
+/* Historical maps must remain fully legible instead of being cropped like photographs. */
+.history-entry-visual.history-visual-period-map{background:#F8F1E5}
+.history-entry-visual.history-visual-period-map img{object-fit:contain;background:#F8F1E5}
+.article-history-visual.history-visual-period-map{padding:12px;border-radius:16px;background:#F8F1E5}
+.article-history-visual.history-visual-period-map .article-image{width:100%;max-height:560px;object-fit:contain}
