@@ -11,7 +11,7 @@ const [eleventy, home, news, search, searchIndex, layout, weather, sw, css] = aw
 assert.ok(eleventy.includes('addCollection("searchable"'), "Searchable collection is required");
 assert.ok(eleventy.includes('addCollection("latestPosts"'), "Homepage latest-posts collection is required");
 assert.ok(eleventy.includes('addCollection("newsPosts"'), "News must have its own collection");
-assert.ok(home.includes("home-feature-shell") && home.includes("kpi-grid"), "Editorial homepage and portal metrics are required");
+assert.ok(home.includes("home-feature-shell") && home.includes("home-stats"), "Editorial homepage and compact metrics are required");
 assert.ok(news.includes("collections.newsPosts"), "News page must not mix in history and people posts");
 assert.ok(search.includes("/search-index.json"), "Search page must load the static index");
 assert.ok(search.includes('fetch("/api/community"'), "Search must include published community submissions");
@@ -34,6 +34,6 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v29"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v30"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(layout.includes('rel="apple-touch-icon"') && layout.includes('navigator.serviceWorker.register'), "PWA icon and Service Worker registration are required");
 console.log("Portal dashboard, search, PWA and weather checks passed.");
