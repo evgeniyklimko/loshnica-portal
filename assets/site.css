@@ -7529,3 +7529,55 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
  .home-feature-read,.news-page>.cards>.card{transition:none!important}
  .home-feature:hover .home-feature-read,.news-page>.cards>.card:hover{transform:none}
 }
+
+
+/* Porto-inspired finish: a stronger editorial footer and compact mobile rhythm. */
+.portal-footer{
+  margin-top:clamp(42px,6vw,76px);
+  padding:clamp(30px,4vw,48px) 0 18px;
+  border-top:0;
+  background:#17263B;
+  color:#E2E8F0;
+}
+.portal-footer-inner{
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(150px,.8fr));
+  gap:clamp(24px,4vw,54px);
+  width:min(1120px,calc(100% - 40px));
+  margin:0 auto;
+}
+.portal-footer .footer-brand-name,
+.portal-footer .footer-brand-name span{color:#FFFFFF}
+.portal-footer .footer-brand p{color:#CBD5E1;max-width:38ch}
+.portal-footer .footer-nav-group strong{color:#93C5FD}
+.portal-footer .footer-nav-group a{color:#E2E8F0;text-underline-offset:4px}
+.portal-footer .footer-nav-group a:hover,
+.portal-footer .footer-nav-group a:focus-visible{color:#FFFFFF;text-decoration:underline}
+.portal-footer .footer-telegram-link{
+  border-color:rgba(191,219,254,.28);
+  background:rgba(255,255,255,.08);
+  color:#FFFFFF;
+}
+.portal-footer .footer-telegram-link:hover{background:rgba(255,255,255,.15)}
+.portal-footer-bottom{
+  border-top-color:rgba(226,232,240,.18);
+  color:#CBD5E1;
+}
+.portal-footer-bottom a{color:#BFDBFE!important}
+@media(max-width:760px){
+  .portal-footer{padding:30px 0 16px}
+  .portal-footer-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;width:calc(100% - 36px)}
+  .footer-brand{grid-column:1/-1;max-width:560px}
+  .footer-nav-group{gap:10px}
+  .footer-nav-group a{min-height:34px;display:inline-flex;align-items:center}
+  .portal-footer-bottom{width:calc(100% - 36px);margin-top:22px;gap:8px}
+}
+@media(max-width:420px){
+  .portal-footer-inner{gap:20px 14px;width:calc(100% - 28px)}
+  .portal-footer .footer-brand p{font-size:.82rem}
+  .footer-nav-group a{font-size:.8rem}
+  .portal-footer-bottom{width:calc(100% - 28px);font-size:.74rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .portal-footer a{transition:none!important}
+}
