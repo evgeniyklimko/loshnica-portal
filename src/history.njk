@@ -72,6 +72,19 @@ permalink: /history/index.html
       <button type="button" id="history-time-go" class="history-utility-button" disabled>Перейти к выбранному году</button>
     </div>
 
+    <div class="history-theme-picker" aria-label="Истории по темам">
+      <div class="history-theme-heading">
+        <span class="history-filter-label">Исследовать по теме</span>
+        <span class="history-theme-hint">Темы формируются по содержанию историй</span>
+      </div>
+      <div class="history-theme-buttons" id="history-theme-buttons"></div>
+    </div>
+
+    <div class="history-view-switch" role="group" aria-label="Представление историй">
+      <button type="button" class="history-view-button is-active" data-history-view="timeline" aria-pressed="true">Хронология</button>
+      <button type="button" class="history-view-button" data-history-view="gallery" aria-pressed="false">Галерея</button>
+    </div>
+
     <div class="history-results-toolbar">
       <span id="history-results-label">Хронология от ранних лет к нашим дням</span>
       <div class="history-results-actions">
@@ -133,10 +146,44 @@ permalink: /history/index.html
     const timeFirst = root.querySelector("#history-time-first");
     const timeLast = root.querySelector("#history-time-last");
     const timeGo = root.querySelector("#history-time-go");
+    const themeButtons = root.querySelector("#history-theme-buttons");
+    const viewButtons = root.querySelectorAll("[data-history-view]");
+
     const entries = [...timeline.querySelectorAll(".history-entry")];
     const years = [...new Set(entries.map(entry => entry.dataset.year).filter(Boolean))].sort((a,b) => Number(a)-Number(b));
     let selectedEra = "all";
-    let newestFirst = false;
+    let newestFirst = false;\n    let selectedTheme = "all";\n    let currentView = "timeline";
+
+    const themeDefinitions = [
+      {id:"buildings",label:"Церкви и здания",terms:["церк","храм","часов","здани","усадьб","мост","приход"]},
+      {id:"people",label:"Люди и семьи",terms:["семь","фамил","жител","священ","священник","учител","врач","купец","крестьянин","имя "]},
+      {id:"education",label:"Образование",terms:["школ","училищ","образован","ученик","гимназ"]},
+      {id:"work",label:"Работа и хозяйство",terms:["завод","фабрик","мельниц","станц","аэродром","железн","рынок","торгов","предприят","колхоз","совхоз"]},
+      {id:"places",label:"Места и окрестности",terms:["деревн","хутор","урочищ","болот","озер","исчезнув","топоним","лес","улиц"]},
+      {id:"events",label:"События и перемены",terms:[]}
+    ];
+    function themeFor(entry) {
+      const haystack = (entry.dataset.search + " " + entry.textContent).toLocaleLowerCase("ru");
+      return themeDefinitions.find(theme => theme.terms.some(term => haystack.includes(term)))?.id || "events";
+    }
+    entries.forEach(entry => { entry.dataset.theme = themeFor(entry); });
+    const themeCounts = themeDefinitions.map(theme => ({...theme,count:entries.filter(entry=>entry.dataset.theme===theme.id).length})).filter(theme=>theme.count>0);
+    const allThemeButton = document.createElement("button");
+    allThemeButton.type = "button";
+    allThemeButton.className = "history-theme-button is-active";
+    allThemeButton.dataset.theme = "all";
+    allThemeButton.setAttribute("aria-pressed","true");
+    allThemeButton.textContent = "Все темы · " + entries.length;
+    themeButtons.append(allThemeButton);
+    themeCounts.forEach(theme => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "history-theme-button";
+      button.dataset.theme = theme.id;
+      button.setAttribute("aria-pressed","false");
+      button.textContent = theme.label + " · " + theme.count;
+      themeButtons.append(button);
+    });
 
     years.forEach(year => {
       const option = document.createElement("option");
@@ -163,10 +210,10 @@ permalink: /history/index.html
       const selectedYear = yearSelect.value;
       let visible = 0;
       entries.forEach(entry => {
-        const matchesEra = selectedEra === "all" || entry.dataset.era === selectedEra;
+        const matchesEra = selectedEra === "all" || entry.dataset.era === selectedEra;\n        const matchesTheme = selectedTheme === "all" || entry.dataset.theme === selectedTheme;
         const matchesYear = selectedYear === "all" || entry.dataset.year === selectedYear;
         const matchesText = !query || (entry.dataset.search + " " + entry.textContent).toLocaleLowerCase("ru").includes(query);
-        const show = matchesEra && matchesYear && matchesText;
+        const show = matchesEra && matchesYear && matchesTheme && matchesText;
         entry.hidden = !show;
         if (show) visible++;
       });
@@ -179,10 +226,10 @@ permalink: /history/index.html
         button.classList.toggle("is-active", active);
         button.setAttribute("aria-pressed", String(active));
       });
-      const filtered = selectedEra !== "all" || selectedYear !== "all" || query.length > 0;
+      const filtered = selectedEra !== "all" || selectedYear !== "all" || selectedTheme !== "all" || query.length > 0;
       reset.hidden = !filtered;
       sortButton.textContent = newestFirst ? "Сначала новые ↓" : "Сначала старые ↑";
-      resultsLabel.textContent = newestFirst ? "Хронология от наших дней к ранним годам" : "Хронология от ранних лет к нашим дням";
+      resultsLabel.textContent = currentView === "gallery" ? "Галерея исторических сюжетов" : (newestFirst ? "Хронология от наших дней к ранним годам" : "Хронология от ранних лет к нашим дням");\n      themeButtons.querySelectorAll("button[data-theme]").forEach(button => { const active = button.dataset.theme === selectedTheme; button.classList.toggle("is-active",active); button.setAttribute("aria-pressed",String(active)); });\n      timeline.classList.toggle("is-gallery",currentView === "gallery");\n      viewButtons.forEach(button => { const active = button.dataset.historyView === currentView; button.classList.toggle("is-active",active); button.setAttribute("aria-pressed",String(active)); });
     }
 
     eraButtons.addEventListener("click", event => {
@@ -191,7 +238,7 @@ permalink: /history/index.html
       selectedEra = button.dataset.era;
       render();
     });
-    search.addEventListener("input", render);
+    themeButtons.addEventListener("click", event => { const button = event.target.closest("button[data-theme]"); if (!button) return; selectedTheme = button.dataset.theme; render(); });\n    viewButtons.forEach(button => button.addEventListener("click", () => { currentView = button.dataset.historyView; render(); }));\n    search.addEventListener("input", render);
     yearSelect.addEventListener("change", render);
     timeRange.addEventListener("input", syncTimeJump);
     timeGo.addEventListener("click", () => {
