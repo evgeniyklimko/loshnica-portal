@@ -8,10 +8,10 @@ permalink: /history/index.html
     <div class="history-hero-copy">
       <p class="eyebrow">ПАМЯТЬ МЕСТА</p>
       <h1>История Лошницы</h1>
-      <p class="lead">События, документы и судьбы людей, связанные с Лошницей и окрестными деревнями. Собираем прошлое по годам, историям и свидетельствам.</p>
-      <div class="history-hero-note"><span aria-hidden="true">⌛</span><span>От старых документов до памяти жителей</span></div>
+      <p class="lead">Хроника места и людей: от первых письменных упоминаний до сегодняшней Лошницы. Выберите эпоху, год или конкретную историю.</p>
+      <div class="history-hero-note"><span aria-hidden="true">⌛</span><span>Документы, фотографии и свидетельства разных эпох</span></div>
     </div>
-    <div class="history-hero-art" aria-hidden="true"><img class="history-hero-illustration" src="/assets/history-illustration.svg" alt=""></div>
+    <div class="history-hero-stamp" aria-hidden="true"><span>ЛОШНИЦА</span><strong>1563</strong><small>ПИСЬМЕННАЯ ЛЕТОПИСЬ</small></div>
   </section>
 
   {% set items = collections.historyPosts %}
@@ -19,47 +19,77 @@ permalink: /history/index.html
   <section class="history-library" aria-labelledby="history-library-title">
     <div class="history-library-heading">
       <div>
-        <p class="history-kicker">ХРОНИКА И МАТЕРИАЛЫ</p>
-        <h2 id="history-library-title">Историческая лента</h2>
-        <p>Найдите рассказ по году или словам в заголовке и описании.</p>
+        <p class="history-kicker">ХРОНОЛОГИЯ</p>
+        <h2 id="history-library-title">Найти событие</h2>
+        <p>Сначала выберите исторический период или найдите фамилию, место, учреждение и событие по словам.</p>
       </div>
-      <span class="history-count" id="history-count" aria-live="polite">{{ items.length }} материалов</span>
+      <span class="history-count" id="history-count" aria-live="polite">{{ items.length }} историй</span>
     </div>
 
-    <div class="history-controls">
+    <div class="history-discovery">
       <label class="history-search">
         <span>Поиск по истории</span>
-        <span class="history-search-field">
-          <span aria-hidden="true">⌕</span>
-          <input id="history-search-input" type="search" placeholder="Например, церковь, школа, фамилия…" autocomplete="off">
-        </span>
+        <span class="history-search-field"><span aria-hidden="true">⌕</span><input id="history-search-input" type="search" placeholder="Например, церковь, школа, фамилия…" autocomplete="off"></span>
       </label>
-      <div class="history-year-filter">
-        <span>Период</span>
-        <div id="history-year-buttons" class="history-year-buttons" aria-label="Фильтр по году">
-          <button type="button" class="history-year-button is-active" data-year="all" aria-pressed="true">Все годы</button>
-        </div>
+      <label class="history-year-filter" for="history-year-select">
+        <span>Точный год</span>
+        <select id="history-year-select"><option value="all">Любой год</option></select>
+      </label>
+    </div>
+
+    <div class="history-era-picker" aria-label="Выбор исторической эпохи">
+      <span class="history-filter-label">Историческая эпоха</span>
+      <div class="history-era-buttons" id="history-era-buttons">
+        <button type="button" class="history-era-button is-active" data-era="all" aria-pressed="true">Все эпохи</button>
+        <button type="button" class="history-era-button" data-era="early" aria-pressed="false">ВКЛ и ранняя история · до 1794</button>
+        <button type="button" class="history-era-button" data-era="empire" aria-pressed="false">Российская империя · 1795–1917</button>
+        <button type="button" class="history-era-button" data-era="interwar" aria-pressed="false">1918–1940</button>
+        <button type="button" class="history-era-button" data-era="war" aria-pressed="false">Военные годы · 1941–1945</button>
+        <button type="button" class="history-era-button" data-era="soviet" aria-pressed="false">Советская Лошница · 1946–1991</button>
+        <button type="button" class="history-era-button" data-era="modern" aria-pressed="false">Современность · с 1992</button>
+      </div>
+    </div>
+
+    <div class="history-results-toolbar">
+      <span id="history-results-label">Хронология от ранних лет к нашим дням</span>
+      <div class="history-results-actions">
+        <button type="button" id="history-sort-button" class="history-utility-button" aria-label="Изменить порядок событий">Сначала старые ↑</button>
+        <button type="button" id="history-reset-button" class="history-utility-button" hidden>Сбросить фильтры</button>
       </div>
     </div>
 
     <div class="history-timeline" id="history-timeline">
       {% for item in items %}
-      <a class="history-entry" href="{{ item.url }}" data-year="{{ item.date | year }}">
-        <span class="history-entry-date">{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</span>
+      {% set year = item.data.year or (item.date | year) %}
+      <a class="history-entry" href="{{ item.url }}" data-year="{{ year }}" data-era="{% if year < 1795 %}early{% elif year < 1918 %}empire{% elif year < 1941 %}interwar{% elif year < 1946 %}war{% elif year < 1992 %}soviet{% else %}modern{% endif %}" data-search="{{ item.data.title }} {{ item.data.description }} {{ item.data.topic or '' }} {{ item.data.people or '' }} {{ item.data.place or '' }}">
+        <span class="history-entry-date">{{ item.data.event_date or year }}</span>
         <span class="history-entry-marker" aria-hidden="true"><span></span></span>
         <span class="history-entry-card">
           <span class="history-entry-meta">
-            <span class="history-entry-category">{{ item.data.category or "История" }}</span>
+            <span class="history-entry-category">{{ item.data.topic or item.data.category or "История" }}</span>
+            <span class="history-entry-era">{% if year < 1795 %}Ранняя история{% elif year < 1918 %}Российская империя{% elif year < 1941 %}Межвоенный период{% elif year < 1946 %}Военные годы{% elif year < 1992 %}Советская эпоха{% else %}Современность{% endif %}</span>
             {% if "ТЕСТ" in item.data.title %}<span class="history-entry-demo">Демонстрационный материал</span>{% endif %}
           </span>
+          {% if item.data.image and item.data.visual_type and item.data.visual_type != "vector" %}
+          <span class="history-entry-visual history-visual-{{ item.data.visual_type }}">
+            <img src="{{ item.data.image }}" alt="{{ item.data.image_alt or item.data.title }}" loading="lazy" decoding="async">
+            <span class="history-visual-label">{% if item.data.visual_type == "painting" %}Живописная реконструкция{% elif item.data.visual_type == "archival-bw" %}Архивная чёрно-белая фотография{% elif item.data.visual_type == "archival-color" %}Цветная архивная фотография{% elif item.data.visual_type == "digital-photo" %}Современная цифровая фотография{% else %}Иллюстрация{% endif %}</span>
+          </span>
+          {% else %}
+          <span class="history-entry-visual-placeholder" aria-label="Историческое изображение подбирается">
+            <span class="history-placeholder-year">{{ year }}</span>
+            <span class="history-placeholder-caption">ИСТОРИЧЕСКОЕ ИЗОБРАЖЕНИЕ</span>
+            <span class="history-placeholder-note">Фотография или живописная реконструкция будет добавлена отдельно</span>
+          </span>
+          {% endif %}
           <strong>{{ item.data.title }}</strong>
           {% if item.data.description %}<span class="history-entry-description">{{ item.data.description }}</span>{% endif %}
-          <span class="history-entry-link">Читать материал <span aria-hidden="true">↗</span></span>
+          <span class="history-entry-link">Открыть историю <span aria-hidden="true">↗</span></span>
         </span>
       </a>
       {% endfor %}
     </div>
-    <p class="history-no-results" id="history-no-results" hidden>По вашему запросу историй не найдено. Измените слова или выберите другой год.</p>
+    <p class="history-no-results" id="history-no-results" hidden>По выбранным условиям ничего не найдено. Попробуйте другую эпоху или очистите поиск.</p>
   </section>
 
   <script>
@@ -68,50 +98,68 @@ permalink: /history/index.html
     if (!root) return;
     const timeline = root.querySelector("#history-timeline");
     const search = root.querySelector("#history-search-input");
-    const yearButtons = root.querySelector("#history-year-buttons");
+    const yearSelect = root.querySelector("#history-year-select");
+    const eraButtons = root.querySelector("#history-era-buttons");
     const count = root.querySelector("#history-count");
     const empty = root.querySelector("#history-no-results");
+    const reset = root.querySelector("#history-reset-button");
+    const sortButton = root.querySelector("#history-sort-button");
+    const resultsLabel = root.querySelector("#history-results-label");
     const entries = [...timeline.querySelectorAll(".history-entry")];
-    const years = [...new Set(entries.map(entry => entry.dataset.year).filter(Boolean))]
-      .sort((a, b) => Number(b) - Number(a));
-    let selectedYear = "all";
+    const years = [...new Set(entries.map(entry => entry.dataset.year).filter(Boolean))].sort((a,b) => Number(a)-Number(b));
+    let selectedEra = "all";
+    let newestFirst = false;
 
     years.forEach(year => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "history-year-button";
-      button.dataset.year = year;
-      button.textContent = year;
-      button.setAttribute("aria-pressed", "false");
-      yearButtons.append(button);
+      const option = document.createElement("option");
+      option.value = year;
+      option.textContent = year;
+      yearSelect.append(option);
     });
 
     function render() {
       const query = search.value.trim().toLocaleLowerCase("ru");
+      const selectedYear = yearSelect.value;
       let visible = 0;
       entries.forEach(entry => {
+        const matchesEra = selectedEra === "all" || entry.dataset.era === selectedEra;
         const matchesYear = selectedYear === "all" || entry.dataset.year === selectedYear;
-        const matchesText = !query || entry.textContent.toLocaleLowerCase("ru").includes(query);
-        const show = matchesYear && matchesText;
+        const matchesText = !query || (entry.dataset.search + " " + entry.textContent).toLocaleLowerCase("ru").includes(query);
+        const show = matchesEra && matchesYear && matchesText;
         entry.hidden = !show;
         if (show) visible++;
       });
-      count.textContent = visible + " из " + entries.length;
+      const ordered = [...entries].sort((a,b) => (Number(a.dataset.year)-Number(b.dataset.year)) * (newestFirst ? -1 : 1));
+      ordered.forEach(entry => timeline.append(entry));
+      count.textContent = visible + " из " + entries.length + " историй";
       empty.hidden = visible !== 0;
-      yearButtons.querySelectorAll("button").forEach(button => {
-        const active = button.dataset.year === selectedYear;
+      eraButtons.querySelectorAll("button[data-era]").forEach(button => {
+        const active = button.dataset.era === selectedEra;
         button.classList.toggle("is-active", active);
         button.setAttribute("aria-pressed", String(active));
       });
+      const filtered = selectedEra !== "all" || selectedYear !== "all" || query.length > 0;
+      reset.hidden = !filtered;
+      sortButton.textContent = newestFirst ? "Сначала новые ↓" : "Сначала старые ↑";
+      resultsLabel.textContent = newestFirst ? "Хронология от наших дней к ранним годам" : "Хронология от ранних лет к нашим дням";
     }
 
-    yearButtons.addEventListener("click", event => {
-      const button = event.target.closest("button[data-year]");
+    eraButtons.addEventListener("click", event => {
+      const button = event.target.closest("button[data-era]");
       if (!button) return;
-      selectedYear = button.dataset.year;
+      selectedEra = button.dataset.era;
       render();
     });
     search.addEventListener("input", render);
+    yearSelect.addEventListener("change", render);
+    sortButton.addEventListener("click", () => { newestFirst = !newestFirst; render(); });
+    reset.addEventListener("click", () => {
+      selectedEra = "all";
+      yearSelect.value = "all";
+      search.value = "";
+      render();
+      search.focus();
+    });
     render();
   })();
   </script>
