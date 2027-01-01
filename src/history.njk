@@ -152,7 +152,9 @@ permalink: /history/index.html
     const entries = [...timeline.querySelectorAll(".history-entry")];
     const years = [...new Set(entries.map(entry => entry.dataset.year).filter(Boolean))].sort((a,b) => Number(a)-Number(b));
     let selectedEra = "all";
-    let newestFirst = false;\n    let selectedTheme = "all";\n    let currentView = "timeline";
+    let newestFirst = false;
+    let selectedTheme = "all";
+    let currentView = "timeline";
 
     const themeDefinitions = [
       {id:"buildings",label:"Церкви и здания",terms:["церк","храм","часов","здани","усадьб","мост","приход"]},
@@ -210,7 +212,8 @@ permalink: /history/index.html
       const selectedYear = yearSelect.value;
       let visible = 0;
       entries.forEach(entry => {
-        const matchesEra = selectedEra === "all" || entry.dataset.era === selectedEra;\n        const matchesTheme = selectedTheme === "all" || entry.dataset.theme === selectedTheme;
+        const matchesEra = selectedEra === "all" || entry.dataset.era === selectedEra;
+        const matchesTheme = selectedTheme === "all" || entry.dataset.theme === selectedTheme;
         const matchesYear = selectedYear === "all" || entry.dataset.year === selectedYear;
         const matchesText = !query || (entry.dataset.search + " " + entry.textContent).toLocaleLowerCase("ru").includes(query);
         const show = matchesEra && matchesYear && matchesTheme && matchesText;
@@ -229,7 +232,10 @@ permalink: /history/index.html
       const filtered = selectedEra !== "all" || selectedYear !== "all" || selectedTheme !== "all" || query.length > 0;
       reset.hidden = !filtered;
       sortButton.textContent = newestFirst ? "Сначала новые ↓" : "Сначала старые ↑";
-      resultsLabel.textContent = currentView === "gallery" ? "Галерея исторических сюжетов" : (newestFirst ? "Хронология от наших дней к ранним годам" : "Хронология от ранних лет к нашим дням");\n      themeButtons.querySelectorAll("button[data-theme]").forEach(button => { const active = button.dataset.theme === selectedTheme; button.classList.toggle("is-active",active); button.setAttribute("aria-pressed",String(active)); });\n      timeline.classList.toggle("is-gallery",currentView === "gallery");\n      viewButtons.forEach(button => { const active = button.dataset.historyView === currentView; button.classList.toggle("is-active",active); button.setAttribute("aria-pressed",String(active)); });
+      resultsLabel.textContent = currentView === "gallery" ? "Галерея исторических сюжетов" : (newestFirst ? "Хронология от наших дней к ранним годам" : "Хронология от ранних лет к нашим дням");
+      themeButtons.querySelectorAll("button[data-theme]").forEach(button => { const active = button.dataset.theme === selectedTheme; button.classList.toggle("is-active",active); button.setAttribute("aria-pressed",String(active)); });
+      timeline.classList.toggle("is-gallery",currentView === "gallery");
+      viewButtons.forEach(button => { const active = button.dataset.historyView === currentView; button.classList.toggle("is-active",active); button.setAttribute("aria-pressed",String(active)); });
     }
 
     eraButtons.addEventListener("click", event => {
@@ -238,13 +244,16 @@ permalink: /history/index.html
       selectedEra = button.dataset.era;
       render();
     });
-    themeButtons.addEventListener("click", event => { const button = event.target.closest("button[data-theme]"); if (!button) return; selectedTheme = button.dataset.theme; render(); });\n    viewButtons.forEach(button => button.addEventListener("click", () => { currentView = button.dataset.historyView; render(); }));\n    search.addEventListener("input", render);
+    themeButtons.addEventListener("click", event => { const button = event.target.closest("button[data-theme]"); if (!button) return; selectedTheme = button.dataset.theme; render(); });
+    viewButtons.forEach(button => button.addEventListener("click", () => { currentView = button.dataset.historyView; render(); }));
+    search.addEventListener("input", render);
     yearSelect.addEventListener("change", render);
     timeRange.addEventListener("input", syncTimeJump);
     timeGo.addEventListener("click", () => {
       const year = years[Number(timeRange.value)];
       if (!year) return;
       selectedEra = "all";
+      selectedTheme = "all";
       search.value = "";
       yearSelect.value = year;
       render();
@@ -254,6 +263,7 @@ permalink: /history/index.html
     sortButton.addEventListener("click", () => { newestFirst = !newestFirst; render(); });
     reset.addEventListener("click", () => {
       selectedEra = "all";
+      selectedTheme = "all";
       yearSelect.value = "all";
       search.value = "";
       render();
