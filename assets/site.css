@@ -8294,3 +8294,127 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
   .directory-card{transition:none!important}
   .directory-card:hover{transform:none}
 }
+
+
+/* Porto-inspired finish: vacancies and community noticeboards. */
+.jobs-page .jobs-hero,
+.announcements-page .announcements-hero{
+  border-color:#E2EAF3;
+  background:
+    radial-gradient(circle at 88% 18%,rgba(36,87,197,.09),transparent 30%),
+    linear-gradient(118deg,#F7FAFE 0%,#FFFFFF 58%,#F8FAFD 100%);
+}
+.jobs-page .jobs-hero-copy .eyebrow,
+.announcements-page .announcements-hero-copy .eyebrow{
+  color:#2457C5;
+  letter-spacing:.11em;
+}
+.jobs-page .jobs-hero-note,
+.announcements-page .announcements-hero-note{
+  width:fit-content;
+  max-width:100%;
+  padding:7px 11px;
+  border:1px solid #E1EAF5;
+  border-radius:999px;
+  background:rgba(255,255,255,.82);
+}
+.jobs-page .listing-section,
+.announcements-page .listing-section{
+  scroll-margin-top:24px;
+}
+.jobs-page .listing-section>h2,
+.announcements-page .listing-section>h2{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.jobs-page .listing-section>h2:before,
+.announcements-page .listing-section>h2:before{
+  content:"";
+  display:block;
+  width:5px;
+  height:1.15em;
+  flex:0 0 5px;
+  border-radius:99px;
+  background:#E56D50;
+}
+.jobs-page .listing-search,
+.announcements-page .listing-search{
+  min-height:52px;
+  padding-inline:16px;
+  border-color:#D7E1EC;
+  border-radius:14px;
+  background:#FFFFFF;
+  box-shadow:0 3px 12px rgba(23,38,59,.035);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.jobs-page .listing-search::placeholder,
+.announcements-page .listing-search::placeholder{
+  color:#8190A3;
+}
+.jobs-page .listing-search:focus,
+.announcements-page .listing-search:focus{
+  border-color:#7EA5DE;
+  background:#FFFFFF;
+  outline:3px solid rgba(36,87,197,.12);
+  box-shadow:0 5px 16px rgba(36,87,197,.08);
+}
+.jobs-page .resident-listing,
+.announcements-page .resident-listing{
+  position:relative;
+  overflow:hidden;
+}
+.jobs-page .resident-listing:before,
+.announcements-page .resident-listing:before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:3px;
+  background:linear-gradient(90deg,#2457C5 0%,#8DB2E8 68%,#E56D50 100%);
+  opacity:.8;
+}
+.jobs-page .resident-listing .community-card-meta time,
+.announcements-page .resident-listing .community-card-meta time{
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.jobs-page .resident-listing .community-card-photos img,
+.announcements-page .resident-listing .community-card-photos img{
+  background:#F1F5F9;
+  object-position:center;
+}
+.jobs-page .resident-listing .community-card-body,
+.announcements-page .resident-listing .community-card-body{
+  overflow-wrap:anywhere;
+}
+.jobs-page .jobs-page-submit,
+.announcements-page .announcement-actions .btn{
+  min-height:48px;
+  border-radius:14px;
+  font-weight:850;
+}
+.jobs-page .listing-section>.cards>.card:focus-visible,
+.announcements-page .listing-section>.cards>.card:focus-visible{
+  outline:3px solid rgba(36,87,197,.28);
+  outline-offset:3px;
+}
+@media(max-width:680px){
+  .jobs-page .jobs-hero,
+  .announcements-page .announcements-hero{
+    background:linear-gradient(145deg,#F5F8FD 0%,#FFFFFF 78%);
+  }
+  .jobs-page .jobs-hero-note,
+  .announcements-page .announcements-hero-note{
+    font-size:.78rem;
+  }
+  .jobs-page .listing-search,
+  .announcements-page .listing-search{
+    min-height:50px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .jobs-page .listing-search,
+  .announcements-page .listing-search{
+    transition:none;
+  }
+}
