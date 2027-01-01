@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, originHelper, authStart, authCallback] = await Promise.all([
+const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, originHelper, authStart, authCallback, directoryPage, hospitalDirectoryEntry] = await Promise.all([
   read("../src/services.njk"),
   read("../functions/api/services.js"),
   read("../functions/api/admin/services.js"),
@@ -12,7 +12,9 @@ const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, 
   read("../src/_includes/layout.njk"),
   read("../functions/_lib/public-origin.js"),
   read("../functions/api/auth/telegram/start.js"),
-  read("../functions/api/auth/telegram/callback.js")
+  read("../functions/api/auth/telegram/callback.js"),
+  read("../src/directory.njk"),
+  read("../src/directory/loshnitsa-hospital.md")
 ]);
 
 const categories = [
@@ -44,6 +46,14 @@ for (const category of categories) {
   assert.ok(page.includes(category), `Services form/page is missing category: ${category}`);
 }
 assert.match(layout, /href="\/services\/">Услуги мастеров/);
+
+assert.ok(page.includes('categoryCount.textContent=cards.length+" направлений"'), "The service category count must stay in sync with the available categories.");
+assert.ok(directoryPage.includes("item.data.phone or item.data.phones"), "The directory must render both single and multiple phone contacts.");
+assert.ok(directoryPage.includes('role="group" aria-label="Телефоны"'), "Multiple phone numbers must be grouped accessibly.");
+assert.ok(directoryPage.includes('query.replace(/\\D/g, "")') && directoryPage.includes('cardDigits.includes(queryDigits)'), "The directory search must find phone numbers regardless of spaces and punctuation.");
+for (const phone of ["+375 17 772-53-13", "+375 17 772-57-39", "+375 17 772-52-16", "+375 17 772-52-35"]) {
+  assert.ok(hospitalDirectoryEntry.includes(phone), "The hospital directory entry is missing a phone number: " + phone);
+}
 assert.match(moderation, /Услуги мастеров: очередь модерации/);
 assert.match(moderation, /fetch\('\/api\/admin\/services'/);
 assert.match(moderation, /fetch\('\/api\/admin\/services\//);
