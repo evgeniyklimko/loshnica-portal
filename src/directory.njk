@@ -79,7 +79,7 @@ permalink: /directory/index.html
           {% if item.data.address %}
           <div class="directory-detail"><span aria-hidden="true">⌖</span><p>{{ item.data.address }}</p></div>
           {% endif %}
-          {% if item.data.phone %}
+          {% if item.data.phone or item.data.phones %}
           <div class="directory-detail directory-phone-detail">
             <span aria-hidden="true">☎</span>
             <div class="directory-phone-list" role="group" aria-label="Телефоны">
