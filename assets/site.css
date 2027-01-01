@@ -8835,3 +8835,6 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
  .history-entry:hover .history-entry-card{transform:none}
  .history-era-button,.history-utility-button,.history-theme-button,.history-view-button,.history-entry-card{transition:none!important}
 }
+
+/* Keep vector sketches out of photo-led homepage story cards. */
+.home-story-card>img[src$=".svg"]{display:none}
