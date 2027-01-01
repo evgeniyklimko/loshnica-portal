@@ -73,7 +73,7 @@ permalink: /history/index.html
           {% if item.data.image and item.data.visual_type and item.data.visual_type != "vector" %}
           <span class="history-entry-visual history-visual-{{ item.data.visual_type }}">
             <img src="{{ item.data.image }}" alt="{{ item.data.image_alt or item.data.title }}" loading="lazy" decoding="async">
-            <span class="history-visual-label">{% if item.data.visual_type == "painting" %}Живописная реконструкция{% elif item.data.visual_type == "archival-bw" %}Архивная чёрно-белая фотография{% elif item.data.visual_type == "archival-color" %}Цветная архивная фотография{% elif item.data.visual_type == "digital-photo" %}Современная цифровая фотография{% else %}Иллюстрация{% endif %}</span>
+            <span class="history-visual-label">{% if item.data.visual_type == "painting" %}Живописная реконструкция{% elif item.data.visual_type == "period-painting" %}Картина эпохи{% elif item.data.visual_type == "period-artwork" %}Историческая гравюра эпохи{% elif item.data.visual_type == "archival-bw" %}Архивная чёрно-белая фотография{% elif item.data.visual_type == "archival-color" %}Цветная архивная фотография{% elif item.data.visual_type == "digital-photo" %}Современная цифровая фотография{% else %}Иллюстрация{% endif %}</span>
           </span>
           {% else %}
           <span class="history-entry-visual-placeholder" aria-label="Историческое изображение подбирается">
