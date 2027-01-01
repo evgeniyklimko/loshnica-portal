@@ -17,10 +17,13 @@ layout: layout.njk
     {% if description %}<p class="lead article-deck">{{ description }}</p>{% endif %}
   </header>
 
-  {% if image and category == "История" and visual_type and visual_type != "vector" %}
-  <figure class="article-cover article-history-visual history-visual-{{ visual_type }}">
-    <img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}" fetchpriority="high">
-    <figcaption class="article-image-credit">{% if visual_type == "painting" %}Живописная реконструкция{% elif visual_type == "period-painting" %}Картина эпохи{% elif visual_type == "period-artwork" %}Историческая гравюра эпохи{% elif visual_type == "period-map" %}Историческая карта эпохи{% elif visual_type == "archival-bw" %}Архивная чёрно-белая фотография{% elif visual_type == "archival-color" %}Цветная архивная фотография{% elif visual_type == "digital-photo" %}Современная цифровая фотография{% endif %}{% if image_credit %} · {{ image_credit }}{% endif %}</figcaption>
+  {% if image and category == "История" %}
+  <figure class="article-cover article-history-visual history-visual-{{ visual_type or 'vector' }}">
+    <img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}" fetchpriority="high" decoding="async">
+    <figcaption class="article-image-credit">
+      <span class="article-visual-kind">{% if visual_type == "vector" or (not visual_type and image_origin and "Авторская" in image_origin) %}Авторская иллюстрация{% elif visual_type == "photograph" or visual_type == "digital-photo" %}Современная фотография{% elif visual_type == "painting" %}Живописная реконструкция{% elif visual_type == "period-painting" %}Картина эпохи{% elif visual_type == "period-artwork" %}Историческая гравюра эпохи{% elif visual_type == "period-map" %}Историческая карта эпохи{% elif visual_type == "archival-bw" %}Архивная чёрно-белая фотография{% elif visual_type == "archival-color" %}Цветная архивная фотография{% else %}Историческое изображение{% endif %}</span>
+      {% if image_credit %}<span> · {{ image_credit }}</span>{% endif %}
+    </figcaption>
   </figure>
 {% elif image and category != "История" %}
   <figure class="article-cover">
