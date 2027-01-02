@@ -30,6 +30,23 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const sourceSha = await getSandboxCommit();
+    await env.DB.prepare(
+      "UPDATE owner_release_requests SET status = 'failed', updated_at = CURRENT_TIMESTAMP, " +
+      "completed_at = CURRENT_TIMESTAMP, error_code = 'workflow_stale' " +
+      "WHERE status = 'running' AND updated_at < datetime('now', '-30 minutes')"
+    ).run();
+
+    const recent = await env.DB.prepare(
+      "SELECT id, source_sha, status, created_at FROM owner_release_requests " +
+      "WHERE created_at > datetime('now', '-1 minute') ORDER BY created_at DESC LIMIT 1"
+    ).first();
+    if (recent && recent.status !== "queued" && recent.status !== "running") {
+      return json({
+        error: "release_rate_limited",
+        message: "Подождите минуту перед следующим Save."
+      }, 429);
+    }
+
     const active = await env.DB.prepare(
       "SELECT id, source_sha, status, created_at FROM owner_release_requests " +
       "WHERE status IN ('queued', 'running') ORDER BY created_at ASC LIMIT 1"
