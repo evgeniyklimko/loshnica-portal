@@ -32,5 +32,8 @@ assert.ok(workflow.includes("SOURCE_BRANCH: sandbox/integration"), "Workflow mus
 assert.ok(!workflow.includes("inputs:"), "One-click release must not require GitHub form inputs.");
 assert.ok(!workflow.includes("CONFIRMATION:"), "One-click release must not require a second confirmation phrase.");
 assert.ok(workflow.includes("git rev-list --count refs/remotes/origin/main..HEAD"), "Release must safely skip when the Sandbox is already applied.");
+assert.ok(workflow.includes("git rev-list --count refs/remotes/origin/main..HEAD"), "Release must detect whether Sandbox changes remain.");
+assert.ok(workflow.includes("if: steps.delta.outputs.has_changes == 'true'"), "Merge must be skipped when Sandbox is already applied.");
+assert.ok(workflow.includes("fetch-depth: 0"), "Release must fetch full history before comparing Sandbox with main.");
 assert.ok(workflow.includes("gh pr merge"), "Workflow must merge only after its checks pass.");
 console.log("One-click release checks passed: owner-only same-origin dispatch, fixed Sandbox source, no second GitHub form, guarded CI and merge.");
