@@ -68,7 +68,6 @@ html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
 .account-nav-icon .account-nav-avatar{width:30px;height:30px;flex-basis:30px;border:1px solid #DCE5EF}
 .account-nav-button-label{display:block;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1}
 .account-nav-chevron{color:#718096;font-size:.75rem}
-.account-nav-trigger .account-nav-status{margin-left:-3px}
 .account-nav-panel{top:calc(100% + 9px);right:0}
 .header .head>.account-nav{order:2}
 .header .head>nav.nav-primary{order:3}
@@ -97,7 +96,6 @@ html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
 .account-nav-trigger .nav-tile-icon img,.account-nav-login .nav-tile-icon img{width:32px;height:32px;object-fit:contain}
 .account-nav-icon .account-nav-avatar{width:32px;height:32px;flex-basis:32px}
 .account-nav-trigger .nav-tile-label,.account-nav-login .nav-tile-label{display:block;max-width:100%;overflow:hidden;color:inherit;font-size:.75rem;font-weight:750;line-height:1.05;text-align:center;text-overflow:ellipsis;white-space:nowrap}
-.account-nav-trigger .account-nav-status{position:absolute;top:7px;right:calc(50% - 23px);width:8px;height:8px;border:1px solid #fff}
 .account-nav-details[open]>.account-nav-trigger{visibility:hidden}
 .account-nav-panel{top:calc(100% + 7px);right:0;z-index:600}
 .account-nav-login:focus-visible,.account-nav-trigger:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px}
