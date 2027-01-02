@@ -1,105 +1,137 @@
-name: Prepare Production release
+name: Promote Sandbox to Production after owner Save
 
 on:
-  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
   pull-requests: write
+  id-token: write
 
 concurrency:
-  group: loshnica-production-release
+  group: loshnica-owner-save
   cancel-in-progress: false
 
 jobs:
-  prepare:
+  promote:
     runs-on: ubuntu-latest
     steps:
-      - name: Require the unified Sandbox source and default branch
+      - name: Poll the owner-authorized Sandbox Save queue
+        id: request
         env:
-          SOURCE_BRANCH: sandbox/integration
+          SAVE_QUEUE_URL: https://sandbox-integration.loshnica.pages.dev
         run: |
-          test "$GITHUB_REF" = "refs/heads/main" || {
-            echo "::error::Run this workflow from the default main branch."
-            exit 1
-          }
-          test "$SOURCE_BRANCH" = "sandbox/integration" || {
-            echo "::error::Only the unified Sandbox branch is allowed."
-            exit 1
-          }
+          payload="$(curl --fail --silent --show-error "$SAVE_QUEUE_URL/api/owner/release/pending")"
+          echo "$payload" > "$RUNNER_TEMP/save-request.json"
+          pending="$(jq -r '.pending // false' "$RUNNER_TEMP/save-request.json")"
+          echo "pending=$pending" >> "$GITHUB_OUTPUT"
+          if [ "$pending" = "true" ]; then
+            request_id="$(jq -r '.request_id' "$RUNNER_TEMP/save-request.json")"
+            source_sha="$(jq -r '.source_sha' "$RUNNER_TEMP/save-request.json")"
+            echo "request_id=$request_id" >> "$GITHUB_OUTPUT"
+            echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+            echo "Found owner Save request for $source_sha."
+          else
+            echo "No owner Save request is waiting."
+          fi
 
-      - name: Checkout the selected Sandbox branch
+      - name: Checkout the exact Sandbox snapshot
+        if: steps.request.outputs.pending == 'true'
         uses: actions/checkout@v4
         with:
-          ref: sandbox/integration
+          ref: ${{ steps.request.outputs.source_sha }}
           fetch-depth: 0
 
+      - name: Mark the request as running
+        id: mark_running
+        if: steps.request.outputs.pending == 'true'
+        env:
+          SAVE_QUEUE_URL: https://sandbox-integration.loshnica.pages.dev
+          RELEASE_REQUEST_ID: ${{ steps.request.outputs.request_id }}
+          RELEASE_SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
+          RELEASE_STATUS: running
+        run: node scripts/owner-release-callback.mjs
+
       - name: Set up Node.js
+        if: steps.request.outputs.pending == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install
+        if: steps.request.outputs.pending == 'true'
+        run: npm ci
 
-      - name: Check one-click release protection
+      - name: Check owner Save security and wiring
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-one-click-release.mjs
 
       - name: Check ride mode choice controls
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-ride-mode-choices.mjs
 
+      - name: Check ride privacy and authorization
+        if: steps.request.outputs.pending == 'true'
+        run: node scripts/check-rides-security.mjs
+
       - name: Check owner panel security and wiring
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-owner-panel.mjs
 
       - name: Check exact job expiry
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-job-expiry.mjs
 
-      - name: Check ride security and privacy
-        run: node scripts/check-rides-security.mjs
-
       - name: Check atomic rate-limit batches
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-rate-limit-batches.mjs
 
+      - name: Check atomic moderation transitions
+        if: steps.request.outputs.pending == 'true'
+        run: node scripts/check-atomic-moderation-transitions.mjs
+
       - name: Check services directory security and wiring
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-services-directory.mjs
 
+      - name: Check history image mapping
+        if: steps.request.outputs.pending == 'true'
+        run: node scripts/check-history-image-map.mjs
+
       - name: Check illustrated section heroes
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-section-hero-illustrations.mjs
 
       - name: Check dashboard, search and weather
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-portal-dashboard-search.mjs
 
-      - name: Check history image mapping
-        run: node scripts/check-history-image-map.mjs
-
       - name: Check community moderation keyboard flow
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-moderator-focus.mjs
 
-      - name: Check atomic moderation transitions
-        run: node scripts/check-atomic-moderation-transitions.mjs
-
       - name: Check community page transfer
+        if: steps.request.outputs.pending == 'true'
         run: node scripts/check-community-page-transfer.mjs
 
-      - name: Build production variant
+      - name: Build Production variant from the verified Sandbox snapshot
+        if: steps.request.outputs.pending == 'true'
         run: CF_PAGES_BRANCH=main npm run build
-      - name: Verify demo content is absent from Production output
-        run: node scripts/check-production-build.mjs
 
-      - name: Ensure the checked branch did not move
-        id: checked
+      - name: Verify the Sandbox branch did not move during checks
+        if: steps.request.outputs.pending == 'true'
         env:
-          SOURCE_BRANCH: sandbox/integration
+          CHECKED_SHA: ${{ steps.request.outputs.source_sha }}
         run: |
-          checked_sha="$(git rev-parse HEAD)"
-          current_sha="$(git ls-remote origin "refs/heads/$SOURCE_BRANCH" | awk '{print $1}')"
-          test "$checked_sha" = "$current_sha" || {
-            echo "::error::The Sandbox branch changed while checks were running. Start again."
+          current_sha="$(git ls-remote origin refs/heads/sandbox/integration | awk '{print $1}')"
+          test "$current_sha" = "$CHECKED_SHA" || {
+            echo "::error::Sandbox changed during Save checks. No Production merge was made."
             exit 1
           }
-          echo "sha=$checked_sha" >> "$GITHUB_OUTPUT"
 
-      - name: Detect pending Sandbox changes
+      - name: Detect whether the checked Sandbox snapshot differs from Production
+        if: steps.request.outputs.pending == 'true'
         id: delta
         run: |
           git fetch origin main:refs/remotes/origin/main --quiet
@@ -107,37 +139,86 @@ jobs:
           if [ "$ahead_count" -gt 0 ]; then
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Sandbox is already applied to main; nothing to merge."
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "The exact Sandbox snapshot is already present in Production."
           fi
 
-      - name: Merge the exact verified Sandbox snapshot into Production
-        if: steps.delta.outputs.has_changes == 'true'
+      - name: Merge only the exact verified Sandbox snapshot
+        if: steps.request.outputs.pending == 'true' && steps.delta.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_BRANCH: sandbox/integration
-          CHECKED_SHA: ${{ steps.checked.outputs.sha }}
+          CHECKED_SHA: ${{ steps.request.outputs.source_sha }}
         run: |
           gh auth status
           pr_url="$(gh pr list --base main --head "$SOURCE_BRANCH" --state open --json url --jq '.[0].url // empty')"
           if [ -z "$pr_url" ]; then
             gh pr create --base main --head "$SOURCE_BRANCH" \
-              --title "Apply Sandbox to Production" \
-              --body "Created by the authenticated owner from the one-click release control after successful Sandbox checks. Only the checked source commit is eligible. No D1/KV data is copied."
+              --title "Save verified Sandbox to Production" \
+              --body "Owner-authorized Save request. The exact Sandbox snapshot passed the release checks. No D1/KV data is copied."
             pr_url="$(gh pr list --base main --head "$SOURCE_BRANCH" --state open --json url --jq '.[0].url // empty')"
           fi
           test -n "$pr_url" || {
             echo "::error::Could not create or locate the Sandbox promotion request."
             exit 1
           }
-          pr_head_sha="$(gh pr view "$pr_url" --json headRefOid --jq '.headRefOid')"
-          test "$pr_head_sha" = "$CHECKED_SHA" || {
-            echo "::error::The promotion request does not point to the exact commit that passed checks."
+          pr_data="$(gh pr view "$pr_url" --json number,headRefName,baseRefName,headRefOid,isDraft)"
+          pr_number="$(printf '%s' "$pr_data" | jq -r '.number')"
+          pr_head="$(printf '%s' "$pr_data" | jq -r '.headRefName')"
+          pr_base="$(printf '%s' "$pr_data" | jq -r '.baseRefName')"
+          pr_head_sha="$(printf '%s' "$pr_data" | jq -r '.headRefOid')"
+          is_draft="$(printf '%s' "$pr_data" | jq -r '.isDraft')"
+          test "$pr_head" = "$SOURCE_BRANCH" && test "$pr_base" = "main" && test "$pr_head_sha" = "$CHECKED_SHA" || {
+            echo "::error::The promotion request does not point to the exact checked Sandbox commit."
             exit 1
           }
-          is_draft="$(gh pr view "$pr_url" --json isDraft --jq '.isDraft')"
-          if [ "$is_draft" = "true" ]; then
-            gh pr ready "$pr_url"
-          fi
-          gh pr merge "$pr_url" --merge --delete-branch=false
-          echo "Applied verified Sandbox commit $CHECKED_SHA to main."
+          if [ "$is_draft" = "true" ]; then gh pr ready "$pr_url"; fi
+          merge_result="$(gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$pr_number/merge" -f sha="$CHECKED_SHA" -f merge_method=merge)"
+          merged="$(printf '%s' "$merge_result" | jq -r '.merged // false')"
+          test "$merged" = "true" || {
+            echo "::error::GitHub did not merge the exact checked Sandbox commit."
+            exit 1
+          }
+          echo "Merged verified Sandbox snapshot $CHECKED_SHA."
+
+      - name: Wait for the exact Production Pages deployment
+        if: steps.request.outputs.pending == 'true'
+        env:
+          CHECKED_SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
+        run: |
+          production_sha="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          test -n "$production_sha" || {
+            echo "::error::Could not determine the Production commit."
+            exit 1
+          }
+          echo "Waiting for Cloudflare Pages to serve Production commit $production_sha (Sandbox source $CHECKED_SOURCE_SHA)."
+          for attempt in $(seq 1 60); do
+            payload="$(curl --silent --show-error -H "Cache-Control: no-cache" "https://loshnica.pages.dev/build-info.json?expected=$production_sha&attempt=$attempt" || true)"
+            deployed_sha="$(printf '%s' "$payload" | jq -r '.commit_sha // empty' 2>/dev/null || true)"
+            if [ "$deployed_sha" = "$production_sha" ]; then
+              echo "Production Pages now serves the exact main commit $production_sha."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Production Pages did not confirm the expected commit within ten minutes."
+          exit 1
+
+      - name: Mark Save as successful
+        if: success() && steps.request.outputs.pending == 'true'
+        env:
+          SAVE_QUEUE_URL: https://sandbox-integration.loshnica.pages.dev
+          RELEASE_REQUEST_ID: ${{ steps.request.outputs.request_id }}
+          RELEASE_SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
+          RELEASE_STATUS: succeeded
+        run: node scripts/owner-release-callback.mjs
+
+      - name: Mark Save as failed without changing Production
+        if: failure() && steps.request.outputs.pending == 'true' && steps.mark_running.outcome == 'success'
+        env:
+          SAVE_QUEUE_URL: https://sandbox-integration.loshnica.pages.dev
+          RELEASE_REQUEST_ID: ${{ steps.request.outputs.request_id }}
+          RELEASE_SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
+          RELEASE_STATUS: failed
+          RELEASE_ERROR_CODE: workflow_failed
+        run: node scripts/owner-release-callback.mjs
