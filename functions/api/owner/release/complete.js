@@ -1,9 +1,13 @@
 import { json } from "../../../_lib/auth.js";
 import { verifyGitHubActionsOidc } from "../../../_lib/github-actions-oidc.js";
 
+const SANDBOX_ORIGIN = "https://sandbox-integration.loshnica.pages.dev";
 const RUN_URL_PREFIX = "https://github.com/evgeniyklimko/loshnica-portal/actions/runs/";
 
 export async function onRequestPost({ request, env }) {
+  if (new URL(request.url).origin !== SANDBOX_ORIGIN || env.PUBLIC_ORIGIN !== SANDBOX_ORIGIN) {
+    return json({ error: "sandbox_only" }, 404);
+  }
   if (!env.DB) return json({ error: "database_unavailable" }, 503);
   if (!(await verifyGitHubActionsOidc(request))) return json({ error: "workflow_identity_invalid" }, 401);
 
