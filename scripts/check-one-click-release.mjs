@@ -13,7 +13,7 @@ for (const fragment of [
   'getSessionUser(request, env)',
   'admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT',
   'env.GITHUB_RELEASE_TOKEN',
-  'actions/workflows/\${WORKFLOW}/dispatches',
+  'actions/workflows/${WORKFLOW}/dispatches',
   'body: JSON.stringify({ ref: "main" })',
   'response.status !== 204'
 ]) assert.ok(endpoint.includes(fragment), `Missing release API protection or dispatch: ${fragment}`);
