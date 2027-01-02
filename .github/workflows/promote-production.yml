@@ -2,17 +2,6 @@ name: Prepare Production release
 
 on:
   workflow_dispatch:
-    inputs:
-      source_branch:
-        description: "Единственная рабочая ветка песочницы для переноса в main"
-        required: true
-        type: choice
-        options:
-          - sandbox/integration
-      confirmation:
-        description: 'Введите точно: APPLY LOSHNICA TO PRODUCTION'
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -26,28 +15,23 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     steps:
-      - name: Require explicit owner confirmation
+      - name: Require the unified Sandbox source and default branch
         env:
-          CONFIRMATION: ${{ inputs.confirmation }}
-          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          SOURCE_BRANCH: sandbox/integration
         run: |
-          test "$CONFIRMATION" = "APPLY LOSHNICA TO PRODUCTION" || {
-            echo "::error::Confirmation phrase does not match."
+          test "$GITHUB_REF" = "refs/heads/main" || {
+            echo "::error::Run this workflow from the default main branch."
             exit 1
           }
           test "$SOURCE_BRANCH" = "sandbox/integration" || {
             echo "::error::Only the unified Sandbox branch is allowed."
             exit 1
           }
-          test "$GITHUB_REF" = "refs/heads/main" || {
-            echo "::error::Run this workflow from the default main branch."
-            exit 1
-          }
 
       - name: Checkout the selected Sandbox branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_branch }}
+          ref: sandbox/integration
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -56,6 +40,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Check one-click release protection
+        run: node scripts/check-one-click-release.mjs
 
       - name: Check ride mode choice controls
         run: node scripts/check-ride-mode-choices.mjs
@@ -99,7 +86,7 @@ jobs:
       - name: Ensure the checked branch did not move
         id: checked
         env:
-          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          SOURCE_BRANCH: sandbox/integration
         run: |
           checked_sha="$(git rev-parse HEAD)"
           current_sha="$(git ls-remote origin "refs/heads/$SOURCE_BRANCH" | awk '{print $1}')"
@@ -112,7 +99,7 @@ jobs:
       - name: Merge the exact verified Sandbox snapshot into Production
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          SOURCE_BRANCH: sandbox/integration
           CHECKED_SHA: ${{ steps.checked.outputs.sha }}
         run: |
           gh auth status
@@ -120,7 +107,7 @@ jobs:
           if [ -z "$pr_url" ]; then
             gh pr create --base main --head "$SOURCE_BRANCH" \
               --title "Apply Sandbox to Production" \
-              --body "Created by the owner after explicit confirmation and successful Sandbox checks. Only the checked source commit is eligible. No D1/KV data is copied."
+              --body "Created by the authenticated owner from the one-click release control after successful Sandbox checks. Only the checked source commit is eligible. No D1/KV data is copied."
             pr_url="$(gh pr list --base main --head "$SOURCE_BRANCH" --state open --json url --jq '.[0].url // empty')"
           fi
           test -n "$pr_url" || {
