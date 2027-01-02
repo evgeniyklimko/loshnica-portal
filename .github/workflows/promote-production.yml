@@ -172,6 +172,29 @@ jobs:
           gh pr merge "$pr_url" --merge --delete-branch=false
           echo "Merged verified Sandbox snapshot $CHECKED_SHA."
 
+      - name: Wait for the exact Production Pages deployment
+        if: steps.request.outputs.pending == 'true'
+        env:
+          CHECKED_SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
+        run: |
+          production_sha="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          test -n "$production_sha" || {
+            echo "::error::Could not determine the Production commit."
+            exit 1
+          }
+          echo "Waiting for Cloudflare Pages to serve Production commit $production_sha (Sandbox source $CHECKED_SOURCE_SHA)."
+          for attempt in $(seq 1 60); do
+            payload="$(curl --silent --show-error -H "Cache-Control: no-cache" "https://loshnica.pages.dev/build-info.json?expected=$production_sha&attempt=$attempt" || true)"
+            deployed_sha="$(printf '%s' "$payload" | jq -r '.commit_sha // empty' 2>/dev/null || true)"
+            if [ "$deployed_sha" = "$production_sha" ]; then
+              echo "Production Pages now serves the exact main commit $production_sha."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Production Pages did not confirm the expected commit within ten minutes."
+          exit 1
+
       - name: Mark Save as successful
         if: success() && steps.request.outputs.pending == 'true'
         env:
