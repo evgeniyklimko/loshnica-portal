@@ -46,7 +46,7 @@ assert.ok(css.includes("padding:4px 2px!important") && css.includes("gap:3px!imp
 
 
 assert.ok(css.includes('max-height:min(420px,calc(100dvh - 150px))!important') && css.includes('overflow-y:auto!important'), "Mobile More menu must remain scrollable on short screens");
-assert.ok(css.includes('.nav-more>summary.nav-tile:focus-visible') && css.includes('.nav-more-menu a{min-height:44px}'), "Mobile More menu must provide visible keyboard focus and 44px touch targets");
+assert.ok(css.includes('.nav-more>.nav-more-trigger.nav-tile:focus-visible') && css.includes('.nav-more-menu a{min-height:44px}'), "Mobile More menu must provide visible keyboard focus and 44px touch targets");
 assert.ok(layout.includes('site.css?v=20270102-31') && sw.includes('site.css?v=20270102-31'), "Layout and Service Worker must use the same mobile header stylesheet version");
 assert.ok(jobs.includes('id="resident-jobs-status"') && jobs.includes('aria-atomic="true"'), "Vacancy feed must expose a concise accessible status");
 assert.ok(jobs.includes('id="resident-jobs-feed" aria-busy="true"') && !jobs.includes('id="resident-jobs-feed" aria-live="polite"'), "Vacancy cards must not be announced as one large live region");
@@ -70,7 +70,7 @@ assert.ok(accountMenu.includes('url.pathname.startsWith("/i/userpic/")'), "Accou
 assert.ok(accountMenuCss.includes(".account-nav-panel") && accountMenuCss.includes(".account-nav-trigger,.account-nav-login{display:flex") && accountMenuCss.includes("@media(max-width:760px)") && accountMenuCss.includes("@media(max-width:760px)"), "Account must be separated from five primary destinations with a responsive utility control");
 assert.ok(accountMenuCss.includes('.account-nav-details[open]{position:relative;z-index:30}') && accountMenuCss.includes('.account-nav-panel{z-index:31}') && accountMenuCss.includes('.account-nav-details[open]>.account-nav-trigger{visibility:hidden}'), "Open account panel must stack above the More navigation tile and hide the account trigger");
 assert.ok(accountMenu.includes('identity.href = "/account/"') && accountMenu.includes('"Личный кабинет"'), "Personal cabinet must be reachable from the user identity block");
-assert.ok(accountMenu.includes('details.addEventListener("toggle"') && accountMenu.includes('panel.showPopover()') && accountMenu.includes('setTimeout(closePanel, 3000)') && accountMenuCss.includes('.header.account-panel-open .nav-more>summary{visibility:hidden}'), "Account panel must use the top layer and close after three seconds idle");
+assert.ok(accountMenu.includes('details.addEventListener("toggle"') && accountMenu.includes('panel.showPopover()') && accountMenu.includes('setTimeout(closePanel, 3000)') && accountMenuCss.includes('.header.account-panel-open .nav-more>.nav-more-trigger{visibility:hidden}'), "Account panel must use the top layer and close after three seconds idle");
 const moreMenuStart = layout.indexOf('<div id="nav-more-menu"');
 const moreMenuEnd = moreMenuStart >= 0 ? layout.indexOf("</div>", moreMenuStart) : -1;
 const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuStart, moreMenuEnd + 6) : "";
