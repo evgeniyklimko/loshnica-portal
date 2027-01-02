@@ -8,10 +8,22 @@ permalink: /history/index.html
     <div class="history-hero-copy">
       <p class="eyebrow">ПАМЯТЬ МЕСТА</p>
       <h1>История Лошницы</h1>
-      <p class="lead">События, документы и судьбы людей, связанные с Лошницей и окрестными деревнями. Собираем прошлое по годам, историям и свидетельствам.</p>
-      <div class="history-hero-note"><span aria-hidden="true">⌛</span><span>От старых документов до памяти жителей</span></div>
+      <p class="lead">Хроника места и людей: от первых письменных упоминаний до сегодняшней Лошницы. Выберите эпоху, год или конкретную историю.</p>
+      <div class="history-hero-note"><span aria-hidden="true">⌛</span><span>Документы, фотографии и свидетельства разных эпох</span></div>
     </div>
     <div class="history-hero-art" aria-hidden="true"><img class="history-hero-illustration" src="/assets/history-illustration.svg" alt=""></div>
+  </section>
+
+  <section class="history-current-view" aria-labelledby="history-current-title">
+    <div class="history-current-copy">
+      <p class="history-kicker">СОВРЕМЕННОСТЬ</p>
+      <h2 id="history-current-title">Лошница в наши дни</h2>
+      <p>История места продолжается. Этот снимок показывает саму Лошницу уже в XXI веке, а ниже можно пройти по её хронике от первых письменных упоминаний.</p>
+    </div>
+    <figure>
+      <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/%D0%9B%D0%BE%D1%88%D0%BD%D0%B8%D1%86%D0%B0%2C_%D0%91%D0%BE%D1%80%D0%B8%D1%81%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%2C_%D0%9C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%2C_%D0%91%D0%B5%D0%BB%D0%B0%D1%80%D1%83%D1%81%D1%8C_02.jpg/1280px-%D0%9B%D0%BE%D1%88%D0%BD%D0%B8%D1%86%D0%B0%2C_%D0%91%D0%BE%D1%80%D0%B8%D1%81%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%2C_%D0%9C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%2C_%D0%91%D0%B5%D0%BB%D0%B0%D1%80%D1%83%D1%81%D1%8C_02.jpg" alt="Современная фотография Лошницы, 20 октября 2020 года." loading="lazy" decoding="async">
+      <figcaption>Современная цифровая фотография · Лошница, 20.10.2020. Автор Denis Blisch · <a href="https://commons.wikimedia.org/wiki/File:%D0%9B%D0%BE%D1%88%D0%BD%D0%B8%D1%86%D0%B0%2C_%D0%91%D0%BE%D1%80%D0%B8%D1%81%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%2C_%D0%9C%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%2C_%D0%91%D0%B5%D0%BB%D0%B0%D1%80%D1%83%D1%81%D1%8C_02.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+    </figure>
   </section>
 
   {% set items = collections.historyPosts %}
@@ -19,47 +31,101 @@ permalink: /history/index.html
   <section class="history-library" aria-labelledby="history-library-title">
     <div class="history-library-heading">
       <div>
-        <p class="history-kicker">ХРОНИКА И МАТЕРИАЛЫ</p>
-        <h2 id="history-library-title">Историческая лента</h2>
-        <p>Найдите рассказ по году или словам в заголовке и описании.</p>
+        <p class="history-kicker">ХРОНОЛОГИЯ</p>
+        <h2 id="history-library-title">Найти событие</h2>
+        <p>Сначала выберите исторический период или найдите фамилию, место, учреждение и событие по словам.</p>
       </div>
-      <span class="history-count" id="history-count" aria-live="polite">{{ items.length }} материалов</span>
+      <span class="history-count" id="history-count" aria-live="polite">{{ items.length }} историй</span>
     </div>
 
-    <div class="history-controls">
+    <div class="history-discovery">
       <label class="history-search">
         <span>Поиск по истории</span>
-        <span class="history-search-field">
-          <span aria-hidden="true">⌕</span>
-          <input id="history-search-input" type="search" placeholder="Например, церковь, школа, фамилия…" autocomplete="off">
-        </span>
+        <span class="history-search-field"><span aria-hidden="true">⌕</span><input id="history-search-input" type="search" placeholder="Например, церковь, школа, фамилия…" autocomplete="off"></span>
       </label>
-      <div class="history-year-filter">
-        <span>Период</span>
-        <div id="history-year-buttons" class="history-year-buttons" aria-label="Фильтр по году">
-          <button type="button" class="history-year-button is-active" data-year="all" aria-pressed="true">Все годы</button>
-        </div>
+      <label class="history-year-filter" for="history-year-select">
+        <span>Точный год</span>
+        <select id="history-year-select"><option value="all">Любой год</option></select>
+      </label>
+    </div>
+
+    <div class="history-era-picker" aria-label="Выбор исторической эпохи">
+      <span class="history-filter-label">Историческая эпоха</span>
+      <div class="history-era-buttons" id="history-era-buttons">
+        <button type="button" class="history-era-button is-active" data-era="all" aria-pressed="true">Все эпохи</button>
+        <button type="button" class="history-era-button" data-era="early" aria-pressed="false">ВКЛ и ранняя история · до 1794</button>
+        <button type="button" class="history-era-button" data-era="empire" aria-pressed="false">Российская империя · 1795–1917</button>
+        <button type="button" class="history-era-button" data-era="interwar" aria-pressed="false">1918–1940</button>
+        <button type="button" class="history-era-button" data-era="war" aria-pressed="false">Военные годы · 1941–1945</button>
+        <button type="button" class="history-era-button" data-era="soviet" aria-pressed="false">Советская Лошница · 1946–1991</button>
+        <button type="button" class="history-era-button" data-era="modern" aria-pressed="false">Современность · с 1992</button>
+      </div>
+    </div>
+
+    <div class="history-time-jump" aria-label="Быстрый переход по годам">
+      <div class="history-time-jump-heading">
+        <label for="history-time-range">Перемещение по времени</label>
+        <output id="history-time-output" for="history-time-range" aria-live="polite" aria-atomic="true">Выберите год</output>
+      </div>
+      <input id="history-time-range" type="range" min="0" max="0" value="0" step="1" disabled aria-label="Выбрать год исторической хроники">
+      <div class="history-time-jump-scale"><span id="history-time-first">Ранние годы</span><span id="history-time-last">Наши дни</span></div>
+      <button type="button" id="history-time-go" class="history-utility-button" disabled>Перейти к выбранному году</button>
+    </div>
+
+    <div class="history-theme-picker" aria-label="Истории по темам">
+      <div class="history-theme-heading">
+        <span class="history-filter-label">Исследовать по теме</span>
+        <span class="history-theme-hint">Темы формируются по содержанию историй</span>
+      </div>
+      <div class="history-theme-buttons" id="history-theme-buttons"></div>
+    </div>
+
+    <div class="history-view-switch" role="group" aria-label="Представление историй">
+      <button type="button" class="history-view-button is-active" data-history-view="timeline" aria-pressed="true">Хронология</button>
+      <button type="button" class="history-view-button" data-history-view="gallery" aria-pressed="false">Галерея</button>
+    </div>
+
+    <div class="history-results-toolbar">
+      <span id="history-results-label">Хронология от ранних лет к нашим дням</span>
+      <div class="history-results-actions">
+        <button type="button" id="history-sort-button" class="history-utility-button" aria-label="Изменить порядок событий">Сначала старые ↑</button>
+        <button type="button" id="history-reset-button" class="history-utility-button" hidden>Сбросить фильтры</button>
       </div>
     </div>
 
     <div class="history-timeline" id="history-timeline">
       {% for item in items %}
-      <a class="history-entry" href="{{ item.url }}" data-year="{{ item.date | year }}">
-        <span class="history-entry-date">{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</span>
+      {% set year = item.data.year or (item.date | year) %}
+      <a class="history-entry" href="{{ item.url }}" data-year="{{ year }}" data-era="{% if year < 1795 %}early{% elif year < 1918 %}empire{% elif year < 1941 %}interwar{% elif year < 1946 %}war{% elif year < 1992 %}soviet{% else %}modern{% endif %}" data-search="{{ item.data.title | escape }} {{ item.data.description | escape }} {{ item.data.topic | default('', true) | escape }} {{ item.data.people | default('', true) | escape }} {{ item.data.place | default('', true) | escape }}">
+        <span class="history-entry-date">{{ item.data.event_date or year }}</span>
         <span class="history-entry-marker" aria-hidden="true"><span></span></span>
         <span class="history-entry-card">
           <span class="history-entry-meta">
-            <span class="history-entry-category">{{ item.data.category or "История" }}</span>
+            <span class="history-entry-category">{{ item.data.topic or item.data.category or "История" }}</span>
+            <span class="history-entry-era">{% if year < 1795 %}Ранняя история{% elif year < 1918 %}Российская империя{% elif year < 1941 %}Межвоенный период{% elif year < 1946 %}Военные годы{% elif year < 1992 %}Советская эпоха{% else %}Современность{% endif %}</span>
             {% if "ТЕСТ" in item.data.title %}<span class="history-entry-demo">Демонстрационный материал</span>{% endif %}
           </span>
+          {% if item.data.image %}
+          <span class="history-entry-visual history-visual-{{ item.data.visual_type or "vector" }}">
+            <img src="{{ item.data.image }}" alt="{{ item.data.image_alt or item.data.title }}" loading="lazy" decoding="async">
+            <span class="history-visual-label">{% if item.data.visual_type == "painting" %}Живописная реконструкция{% elif item.data.visual_type == "period-painting" %}Картина эпохи{% elif item.data.visual_type == "period-artwork" %}Историческая гравюра эпохи{% elif item.data.visual_type == "period-map" %}Историческая карта эпохи{% elif item.data.visual_type == "archival-bw" %}Архивная чёрно-белая фотография{% elif item.data.visual_type == "archival-color" %}Цветная архивная фотография{% elif item.data.visual_type == "photograph" or item.data.visual_type == "digital-photo" %}Современная фотография{% elif item.data.visual_type == "vector" or (not item.data.visual_type and item.data.image_origin and "Авторская" in item.data.image_origin) %}Авторская иллюстрация{% elif not item.data.visual_type %}Изображение{% else %}Иллюстрация{% endif %}</span>
+          </span>
+          {% if item.data.image_credit %}<span class="history-visual-credit">{{ item.data.image_credit }}</span>{% endif %}
+          {% else %}
+          <span class="history-entry-visual-placeholder" aria-label="Историческое изображение подбирается">
+            <span class="history-placeholder-year">{{ year }}</span>
+            <span class="history-placeholder-caption">ИСТОРИЧЕСКОЕ ИЗОБРАЖЕНИЕ</span>
+            <span class="history-placeholder-note">Фотография или живописная реконструкция будет добавлена отдельно</span>
+          </span>
+          {% endif %}
           <strong>{{ item.data.title }}</strong>
           {% if item.data.description %}<span class="history-entry-description">{{ item.data.description }}</span>{% endif %}
-          <span class="history-entry-link">Читать материал <span aria-hidden="true">↗</span></span>
+          <span class="history-entry-link">Открыть историю <span aria-hidden="true">↗</span></span>
         </span>
       </a>
       {% endfor %}
     </div>
-    <p class="history-no-results" id="history-no-results" hidden>По вашему запросу историй не найдено. Измените слова или выберите другой год.</p>
+    <p class="history-no-results" id="history-no-results" hidden>По выбранным условиям ничего не найдено. Попробуйте другую эпоху или очистите поиск.</p>
   </section>
 
   <script>
@@ -68,50 +134,156 @@ permalink: /history/index.html
     if (!root) return;
     const timeline = root.querySelector("#history-timeline");
     const search = root.querySelector("#history-search-input");
-    const yearButtons = root.querySelector("#history-year-buttons");
+    const yearSelect = root.querySelector("#history-year-select");
+    const eraButtons = root.querySelector("#history-era-buttons");
     const count = root.querySelector("#history-count");
     const empty = root.querySelector("#history-no-results");
-    const entries = [...timeline.querySelectorAll(".history-entry")];
-    const years = [...new Set(entries.map(entry => entry.dataset.year).filter(Boolean))]
-      .sort((a, b) => Number(b) - Number(a));
-    let selectedYear = "all";
+    const reset = root.querySelector("#history-reset-button");
+    const sortButton = root.querySelector("#history-sort-button");
+    const resultsLabel = root.querySelector("#history-results-label");
+    const timeRange = root.querySelector("#history-time-range");
+    const timeOutput = root.querySelector("#history-time-output");
+    const timeFirst = root.querySelector("#history-time-first");
+    const timeLast = root.querySelector("#history-time-last");
+    const timeGo = root.querySelector("#history-time-go");
+    const themeButtons = root.querySelector("#history-theme-buttons");
+    const viewButtons = root.querySelectorAll("[data-history-view]");
 
-    years.forEach(year => {
+    const entries = [...timeline.querySelectorAll(".history-entry")];
+    const years = [...new Set(entries.map(entry => entry.dataset.year).filter(Boolean))].sort((a,b) => Number(a)-Number(b));
+    let selectedEra = "all";
+    let newestFirst = false;
+    let selectedTheme = "all";
+    let currentView = "timeline";
+
+    const themeDefinitions = [
+      {id:"buildings",label:"Церкви и здания",terms:["церк","храм","часов","здани","усадьб","мост","приход"]},
+      {id:"people",label:"Люди и семьи",terms:["семь","фамил","жител","священ","священник","учител","врач","купец","крестьянин","имя "]},
+      {id:"education",label:"Образование",terms:["школ","училищ","образован","ученик","гимназ"]},
+      {id:"work",label:"Работа и хозяйство",terms:["завод","фабрик","мельниц","станц","аэродром","железн","рынок","торгов","предприят","колхоз","совхоз"]},
+      {id:"places",label:"Места и окрестности",terms:["деревн","хутор","урочищ","болот","озер","исчезнув","топоним","лес","улиц"]},
+      {id:"events",label:"События и перемены",terms:[]}
+    ];
+    function themeFor(entry) {
+      const haystack = (entry.dataset.search + " " + entry.textContent).toLocaleLowerCase("ru");
+      return themeDefinitions.find(theme => theme.terms.some(term => haystack.includes(term)))?.id || "events";
+    }
+    entries.forEach(entry => { entry.dataset.theme = themeFor(entry); });
+    const themeCounts = themeDefinitions.map(theme => ({...theme,count:entries.filter(entry=>entry.dataset.theme===theme.id).length})).filter(theme=>theme.count>0);
+    const allThemeButton = document.createElement("button");
+    allThemeButton.type = "button";
+    allThemeButton.className = "history-theme-button is-active";
+    allThemeButton.dataset.theme = "all";
+    allThemeButton.setAttribute("aria-pressed","true");
+    allThemeButton.textContent = "Все темы · " + entries.length;
+    themeButtons.append(allThemeButton);
+    themeCounts.forEach(theme => {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "history-year-button";
-      button.dataset.year = year;
-      button.textContent = year;
-      button.setAttribute("aria-pressed", "false");
-      yearButtons.append(button);
+      button.className = "history-theme-button";
+      button.dataset.theme = theme.id;
+      button.setAttribute("aria-pressed","false");
+      button.textContent = theme.label + " · " + theme.count;
+      themeButtons.append(button);
     });
+
+    years.forEach(year => {
+      const option = document.createElement("option");
+      option.value = year;
+      option.textContent = year;
+      yearSelect.append(option);
+    });
+    if (years.length) {
+      timeRange.max = String(years.length - 1);
+      timeRange.disabled = false;
+      timeGo.disabled = false;
+      timeFirst.textContent = years[0];
+      timeLast.textContent = years[years.length - 1];
+      timeOutput.textContent = years[0];
+    }
+
+    function syncTimeJump() {
+      const index = Math.max(0, Math.min(years.length - 1, Number(timeRange.value) || 0));
+      const year = years[index];
+      if (!year) {
+        timeOutput.textContent = "Год не выбран";
+        return;
+      }
+      const total = entries.filter(entry => entry.dataset.year === year).length;
+      const lastDigit = total % 10;
+      const lastTwoDigits = total % 100;
+      const noun = lastDigit === 1 && lastTwoDigits !== 11 ? "история" :
+        [2, 3, 4].includes(lastDigit) && ![12, 13, 14].includes(lastTwoDigits) ? "истории" : "историй";
+      const era = Number(year) < 1795 ? "ВКЛ и ранняя история" :
+        Number(year) < 1918 ? "Российская империя" :
+        Number(year) < 1941 ? "Межвоенный период" :
+        Number(year) < 1946 ? "Военные годы" :
+        Number(year) < 1992 ? "Советская эпоха" : "Современность";
+      timeOutput.textContent = year + " · " + total + " " + noun + " · " + era;
+    }
 
     function render() {
       const query = search.value.trim().toLocaleLowerCase("ru");
+      const selectedYear = yearSelect.value;
       let visible = 0;
       entries.forEach(entry => {
+        const matchesEra = selectedEra === "all" || entry.dataset.era === selectedEra;
+        const matchesTheme = selectedTheme === "all" || entry.dataset.theme === selectedTheme;
         const matchesYear = selectedYear === "all" || entry.dataset.year === selectedYear;
-        const matchesText = !query || entry.textContent.toLocaleLowerCase("ru").includes(query);
-        const show = matchesYear && matchesText;
+        const matchesText = !query || (entry.dataset.search + " " + entry.textContent).toLocaleLowerCase("ru").includes(query);
+        const show = matchesEra && matchesYear && matchesTheme && matchesText;
         entry.hidden = !show;
         if (show) visible++;
       });
-      count.textContent = visible + " из " + entries.length;
+      const ordered = [...entries].sort((a,b) => (Number(a.dataset.year)-Number(b.dataset.year)) * (newestFirst ? -1 : 1));
+      ordered.forEach(entry => timeline.append(entry));
+      count.textContent = visible + " из " + entries.length + " историй";
       empty.hidden = visible !== 0;
-      yearButtons.querySelectorAll("button").forEach(button => {
-        const active = button.dataset.year === selectedYear;
+      eraButtons.querySelectorAll("button[data-era]").forEach(button => {
+        const active = button.dataset.era === selectedEra;
         button.classList.toggle("is-active", active);
         button.setAttribute("aria-pressed", String(active));
       });
+      const filtered = selectedEra !== "all" || selectedYear !== "all" || selectedTheme !== "all" || query.length > 0;
+      reset.hidden = !filtered;
+      sortButton.textContent = newestFirst ? "Сначала новые ↓" : "Сначала старые ↑";
+      resultsLabel.textContent = currentView === "gallery" ? "Галерея исторических сюжетов" : (newestFirst ? "Хронология от наших дней к ранним годам" : "Хронология от ранних лет к нашим дням");
+      themeButtons.querySelectorAll("button[data-theme]").forEach(button => { const active = button.dataset.theme === selectedTheme; button.classList.toggle("is-active",active); button.setAttribute("aria-pressed",String(active)); });
+      timeline.classList.toggle("is-gallery",currentView === "gallery");
+      viewButtons.forEach(button => { const active = button.dataset.historyView === currentView; button.classList.toggle("is-active",active); button.setAttribute("aria-pressed",String(active)); });
     }
 
-    yearButtons.addEventListener("click", event => {
-      const button = event.target.closest("button[data-year]");
+    eraButtons.addEventListener("click", event => {
+      const button = event.target.closest("button[data-era]");
       if (!button) return;
-      selectedYear = button.dataset.year;
+      selectedEra = button.dataset.era;
       render();
     });
+    themeButtons.addEventListener("click", event => { const button = event.target.closest("button[data-theme]"); if (!button) return; selectedTheme = button.dataset.theme; render(); });
+    viewButtons.forEach(button => button.addEventListener("click", () => { currentView = button.dataset.historyView; render(); }));
     search.addEventListener("input", render);
+    yearSelect.addEventListener("change", render);
+    timeRange.addEventListener("input", syncTimeJump);
+    timeGo.addEventListener("click", () => {
+      const year = years[Number(timeRange.value)];
+      if (!year) return;
+      selectedEra = "all";
+      selectedTheme = "all";
+      search.value = "";
+      yearSelect.value = year;
+      render();
+      const target = entries.find(entry => entry.dataset.year === year);
+      if (target) target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    });
+    sortButton.addEventListener("click", () => { newestFirst = !newestFirst; render(); });
+    reset.addEventListener("click", () => {
+      selectedEra = "all";
+      selectedTheme = "all";
+      yearSelect.value = "all";
+      search.value = "";
+      render();
+      search.focus();
+    });
     render();
   })();
   </script>
