@@ -72,6 +72,9 @@ includes(layout, 'if(ownerSaveLink && location.origin==="https://sandbox-integra
 
 includes(workflow, 'cron: "*/5 * * * *"');
 includes(workflow, "run: npm install");
+const prChecksPosition = workflow.indexOf('gh pr checks "$pr_url" --watch --interval 5');
+const mergePosition = workflow.indexOf('gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$pr_number/merge"');
+assert.ok(prChecksPosition >= 0 && mergePosition > prChecksPosition, "Save must wait for the promotion PR checks before merging.");
 assert.doesNotMatch(workflow, /run: npm ci/, "The Save workflow must not use npm ci without a committed lockfile.");
 includes(workflow, "id-token: write");
 includes(workflow, "GH_TOKEN: ${{ github.token }}");
