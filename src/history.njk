@@ -106,10 +106,12 @@ permalink: /history/index.html
             {% if "ТЕСТ" in item.data.title %}<span class="history-entry-demo">Демонстрационный материал</span>{% endif %}
           </span>
           {% set localHistoryImage = historyImages[item.page.fileSlug] %}
+          {% set extraHistoryImage = historyImageExtras[item.page.fileSlug] %}
           {% set cardImage = item.data.image or localHistoryImage %}
           {% if cardImage %}
-          <span class="history-entry-visual history-visual-{{ item.data.visual_type or "vector" }}">
+          <span class="history-entry-visual history-visual-{{ item.data.visual_type or "vector" }}{% if extraHistoryImage %} has-secondary-image{% endif %}">
             <img src="{{ cardImage }}" alt="{{ item.data.image_alt or item.data.title }}" data-fallback-src="{{ localHistoryImage if item.data.image and localHistoryImage else '' }}" data-fallback-alt="{{ item.data.title }}" loading="lazy" decoding="async">
+            {% if extraHistoryImage %}<img class="history-entry-extra-image" src="/assets/history/{{ extraHistoryImage }}" alt="Дополнительная авторская иллюстрация к истории детского дома в Лошнице, послевоенные годы." loading="lazy" decoding="async">{% endif %}
             <span class="history-visual-label">{% if item.data.visual_type == "painting" %}Живописная реконструкция{% elif item.data.visual_type == "period-painting" %}Картина эпохи{% elif item.data.visual_type == "period-artwork" %}Историческая гравюра эпохи{% elif item.data.visual_type == "period-map" %}Историческая карта эпохи{% elif item.data.visual_type == "archival-bw" %}Архивная чёрно-белая фотография{% elif item.data.visual_type == "archival-color" %}Цветная архивная фотография{% elif item.data.visual_type == "photograph" or item.data.visual_type == "digital-photo" %}Современная фотография{% elif item.data.visual_type == "vector" or (not item.data.visual_type and item.data.image_origin and "Авторская" in item.data.image_origin) or localHistoryImage %}Авторская иллюстрация{% elif not item.data.visual_type %}Изображение{% else %}Иллюстрация{% endif %}</span>
           </span>
           {% if item.data.image_credit or localHistoryImage %}<span class="history-visual-credit" data-fallback-credit="Авторская векторная иллюстрация; не архивная фотография.">{{ item.data.image_credit or "Авторская векторная иллюстрация; не архивная фотография." }}</span>{% endif %}
