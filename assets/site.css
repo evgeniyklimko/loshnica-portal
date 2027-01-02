@@ -2518,7 +2518,7 @@ html[data-weather="snow"] .submission-submit:after{
   .history-library-heading{align-items:flex-start;margin-bottom:16px}
   .history-library-heading h2{font-size:1.55rem}
   .history-library-heading p:not(.history-kicker){font-size:.82rem}
-  .history-controls{gap:13px;padding:13px;border-radius:17px;margin-bottom:21px}
+  .history-controls{gap:12px;padding:0;border:0;border-radius:0;margin-bottom:19px;background:transparent}
   .history-timeline{gap:11px}
   .history-timeline:before{left:10px;top:17px}
   .history-entry{grid-template-columns:20px minmax(0,1fr);gap:0 10px}
