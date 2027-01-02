@@ -73,10 +73,38 @@ export async function onRequestPost({ request, env }) {
     }
 
     const requestId = crypto.randomUUID();
-    await env.DB.prepare(
+    const inserted = await env.DB.prepare(
       "INSERT INTO owner_release_requests (id, source_sha, status, created_at, updated_at) " +
-      "VALUES (?, ?, 'queued', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+      "SELECT ?, ?, 'queued', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP " +
+      "WHERE NOT EXISTS (SELECT 1 FROM owner_release_requests WHERE status IN ('queued', 'running'))"
     ).bind(requestId, sourceSha).run();
+
+    if (!inserted.meta?.changes) {
+      const winner = await env.DB.prepare(
+        "SELECT id, source_sha, status, created_at FROM owner_release_requests " +
+        "WHERE status IN ('queued', 'running') ORDER BY created_at ASC LIMIT 1"
+      ).first();
+      if (winner) {
+        if (winner.source_sha !== sourceSha) {
+          return json({
+            error: "release_in_progress",
+            message: "Предыдущий Save ещё выполняется. Дождитесь его результата.",
+            request_id: winner.id,
+            status: winner.status
+          }, 409);
+        }
+        return json({
+          ok: true,
+          queued: true,
+          existing: true,
+          request_id: winner.id,
+          source_sha: winner.source_sha,
+          status: winner.status,
+          message: "Этот снимок песочницы уже поставлен в очередь на Save."
+        }, 202);
+      }
+      return json({ error: "release_queue_unavailable", message: "Не удалось создать запрос Save." }, 503);
+    }
 
     return json({
       ok: true,
