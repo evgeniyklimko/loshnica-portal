@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [endpoint, pending, status, complete, oidc, callback, page, layout, workflow, migration, activeIndexMigration, buildInfo, packageJson] = await Promise.all([
+const [endpoint, pending, status, complete, oidc, callback, page, layout, workflow, migration, activeIndexMigration, buildInfo, packageJson, releaseDoc] = await Promise.all([
   read("../functions/api/owner/release.js"),
   read("../functions/api/owner/release/pending.js"),
   read("../functions/api/owner/release/status.js"),
@@ -15,7 +15,8 @@ const [endpoint, pending, status, complete, oidc, callback, page, layout, workfl
   read("../migrations/0018_owner_release_requests.sql"),
   read("../migrations/0019_owner_release_single_active.sql"),
   read("./write-build-info.mjs"),
-  read("../package.json")
+  read("../package.json"),
+  read("../docs/ONE_CLICK_RELEASE_SETUP.md")
 ]);
 
 const includes = (source, fragment, message) => {
@@ -83,6 +84,8 @@ includes(workflow, "build-info.json?expected=$production_sha");
 includes(buildInfo, 'writeFile("_site/build-info.json"');
 includes(buildInfo, "CF_PAGES_COMMIT_SHA");
 includes(packageJson, "node scripts/write-build-info.mjs");
+includes(releaseDoc, "не нужен Personal Access Token");
+assert.doesNotMatch(releaseDoc, /Создай токен|Добавь зашифрованный Secret|GITHUB_RELEASE_TOKEN.*секрет/i, "Save documentation must not instruct the owner to configure a PAT.");
 assert.doesNotMatch(workflow, /GITHUB_RELEASE_TOKEN|workflow_dispatch:/, "The scheduled workflow must not depend on a stored PAT or a button-to-GitHub dispatch.");
 includes(migration, "CREATE TABLE IF NOT EXISTS owner_release_requests");
 includes(activeIndexMigration, "CREATE UNIQUE INDEX");
