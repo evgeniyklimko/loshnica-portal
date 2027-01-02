@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, sandbox/integration]
   pull_request:
-    branches: [main, release/ui-foundation-20270102, release/directory-20270102, release/history-20270102, release/jobs-20270102]
+    branches: [main, release/ui-foundation-20270102, release/directory-20270102, release/history-20270102, release/jobs-20270102, release/news-20270102]
 
 jobs:
   build:
