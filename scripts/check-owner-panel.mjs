@@ -58,10 +58,11 @@ for (const fragment of [
 assert.doesNotMatch(page, /\.innerHTML\s*=/, "Owner panel must not inject user content through innerHTML");
 
 // The Production release action belongs in More and is visible only to the authenticated site owner.
-includes(layout, 'id="owner-release-nav-link" hidden');
+includes(layout, 'id="owner-save-nav-link" hidden');
 includes(layout, 'fetch("/api/admin/jobs"');
-includes(layout, 'if(response.ok){ownerReleaseLink.hidden=false;');
+includes(layout, 'if(response.ok){ownerSaveLink.hidden=false;');
 includes(layout, 'href="/owner/release/"');
+includes(layout, 'location.origin==="https://sandbox-integration.loshnica.pages.dev"');
 assert.ok(!page.includes('href="/owner/release/'), "Keep the release action in the authenticated More menu only.");
 
 // Queue API: active authenticated owner only; only job/service submissions are returned.
