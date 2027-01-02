@@ -24,8 +24,11 @@ const checks = [
   ]]
 ];
 
-const communitySlicePresent = fs.existsSync("src/announcements.njk") &&
-  fs.readFileSync("src/announcements.njk", "utf8").includes("free-giveaways-feed");
+const communitySlicePresent =
+  fs.existsSync("src/announcements.njk") &&
+  fs.existsSync("src/people.njk") &&
+  fs.readFileSync("src/announcements.njk", "utf8").includes("free-giveaways-feed") &&
+  fs.readFileSync("src/people.njk", "utf8").includes("people-story-image");
 if (!communitySlicePresent) {
   console.log("Community page transfer checks skipped: this release slice does not include community pages.");
   process.exit(0);
