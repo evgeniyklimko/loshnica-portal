@@ -18,10 +18,10 @@
       if (typeof user.avatar_url !== "string" || user.avatar_url.length > 2048) return null;
       try {
         const url = new URL(user.avatar_url);
-        const host = url.hostname.toLowerCase();
+        const hostName = url.hostname.toLowerCase();
         if (url.protocol !== "https:") return null;
-        if (host.endsWith(".telesco.pe") && url.pathname.startsWith("/file/")) return url.toString();
-        if (host === "t.me" && url.pathname.startsWith("/i/userpic/")) return url.toString();
+        if (hostName.endsWith(".telesco.pe") && url.pathname.startsWith("/file/")) return url.toString();
+        if (hostName === "t.me" && url.pathname.startsWith("/i/userpic/")) return url.toString();
       } catch {}
       return null;
     })();
@@ -39,54 +39,32 @@
     const link = make("a", "", label);
     link.href = href;
     list.append(link);
+    return link;
   };
-  const showLogin = message => {
+
+  function mountAccount({ user = null, guest = false, unavailable = false } = {}) {
     host.replaceChildren();
-    const link = make("a", "account-nav-login nav-tile", message || "Войти");
-    link.href = "/api/auth/telegram/start";
-    link.setAttribute("aria-label", "Войти через Telegram");
+    const details = make("details", "account-nav-details");
+    const summary = make("summary", "account-nav-trigger nav-tile");
+    summary.setAttribute("aria-label", user ? "Аккаунт: " + (user.display_name || "пользователь") : "Открыть меню пользователя");
     const icon = make("span", "nav-tile-icon account-nav-icon");
-    const image = document.createElement("img"); image.src = "/assets/icons/user.svg"; image.alt = ""; image.width = 32; image.height = 32;
-    icon.append(image);
-    link.replaceChildren(icon, make("span", "nav-tile-label", message === "Вход недоступен" ? "Недоступен" : "Войти"));
-    host.append(link);
-    host.dataset.state = "signed-out";
-  };
-  const showUnavailable = () => {
-    host.replaceChildren();
-    const link = make("a", "account-nav-login nav-tile", "Аккаунт");
-    link.href = "/account/";
-    link.setAttribute("aria-label", "Проверить состояние личного кабинета");
-    const icon = make("span", "nav-tile-icon"); const image = document.createElement("img"); image.src = "/assets/icons/user.svg"; image.alt = ""; image.width = 24; image.height = 24; icon.append(image);
-    link.replaceChildren(icon, make("span", "nav-tile-label", "Кабинет"));
-    host.append(link);
-    host.dataset.state = "unavailable";
-  };
+    if (user) icon.append(avatar(user));
+    else {
+      const image = document.createElement("img");
+      image.src = "/assets/icons/user.svg";
+      image.alt = "";
+      image.width = 32;
+      image.height = 32;
+      icon.append(image);
+    }
+    summary.append(icon, make("span", "nav-tile-label", "Кабинет"));
+    if (user) summary.append(make("span", "account-nav-status"));
+    details.append(summary);
 
-  async function loadAccount() {
-    try {
-      const response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
-      const data = await response.json().catch(() => ({}));
-      if (response.status === 401 || data.authenticated === false) {
-        showLogin(data.login_configured === false ? "Вход недоступен" : "Войти");
-        return;
-      }
-      if (!response.ok || data.authenticated !== true || !data.user) {
-        showUnavailable();
-        return;
-      }
-      const user = data.user;
-      host.replaceChildren();
-      const details = make("details", "account-nav-details");
-      const summary = make("summary", "account-nav-trigger nav-tile");
-      summary.setAttribute("aria-label", "Аккаунт: " + (user.display_name || "пользователь"));
-      const avatarTile = make("span", "nav-tile-icon account-nav-icon");
-      avatarTile.append(avatar(user));
-      summary.append(avatarTile, make("span", "nav-tile-label", "Кабинет"), make("span", "account-nav-status"));
-      details.append(summary);
-
-      const panel = make("div", "account-nav-panel");
-      panel.setAttribute("aria-label", "Меню пользователя");
+    const panel = make("div", "account-nav-panel");
+    panel.setAttribute("aria-label", "Информация пользователя");
+    panel.setAttribute("popover", "manual");
+    if (user) {
       const identity = make("a", "account-nav-identity account-nav-identity-link");
       identity.href = "/account/";
       identity.setAttribute("aria-label", "Открыть личный кабинет пользователя");
@@ -119,23 +97,94 @@
       });
       links.append(logout);
       panel.append(links);
-      details.append(panel);
-      details.addEventListener("toggle", () => {
-        document.querySelector(".header")?.classList.toggle("account-panel-open", details.open);
-      });
-      details.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-          details.open = false;
-          window.setTimeout(() => summary.focus(), 0);
-        }
-      });
-      document.addEventListener("click", event => {
-        if (!details.contains(event.target)) details.open = false;
-      });
-      host.append(details);
       host.dataset.state = "signed-in";
+    } else if (guest) {
+      panel.append(make("strong", "account-panel-title", "Добро пожаловать в Лошницу"));
+      panel.append(make("p", "account-nav-online", "Войдите через Telegram, чтобы открыть личный кабинет, публиковать материалы и получать уведомления."));
+      addLink(panel, "/api/auth/telegram/start", "Войти через Telegram");
+      host.dataset.state = "signed-out";
+    } else {
+      panel.append(make("strong", "account-panel-title", "Личный кабинет"));
+      panel.append(make("p", "account-nav-online", unavailable ? "Не удалось получить данные аккаунта. Попробуйте открыть кабинет ещё раз." : "Состояние аккаунта пока недоступно."));
+      addLink(panel, "/account/", "Открыть личный кабинет");
+      host.dataset.state = "unavailable";
+    }
+
+    details.append(panel);
+    let idleTimer = 0;
+    const closePanel = () => {
+      window.clearTimeout(idleTimer);
+      if (details.open) details.open = false;
+      if (panel.matches(":popover-open")) panel.hidePopover();
+      panel.classList.remove("account-panel-fallback-open");
+      document.querySelector(".header")?.classList.remove("account-panel-open");
+    };
+    const positionPanel = () => {
+      const rect = summary.getBoundingClientRect();
+      const width = Math.min(320, window.innerWidth - 24);
+      panel.style.width = width + "px";
+      panel.style.left = "12px";
+      panel.style.top = "12px";
+      const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+      const top = Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - panel.offsetHeight - 12));
+      panel.style.left = left + "px";
+      panel.style.top = top + "px";
+    };
+    const startIdleTimer = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(closePanel, 3000);
+    };
+    const showPanel = () => {
+      positionPanel();
+      if (typeof panel.showPopover === "function") {
+        try { panel.showPopover(); } catch { panel.classList.add("account-panel-fallback-open"); }
+      } else {
+        panel.classList.add("account-panel-fallback-open");
+      }
+      positionPanel();
+      document.querySelector(".header")?.classList.add("account-panel-open");
+      startIdleTimer();
+    };
+    details.addEventListener("toggle", () => {
+      if (details.open) showPanel();
+      else {
+        window.clearTimeout(idleTimer);
+        if (panel.matches(":popover-open")) panel.hidePopover();
+        panel.classList.remove("account-panel-fallback-open");
+        document.querySelector(".header")?.classList.remove("account-panel-open");
+      }
+    });
+    ["pointerdown", "keydown", "click", "focusin", "touchstart"].forEach(type => {
+      panel.addEventListener(type, startIdleTimer, { passive: type === "touchstart" });
+    });
+    document.addEventListener("click", event => {
+      if (details.open && !details.contains(event.target)) closePanel();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && details.open) {
+        closePanel();
+        summary.focus();
+      }
+    });
+    window.addEventListener("resize", () => { if (details.open) positionPanel(); }, { passive: true });
+    host.append(details);
+  }
+
+  async function loadAccount() {
+    try {
+      const response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401 || data.authenticated === false) {
+        mountAccount({ guest: true });
+        return;
+      }
+      if (!response.ok || data.authenticated !== true || !data.user) {
+        mountAccount({ unavailable: true });
+        return;
+      }
+      mountAccount({ user: data.user });
     } catch {
-      showUnavailable();
+      mountAccount({ unavailable: true });
     }
   }
 
