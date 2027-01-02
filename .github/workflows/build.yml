@@ -2,7 +2,7 @@ name: Build site
 
 on:
   push:
-    branches: [main, sandbox/integration]
+    branches: [main, sandbox/integration, release/accessibility-final-20270102, release/history-articles-20270102, release/visual-refresh-20270102, release/moderator-a11y-20270102, release/api-atomic-20270102]
   pull_request:
     branches: [main]
 
