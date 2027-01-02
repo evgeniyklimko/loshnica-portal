@@ -44,18 +44,24 @@ export async function onRequestPost({ request, env }) {
   if (commentText.length < 2) return json({ error: "invalid_body", message: "Напишите комментарий хотя бы из двух символов." }, 400);
 
   try {
-    const limit = await env.DB.prepare(
-      "INSERT INTO comment_rate_limits (user_id) SELECT ? WHERE " +
-      "(SELECT COUNT(*) FROM comment_rate_limits WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
-    ).bind(user.id, user.id).run();
-    if ((limit.meta?.changes ?? 0) !== 1) {
+    const id = crypto.randomUUID();
+    const results = await env.DB.batch([
+      env.DB.prepare("DELETE FROM comment_rate_limits WHERE created_at < datetime('now', '-24 hours')"),
+      env.DB.prepare(
+        "INSERT INTO comment_rate_limits (user_id) SELECT ? WHERE " +
+        "(SELECT COUNT(*) FROM comment_rate_limits WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
+      ).bind(user.id, user.id),
+      env.DB.prepare(
+        "INSERT INTO comments (id, post_path, author_id, body, status) " +
+        "SELECT ?, ?, ?, ?, 'pending' WHERE changes() = 1"
+      ).bind(id, postPath, user.id, commentText)
+    ]);
+    if ((results?.[1]?.meta?.changes ?? 0) !== 1) {
       return json({ error: "rate_limit", message: "Можно отправить не более трёх комментариев в час." }, 429);
     }
-
-    const id = crypto.randomUUID();
-    await env.DB.prepare(
-      "INSERT INTO comments (id, post_path, author_id, body, status) VALUES (?, ?, ?, ?, 'pending')"
-    ).bind(id, postPath, user.id, commentText).run();
+    if ((results?.[2]?.meta?.changes ?? 0) !== 1) {
+      return json({ error: "comment_submission_unavailable" }, 503);
+    }
     return json({ ok: true, id, status: "pending" }, 201);
   } catch {
     return json({ error: "comment_submission_unavailable" }, 503);
