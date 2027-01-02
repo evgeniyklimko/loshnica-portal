@@ -96,6 +96,15 @@ jobs:
           }
           echo "sha=$checked_sha" >> "$GITHUB_OUTPUT"
 
+      - name: Skip when Sandbox is already fully applied
+        run: |
+          git fetch origin main:refs/remotes/origin/main --quiet
+          ahead_count="$(git rev-list --count refs/remotes/origin/main..HEAD)"
+          if [ "$ahead_count" -eq 0 ]; then
+            echo "Sandbox is already applied to main; nothing to merge."
+            exit 0
+          fi
+
       - name: Merge the exact verified Sandbox snapshot into Production
         env:
           GH_TOKEN: ${{ github.token }}
