@@ -95,11 +95,12 @@ permalink: /owner/release/index.html
   };
 
   try {
-    const ownerResponse = await fetch("/api/admin/jobs", {
+    const ownerResponse = await fetch("/api/auth/me", {
       credentials: "same-origin",
       cache: "no-store"
     });
-    if (!ownerResponse.ok) {
+    const ownerData = await ownerResponse.json().catch(() => ({}));
+    if (!ownerResponse.ok || ownerData.authenticated !== true || ownerData.user?.site_admin !== true) {
       state.textContent = ownerResponse.status === 401
         ? "Войдите через Telegram под учётной записью владельца."
         : "Раздел доступен только владельцу сайта.";
