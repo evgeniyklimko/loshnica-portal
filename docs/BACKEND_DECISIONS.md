@@ -13,7 +13,7 @@ The owner has directed that the permanent Sandbox become the active development 
 - Production code SHA at the last confirmed release: `438fcd2a3e32e6bf2d9a0dc6ad4a6ce9934aad69`.
 - Promotion candidate: PR #89, `sandbox/integration` → `main`; Draft, 308 commits, 212 changed files. Keep it Draft until each release slice passes review and acceptance. A successful build alone is not visual or functional acceptance.
 - GitHub Actions `Build site` for PR #89 head `b5b3118d59f0413fba7a4151773395e572ed552d`: SUCCESS.
-- Sandbox `GET /api/health`: `status=ok`, `database=connected`, `auth_ready=true`, `uploads_ready=true`, `turnstile_ready=true`, no missing configuration. Production health check was rate-limited during this audit and remains unverified.
+- Sandbox and Production `GET /api/health` (follow-up check 2 January 2027): both return `status=ok`, `database=connected`, `auth_ready=true`, `uploads_ready=true`, `turnstile_ready=true`, and an empty `missing_configuration` list. These flags confirm environment readiness, but do not replace real Telegram sign-in, Turnstile form submission, or owner/moderator end-to-end acceptance.
 - Production and Sandbox use separate D1 databases and separate private KV namespaces. Never copy test records or photo objects across environments.
 
 ### D1 differences found during read-only comparison
