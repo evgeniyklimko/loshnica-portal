@@ -35,7 +35,7 @@ assert.ok(search.includes("aria-live") && search.includes("history.replaceState"
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
 assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v47"'), "Service Worker must cache the iOS app icon and refresh its shell");
-assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide five touch-friendly primary destinations");
+assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide six touch-friendly primary destinations");
 assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
 assert.ok(layout.includes('Объявле<wbr>ния') && css.includes('.nav-tile[href="/announcements/"] .nav-tile-label') && css.includes('text-overflow:clip!important'), "Narrow-phone announcements label must wrap instead of truncating");
 assert.ok(css.includes("padding:4px 2px!important") && css.includes("gap:3px!important"), "Wrapped announcements label must fit within the narrow touch target");
