@@ -26,15 +26,25 @@ export async function onRequestPatch({ request, env, params }) {
     await env.DB.batch([
       env.DB.prepare(
         "UPDATE comments SET status = ?, moderator_note = ?, updated_at = ?, " +
-        "published_at = CASE WHEN ? = 'published' THEN ? ELSE published_at END WHERE id = ? AND status = 'pending'"
+        "published_at = CASE WHEN ? = 'published' THEN ? ELSE published_at END " +
+        "WHERE id = ? AND status = 'pending'"
       ).bind(status, note || null, now, status, now, params.id),
       env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      ),
+      env.DB.prepare(
         "INSERT INTO comment_moderation_events (id, comment_id, actor_id, action, note) " +
-        "VALUES (?, ?, ?, ?, ?)"
-      ).bind(crypto.randomUUID(), params.id, admin.id, status, note || null)
+        "SELECT ?, c.id, ?, ?, ? FROM comments c WHERE c.id = ? AND c.status = ? AND changes() = 1"
+      ).bind(crypto.randomUUID(), admin.id, status, note || null, params.id, status),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      )
     ]);
     return json({ ok: true, id: params.id, status });
-  } catch {
+  } catch (error) {
+    if (String(error?.message || "").toLowerCase().includes("integer overflow")) {
+      return json({ error: "invalid_status_transition" }, 409);
+    }
     return json({ error: "comment_moderation_failed" }, 503);
   }
 }
