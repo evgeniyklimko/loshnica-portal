@@ -9875,3 +9875,73 @@ html[data-theme="dark"] .theme-setting select{
     max-width:100%!important;
   }
 }
+
+
+/* Mobile balance correction: reserve real space for the Loshnitsa wordmark and weather. */
+@media(max-width:760px){
+  .header .head{
+    grid-template-columns:minmax(82px,96px) minmax(0,1fr) minmax(54px,62px)!important;
+    grid-template-areas:"brand nav weather"!important;
+    gap:4px!important;
+    padding:3px 6px!important;
+    box-sizing:border-box!important;
+  }
+  .header .head>.brand{
+    width:100%!important;
+    min-width:0!important;
+    height:60px!important;
+    padding:0 2px!important;
+    font-size:clamp(.78rem,3.6vw,.94rem)!important;
+    line-height:1.05!important;
+    letter-spacing:0!important;
+    font-weight:850!important;
+    overflow:visible!important;
+    white-space:nowrap!important;
+  }
+  .header .head>.brand span{
+    font-size:clamp(.52rem,2.1vw,.62rem)!important;
+    letter-spacing:.02em!important;
+    line-height:1.1!important;
+    margin-top:4px!important;
+    white-space:nowrap!important;
+  }
+  .header .head>.weather-temp{
+    width:100%!important;
+    min-width:0!important;
+    height:60px!important;
+    padding:0 1px!important;
+    gap:2px!important;
+    justify-content:center!important;
+    overflow:visible!important;
+  }
+  .header .head>.weather-temp strong{
+    display:block!important;
+    font-size:clamp(.62rem,2.7vw,.78rem)!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+  .header .head>.weather-temp .weather-icon-slot{
+    flex:0 0 23px!important;
+    width:23px!important;
+    height:23px!important;
+  }
+  .header .head>.weather-temp .weather-icon-slot img{width:22px!important;height:22px!important}
+}
+@media(max-width:360px){
+  .header .head{
+    grid-template-columns:70px minmax(0,1fr) 42px!important;
+    gap:2px!important;
+    padding:3px 4px!important;
+  }
+  .header .head>.brand{font-size:.73rem!important;padding:0 1px!important}
+  .header .head>.brand span{font-size:.49rem!important}
+  .header .head>nav.nav-tiles.nav-primary{gap:0!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-icon{
+    width:23px!important;height:23px!important;flex-basis:23px!important
+  }
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-icon img{width:22px!important;height:22px!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-label{font-size:.42rem!important;letter-spacing:-.045em!important}
+  .header .head>.weather-temp .weather-icon-slot{flex-basis:20px!important;width:20px!important;height:20px!important}
+  .header .head>.weather-temp .weather-icon-slot img{width:19px!important;height:19px!important}
+  .header .head>.weather-temp strong{font-size:.58rem!important}
+}
