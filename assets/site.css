@@ -10582,3 +10582,35 @@ html[data-theme="dark"] .theme-setting select{
   .header .head>nav.nav-tiles.nav-primary>#weather-widget .weather-icon-slot{flex-basis:17px!important;width:17px!important;height:17px!important}
   .header .head>nav.nav-tiles.nav-primary>#weather-widget .weather-icon-slot img{width:16px!important;height:16px!important}
 }
+
+/* Mobile weather tile: give the full Loshnitsa label enough width to remain readable. */
+@media(max-width:760px){
+  .header .head>nav.nav-tiles.nav-primary{
+    grid-template-columns:minmax(64px,1.25fr) repeat(5,minmax(0,1fr))!important;
+  }
+  .header .head>nav.nav-tiles.nav-primary:has(>#weather-widget[hidden]){
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  }
+  .header .head>nav.nav-tiles.nav-primary>#weather-widget .weather-brand-label{
+    flex:0 0 auto!important;
+    width:auto!important;
+    max-width:none!important;
+    overflow:visible!important;
+    font-size:clamp(.5rem,2.1vw,.58rem)!important;
+    letter-spacing:0!important;
+    line-height:1.1!important;
+    white-space:nowrap!important;
+  }
+}
+@media(max-width:430px){
+  .header .head>nav.nav-tiles.nav-primary{
+    grid-template-columns:minmax(60px,1.25fr) repeat(5,minmax(0,1fr))!important;
+  }
+  .header .head>nav.nav-tiles.nav-primary:has(>#weather-widget[hidden]){
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  }
+  .header .head>nav.nav-tiles.nav-primary>#weather-widget .weather-brand-label{
+    font-size:clamp(.5rem,2.1vw,.58rem)!important;
+    letter-spacing:0!important;
+  }
+}
