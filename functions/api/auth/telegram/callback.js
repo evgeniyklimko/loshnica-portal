@@ -97,7 +97,10 @@ export async function onRequestGet({ request, env }) {
     if (typeof claims.picture !== "string" || claims.picture.length > 2048) return null;
     try {
       const picture = new URL(claims.picture);
-      if (picture.protocol !== "https:" || !picture.hostname.endsWith(".telesco.pe") || !picture.pathname.startsWith("/file/")) return null;
+      const host = picture.hostname.toLowerCase();
+      const isTelegramCdn = host.endsWith(".telesco.pe") && picture.pathname.startsWith("/file/");
+      const isTelegramProfileRoute = host === "t.me" && picture.pathname.startsWith("/i/userpic/");
+      if (picture.protocol !== "https:" || (!isTelegramCdn && !isTelegramProfileRoute)) return null;
       return picture.toString();
     } catch { return null; }
   })();
