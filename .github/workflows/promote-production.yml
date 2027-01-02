@@ -14,6 +14,7 @@ on:
           - release/jobs-20270102
           - release/news-20270102
           - release/promotion-history-assets-20270102
+          - release/community-pages-20270102
       confirmation:
         description: 'Введите точно: APPLY LOSHNICA TO PRODUCTION'
         required: true
@@ -41,7 +42,7 @@ jobs:
             exit 1
           }
           case "$SOURCE_BRANCH" in
-            release/ui-foundation-20270102|release/directory-20270102|release/history-20270102|release/jobs-20270102|release/news-20270102|release/promotion-history-assets-20270102) ;;
+            release/ui-foundation-20270102|release/directory-20270102|release/history-20270102|release/jobs-20270102|release/news-20270102|release/promotion-history-assets-20270102|release/community-pages-20270102) ;;
             *) echo "::error::Branch is not in the release allowlist."; exit 1 ;;
           esac
           test "$GITHUB_REF" = "refs/heads/main" || {
