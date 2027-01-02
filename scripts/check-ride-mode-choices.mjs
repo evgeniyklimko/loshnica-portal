@@ -11,7 +11,7 @@ assert.match(page, /select name="mode" class="ride-mode-value" aria-hidden="true
 assert.match(page, /rideModeSelect\.value = mode/);
 assert.match(page, /choice\.setAttribute\('aria-pressed', String\(selected\)\)/);
 assert.match(page, /rideSeatsLabel\.textContent = isDriver \? 'Свободных мест в машине' : 'Количество пассажиров'/);
-assert.match(page, /scrollToElement\(rideFormPanel\)/);
+assert.match(page, /scrollToElement\(rideFormPanel(?:,|\))/);
 assert.match(page, /form\.reset\(\);\s*updateRideFormLabels\(\)/);
 
 console.log("Ride mode choice checks passed: both accessible buttons select the correct form mode, update pressed state and seat labels, and guide users to the form.");
