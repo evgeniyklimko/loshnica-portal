@@ -33,9 +33,26 @@ permalink: /directory/index.html
       <div>
         <p class="directory-section-kicker">КАТАЛОГ</p>
         <h2 id="directory-list-title">Полезные контакты</h2>
-        <p>Адреса, телефоны и полезные контакты в одном месте.</p>
+        <p>Поиск по названию, категории и описанию.</p>
       </div>
       <span class="directory-result-count" id="directory-result-count" aria-live="polite">{{ collections.directory.length }} записей</span>
+    </div>
+
+    <div class="directory-tools">
+      <label class="directory-search">
+        <span>Что ищем?</span>
+        <span class="directory-search-field">
+          <span class="directory-search-symbol" aria-hidden="true">⌕</span>
+          <input id="directory-search-input" type="search" placeholder="Например, магазин, медицина, адрес…" autocomplete="off">
+          <kbd>Поиск</kbd>
+        </span>
+      </label>
+      <div class="directory-filter-block">
+        <span class="directory-filter-label">Категории</span>
+        <div class="directory-filters" id="directory-filters" aria-label="Фильтр по категориям">
+          <button class="directory-filter is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+        </div>
+      </div>
     </div>
 
     <div class="directory-grid" id="directory-grid">
@@ -92,6 +109,62 @@ permalink: /directory/index.html
     <p class="directory-no-results" id="directory-no-results" hidden>По этому запросу ничего не найдено. Попробуйте изменить формулировку или выбрать другую категорию.</p>
   </section>
 
+  <script>
+  (() => {
+    const root = document.querySelector(".directory-page");
+    if (!root) return;
+    const grid = root.querySelector("#directory-grid");
+    const filters = root.querySelector("#directory-filters");
+    const input = root.querySelector("#directory-search-input");
+    const count = root.querySelector("#directory-result-count");
+    const noResults = root.querySelector("#directory-no-results");
+    const cards = [...grid.querySelectorAll(".directory-card")];
+    const categories = [...new Set(cards.map(card => card.dataset.category).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "ru"));
+    let activeCategory = "all";
+
+    for (const category of categories) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "directory-filter";
+      button.dataset.filter = category;
+      button.textContent = category;
+      button.setAttribute("aria-pressed", "false");
+      filters.append(button);
+    }
+
+    function update() {
+      const query = input.value.trim().toLocaleLowerCase("ru");
+      const queryDigits = query.replace(/\D/g, "");
+      let visible = 0;
+      for (const card of cards) {
+        const categoryMatch = activeCategory === "all" || card.dataset.category === activeCategory;
+        const cardText = card.textContent.toLocaleLowerCase("ru");
+        const cardDigits = cardText.replace(/\D/g, "");
+        const textMatch = !query || cardText.includes(query) || (queryDigits.length >= 4 && cardDigits.includes(queryDigits));
+        const show = categoryMatch && textMatch;
+        card.hidden = !show;
+        if (show) visible++;
+      }
+      count.textContent = visible + " из " + cards.length;
+      noResults.hidden = visible !== 0;
+      for (const button of filters.querySelectorAll("button")) {
+        const active = button.dataset.filter === activeCategory;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+    }
+
+    filters.addEventListener("click", event => {
+      const button = event.target.closest("button[data-filter]");
+      if (!button) return;
+      activeCategory = button.dataset.filter;
+      update();
+    });
+    input.addEventListener("input", update);
+    update();
+  })();
+  </script>
   {% else %}
   <div class="directory-empty">
     <span class="directory-empty-symbol" aria-hidden="true">⌖</span>
