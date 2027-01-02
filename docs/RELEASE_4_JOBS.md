@@ -33,3 +33,9 @@ Source: `sandbox/integration`
 - [ ] Production remains unchanged.
 
 This is a stacked release. Retarget to `main` only after earlier release slices are accepted and merged.
+
+## Preview setup
+
+- Cloudflare Pages Preview branch allowlist includes `release/jobs-20270102`.
+- Preview uses isolated Sandbox D1/KV resources.
+- GitHub Actions is enabled for pull requests targeting Release 3.
