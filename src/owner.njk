@@ -7,18 +7,17 @@ permalink: /owner/index.html
 <div class="wrap page">
   <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА</p>
   <h1>Управление вакансиями</h1>
-  <p class="lead">Все объявления о работе и услугах в одном месте. Здесь можно отредактировать текст, опубликовать, продлить срок показа или снять объявление с публикации.</p>
+  <p class="lead">Все вакансии сайта в одном месте. Здесь можно отредактировать текст, опубликовать, продлить срок показа или снять объявление с публикации.</p>
   <div class="actions">
     <a class="btn ghost" href="/admin/">Редакционные публикации</a>
     <a class="btn ghost" href="/account/">Личный кабинет</a>
-    
   </div>
 
   <div id="owner-admin-state" class="submission-notice" role="status" aria-live="polite">Проверяем права доступа…</div>
 
   <section id="owner-jobs-panel" hidden>
     <div class="section-title">
-      <div><p class="eyebrow">ЕДИНЫЙ СПИСОК</p><h2>Вакансии и предложения</h2></div>
+      <div><p class="eyebrow">ЕДИНЫЙ СПИСОК</p><h2>Вакансии</h2></div>
       <button class="btn ghost" type="button" id="owner-jobs-refresh">Обновить</button>
     </div>
     <div class="actions account-filters" id="owner-jobs-filters" aria-label="Фильтр вакансий">
@@ -108,11 +107,11 @@ permalink: /owner/index.html
       "Срок публикации: три календарных месяца после публикации или продления.";
     if (!visible.length) {
       const emptyMessage = items.length === 0
-        ? "Пока нет ни одного объявления о работе или услуге. Добавьте первое через форму ниже."
+        ? "Пока нет ни одного вакансий. Добавьте первое через форму ниже."
         : "В выбранной категории пока нет объявлений.";
       list.append(make("p", "empty", emptyMessage));
       if (items.length === 0) {
-        const addLink = make("a", "btn", "Добавить первое объявление");
+        const addLink = make("a", "btn", "Добавить первую вакансию");
         addLink.href = "#submit-form";
         list.append(addLink);
       }
@@ -226,9 +225,9 @@ permalink: /owner/index.html
       panel.hidden = false;
       addForm.hidden = false;
       const heading = addForm.querySelector("#submit-form h2");
-      if (heading) heading.textContent = "Добавить вакансию или предложение";
+      if (heading) heading.textContent = "Добавить вакансию";
       const lead = addForm.querySelector("#submit-form > .lead");
-      if (lead) lead.textContent = "Добавьте объявление от своего имени. Оно попадёт в общую очередь и будет опубликовано после вашего решения в этой панели.";
+      if (lead) lead.textContent = "Добавьте вакансию от своего имени. Оно попадёт в общую очередь и будет опубликовано после вашего решения в этой панели.";
       const submit = addForm.querySelector("#submission-form [type='submit']");
       if (submit) submit.textContent = "Отправить вакансию на модерацию";
       const category = addForm.querySelector("#submission-category");
