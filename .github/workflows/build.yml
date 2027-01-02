@@ -30,5 +30,7 @@ jobs:
         run: node scripts/check-section-hero-illustrations.mjs
       - name: Check dashboard, search and weather
         run: node scripts/check-portal-dashboard-search.mjs
+      - name: Check community page transfer
+        run: node scripts/check-community-page-transfer.mjs
       - name: Build Eleventy site
         run: npm run build
