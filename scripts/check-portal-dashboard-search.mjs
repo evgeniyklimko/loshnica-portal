@@ -34,9 +34,9 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v49"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v50"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide four primary navigation tiles alongside the account masthead tile");
-assert.ok(css.includes('grid-template-areas:"brand account weather" "nav nav nav"') && css.includes('width:32px!important;height:32px!important'), "Account masthead placement and 1.5x navigation icons must be responsive");
+assert.ok(css.includes('grid-template-areas:"brand nav weather"') && css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('width:32px!important;height:32px!important'), "Account masthead placement and 1.5x navigation icons must be responsive");
 assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
 assert.ok(layout.includes('Объявле<wbr>ния') && css.includes('.nav-tile[href="/announcements/"] .nav-tile-label') && css.includes('text-overflow:clip!important'), "Narrow-phone announcements label must wrap instead of truncating");
 assert.ok(css.includes("padding:4px 2px!important") && css.includes("gap:3px!important"), "Wrapped announcements label must fit within the narrow touch target");
@@ -44,7 +44,7 @@ assert.ok(css.includes("padding:4px 2px!important") && css.includes("gap:3px!imp
 
 assert.ok(css.includes('max-height:min(420px,calc(100dvh - 150px))!important') && css.includes('overflow-y:auto!important'), "Mobile More menu must remain scrollable on short screens");
 assert.ok(css.includes('.nav-more>summary.nav-tile:focus-visible') && css.includes('.nav-more-menu a{min-height:44px}'), "Mobile More menu must provide visible keyboard focus and 44px touch targets");
-assert.ok(layout.includes('site.css?v=20270102-9') && sw.includes('site.css?v=20270102-9'), "Layout and Service Worker must use the same mobile header stylesheet version");
+assert.ok(layout.includes('site.css?v=20270102-10') && sw.includes('site.css?v=20270102-10'), "Layout and Service Worker must use the same mobile header stylesheet version");
 assert.ok(jobs.includes('id="resident-jobs-status"') && jobs.includes('aria-atomic="true"'), "Vacancy feed must expose a concise accessible status");
 assert.ok(jobs.includes('id="resident-jobs-feed" aria-busy="true"') && !jobs.includes('id="resident-jobs-feed" aria-live="polite"'), "Vacancy cards must not be announced as one large live region");
 assert.ok(jobs.includes('feed.replaceChildren(make("p", "empty", emptyText))') && jobs.includes('feed.setAttribute("aria-busy", "false")'), "Vacancy feed must clear loading state for empty results");
@@ -54,7 +54,7 @@ const telegramCallback = await read("functions/api/auth/telegram/callback.js");
 assert.ok(telegramCallback.includes('host === "t.me" && picture.pathname.startsWith("/i/userpic/")'), "Telegram callback must accept the documented public profile photo route");
 console.log("Portal dashboard, search, PWA, weather and account menu checks passed.");
 
-assert.ok(layout.indexOf('id="header-account"') > layout.indexOf('class="brand"') && layout.indexOf('id="header-account"') < layout.indexOf('id="weather-widget"'), "Account tile must sit between the brand and weather in the masthead row");
+assert.ok(layout.indexOf('id="header-account"') > layout.indexOf('<nav class="nav-tiles nav-primary"') && layout.indexOf('id="header-account"') < layout.indexOf("</nav>", layout.indexOf('<nav class="nav-tiles nav-primary"')), "Account tile must sit between the brand and weather in the masthead row");
 assert.ok(!layout.includes('href="/news/" aria-label="Новости"') && layout.includes('<a href="/news/"><img src="/assets/icons/news.svg"'), "News must be moved from the primary row into More");
 assert.ok(layout.includes('class="account-nav-login nav-tile"'), "Guest account entry must use the navigation tile style");
 const accountMenu = await read("assets/account-menu.js");
@@ -72,9 +72,9 @@ const moreMenuStart = layout.indexOf('<div id="nav-more-menu"');
 const moreMenuEnd = moreMenuStart >= 0 ? layout.indexOf("</div>", moreMenuStart) : -1;
 const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuStart, moreMenuEnd + 6) : "";
 assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
-assert.ok(layout.includes('account-menu.css?v=20270102-6') && layout.includes('account-menu.js?v=20270102-7'), "Account menu assets must be versioned after the UX update");
+assert.ok(layout.includes('account-menu.css?v=20270102-7') && layout.includes('account-menu.js?v=20270102-8'), "Account menu assets must be versioned after the UX update");
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
-assert.ok(layout.includes('site.css?v=20270102-9') && sw.includes('site.css?v=20270102-9') && sw.includes('"v49"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(layout.includes('site.css?v=20270102-10') && sw.includes('site.css?v=20270102-10') && sw.includes('"v49"'), "Footer theme and page transition CSS must be cache-versioned");
 assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
