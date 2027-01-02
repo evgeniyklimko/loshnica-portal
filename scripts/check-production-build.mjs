@@ -13,10 +13,11 @@ async function walk(directory) {
   return files;
 }
 
-const files = await walk(new URL("../_site", import.meta.url));
+const outputDirectory = new URL("../_site", import.meta.url).pathname;
+const files = await walk(outputDirectory);
 const leaked = files.filter(file => path.basename(file).startsWith("demo-"));
 assert.deepEqual(
-  leaked.map(file => path.relative(new URL("../_site", import.meta.url).pathname, file)),
+  leaked.map(file => path.relative(outputDirectory, file)),
   [],
   "Production output must not contain demo pages or assets."
 );
