@@ -79,11 +79,14 @@
 
       const panel = make("div", "account-nav-panel");
       panel.setAttribute("aria-label", "Меню пользователя");
-      const identity = make("div", "account-nav-identity");
+      const identity = make("a", "account-nav-identity account-nav-identity-link");
+      identity.href = "/account/";
+      identity.setAttribute("aria-label", "Открыть личный кабинет пользователя");
       identity.append(avatar(user));
       const copy = make("div", "account-nav-identity-copy");
       copy.append(make("strong", "", user.display_name || "Пользователь"));
       copy.append(make("small", "", user.telegram_username ? "@" + user.telegram_username : (user.badge || user.participant_type || "Участник")));
+      copy.append(make("span", "account-nav-identity-action", "Личный кабинет"));
       identity.append(copy);
       panel.append(identity, make("p", "account-nav-online", "Вы вошли через Telegram"));
       const links = make("nav", "account-nav-links");
@@ -112,7 +115,7 @@
       details.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           details.open = false;
-          summary.focus();
+          window.setTimeout(() => summary.focus(), 0);
         }
       });
       document.addEventListener("click", event => {
