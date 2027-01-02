@@ -93,11 +93,10 @@ jobs:
       - name: Ensure the checked branch did not move
         id: checked
         env:
-          GH_TOKEN: ${{ github.token }}
           SOURCE_BRANCH: ${{ inputs.source_branch }}
         run: |
           checked_sha="$(git rev-parse HEAD)"
-          current_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_BRANCH" --jq '.object.sha')"
+          current_sha="$(git ls-remote origin "refs/heads/$SOURCE_BRANCH" | awk '{print $1}')"
           test "$checked_sha" = "$current_sha" || {
             echo "::error::The release branch changed while checks were running. Start again."
             exit 1
