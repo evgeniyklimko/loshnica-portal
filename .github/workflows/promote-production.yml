@@ -177,6 +177,7 @@ jobs:
             exit 1
           }
           if [ "$is_draft" = "true" ]; then gh pr ready "$pr_url"; fi
+          gh pr checks "$pr_url" --watch --interval 5
           merge_result="$(gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$pr_number/merge" -f sha="$CHECKED_SHA" -f merge_method=merge)"
           merged="$(printf '%s' "$merge_result" | jq -r '.merged // false')"
           test "$merged" = "true" || {
