@@ -69,3 +69,8 @@ const moreMenuEnd = moreMenuStart >= 0 ? layout.indexOf("</div>", moreMenuStart)
 const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuStart, moreMenuEnd + 6) : "";
 assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
 assert.ok(layout.includes('account-menu.css?v=20270102-3') && layout.includes('account-menu.js?v=20270102-4'), "Account menu assets must be versioned after the UX update");
+
+assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
+assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
+assert.ok(layout.includes('site.css?v=20270102-7') && sw.includes('site.css?v=20270102-7') && sw.includes('"v46"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
