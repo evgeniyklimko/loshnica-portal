@@ -28,6 +28,8 @@ jobs:
         run: node scripts/check-job-expiry.mjs
       - name: Check services directory security and wiring
         run: node scripts/check-services-directory.mjs
+      - name: Check history image mapping
+        run: node scripts/check-history-image-map.mjs
       - name: Check illustrated section heroes
         run: node scripts/check-section-hero-illustrations.mjs
       - name: Check dashboard, search and weather
