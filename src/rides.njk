@@ -148,6 +148,10 @@ permalink: /rides/index.html
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
 (() => {
+  const scrollToElement = (element, block = 'start') => element.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block
+  });
   const accountState = document.getElementById('ride-account-state');
   const form = document.getElementById('ride-form');
   const formStatus = document.getElementById('ride-form-status');
@@ -171,11 +175,11 @@ permalink: /rides/index.html
       if (!['driver', 'passenger'].includes(mode)) return;
       rideModeSelect.value = mode;
       updateRideFormLabels();
-      rideFormPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToElement(rideFormPanel, 'start');
       if (!form.hidden) {
         form.querySelector('[name="origin"]').focus({ preventScroll: true });
       } else {
-        accountState.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollToElement(accountState, 'center');
       }
     });
   });
@@ -205,6 +209,7 @@ permalink: /rides/index.html
   const chatForm = document.getElementById('ride-chat-form');
   const chatInput = document.getElementById('ride-chat-input');
   const chatStatus = document.getElementById('ride-chat-status');
+  let chatReturnFocus = null;
   const agreementSummary = document.getElementById('ride-agreement-summary');
   const agreementState = document.getElementById('ride-agreement-state');
   const confirmButton = document.getElementById('ride-confirm-button');
@@ -430,7 +435,8 @@ permalink: /rides/index.html
     } catch (error) { conversationsState.textContent = error.message; }
   }
 
-  async function openConversation(id) {
+  async function openConversation(id, trigger = null) {
+    if (trigger) chatReturnFocus = trigger;
     activeConversationId = id;
     const item = (await (async () => {
       const response = await fetch('/api/rides/conversations',{credentials:'same-origin'});
@@ -491,7 +497,8 @@ permalink: /rides/index.html
         : (button.dataset.tripOutcome === 'mark_completed' ? 'Поездка состоялась' : 'Поездка не состоялась');
     });
     await loadMessages();
-    chatPanel.scrollIntoView({behavior:'smooth',block:'start'});
+    scrollToElement(chatPanel, 'start');
+    document.getElementById('ride-chat-close').focus({ preventScroll: true });
   }
 
   async function loadMessages() {
@@ -705,7 +712,7 @@ permalink: /rides/index.html
     }
     const open = event.target.closest('button[data-open-conversation]');
     if (open) {
-      try { await openConversation(open.dataset.openConversation); }
+      try { await openConversation(open.dataset.openConversation, open); }
       catch(error) { chatStatus.textContent = error.message; }
     }
   });
@@ -714,13 +721,16 @@ permalink: /rides/index.html
     const button = event.target.closest('button[data-open-conversation]');
     if (!button) return;
     button.disabled = true;
-    try { await openConversation(button.dataset.openConversation); }
+    try { await openConversation(button.dataset.openConversation, button); }
     catch(error) { conversationsState.textContent = error.message; }
     finally { button.disabled = false; }
   });
 
   document.getElementById('ride-chat-close').addEventListener('click',() => {
-    chatPanel.hidden = true; activeConversationId = null;
+    chatPanel.hidden = true;
+    activeConversationId = null;
+    if (chatReturnFocus?.isConnected) chatReturnFocus.focus({ preventScroll: true });
+    chatReturnFocus = null;
   });
 
   document.getElementById('ride-outcome-panel').addEventListener('click',async event => {

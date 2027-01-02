@@ -52,24 +52,30 @@ export async function onRequestPost({ request, env }) {
   const ride = parsed.value;
   const id = crypto.randomUUID();
   try {
-    const limit = await env.DB.prepare(
-      "INSERT INTO ride_rate_limits (user_id) SELECT ? WHERE " +
-      "(SELECT COUNT(*) FROM ride_rate_limits WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
-    ).bind(user.id, user.id).run();
-    if ((limit.meta?.changes ?? 0) !== 1) {
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM ride_rate_limits WHERE created_at < datetime('now', '-24 hours')"),
+      env.DB.prepare(
+        "INSERT INTO ride_rate_limits (user_id) SELECT ? WHERE " +
+        "(SELECT COUNT(*) FROM ride_rate_limits WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
+      ).bind(user.id, user.id),
+      env.DB.prepare(
+        "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
+      ),
+      env.DB.prepare(
+        "INSERT INTO rides (id, author_id, mode, origin, destination, via, departure_at, time_flexible, seats, fare, " +
+        "luggage, child_seat, pets, parcel, contact, contact_public, recurrence, timezone_offset_minutes, expires_at, status) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+      ).bind(
+        id, user.id, ride.mode, ride.origin, ride.destination, ride.via, ride.departure_at,
+        ride.time_flexible, ride.seats, ride.fare, ride.luggage, ride.child_seat, ride.pets,
+        ride.parcel, ride.contact, ride.contact_public, ride.recurrence, ride.timezone_offset_minutes, ride.expires_at
+      )
+    ]);
+    return json({ ok: true, id, status: "pending" }, 201);
+  } catch (error) {
+    if (String(error?.message || "").toLowerCase().includes("integer overflow")) {
       return json({ error: "rate_limit", message: "Можно отправить не более трёх поездок в час." }, 429);
     }
-    await env.DB.prepare(
-      "INSERT INTO rides (id, author_id, mode, origin, destination, via, departure_at, time_flexible, seats, fare, " +
-      "luggage, child_seat, pets, parcel, contact, contact_public, recurrence, timezone_offset_minutes, expires_at, status) " +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
-    ).bind(
-      id, user.id, ride.mode, ride.origin, ride.destination, ride.via, ride.departure_at,
-      ride.time_flexible, ride.seats, ride.fare, ride.luggage, ride.child_seat, ride.pets,
-      ride.parcel, ride.contact, ride.contact_public, ride.recurrence, ride.timezone_offset_minutes, ride.expires_at
-    ).run();
-    return json({ ok: true, id, status: "pending" }, 201);
-  } catch {
     return json({ error: "ride_submission_unavailable" }, 503);
   }
 }
