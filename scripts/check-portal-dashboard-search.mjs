@@ -76,7 +76,7 @@ assert.ok(layout.includes('account-menu.css?v=20270102-8') && layout.includes('a
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
-assert.ok(layout.includes('site.css?v=20270102-10') && sw.includes('site.css?v=20270102-10') && sw.includes('"v51"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(layout.includes('site.css?v=20270102-11') && sw.includes('site.css?v=20270102-11') && sw.includes('"v51"'), "Footer theme and page transition CSS must be cache-versioned");
 assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
 
 assert.ok(css.includes('grid-template-areas:"brand nav weather"!important') && css.includes('grid-template-rows:60px!important') && css.includes('grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.2fr)!important'), "Header must keep brand, five buttons and weather in one row on mobile");
