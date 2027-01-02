@@ -82,7 +82,7 @@
       summary.setAttribute("aria-label", "Аккаунт: " + (user.display_name || "пользователь"));
       const avatarTile = make("span", "nav-tile-icon account-nav-icon");
       avatarTile.append(avatar(user));
-      summary.append(avatarTile, make("span", "account-nav-button-label", user.display_name || "Кабинет"), make("span", "account-nav-chevron", "⌄"), make("span", "account-nav-status"));
+      summary.append(avatarTile, make("span", "account-nav-button-label", "Кабинет"), make("span", "account-nav-chevron", "⌄"), make("span", "account-nav-status"));
       details.append(summary);
 
       const panel = make("div", "account-nav-panel");
