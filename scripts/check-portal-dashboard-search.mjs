@@ -75,6 +75,8 @@ const moreMenuStart = layout.indexOf('<div id="nav-more-menu"');
 const moreMenuEnd = moreMenuStart >= 0 ? layout.indexOf("</div>", moreMenuStart) : -1;
 const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuStart, moreMenuEnd + 6) : "";
 assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
+assert.ok(layout.includes('moreSummary.addEventListener("click"') && layout.includes("more.open=!more.open"), "More navigation must toggle explicitly on touch and keyboard activation");
+assert.ok(css.includes("body.homepage .header .head>nav.nav-primary>.nav-tile[aria-current=\"page\"]") && css.includes("background:#EFF6FF!important"), "Active Home tile must use the same fill as other active navigation tiles");
 assert.ok(layout.includes('account-menu.css?v=20270102-10') && layout.includes('account-menu.js?v=20270102-10'), "Account menu assets must be versioned after the UX update");
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
