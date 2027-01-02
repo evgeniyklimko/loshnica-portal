@@ -8,12 +8,7 @@ on:
         required: true
         type: choice
         options:
-          - release/ui-foundation-20270102
-          - release/directory-20270102
-          - release/history-20270102
-          - release/jobs-20270102
-          - release/news-20270102
-          - release/promotion-history-assets-20270102
+          - release/services-final-20270102
       confirmation:
         description: "Введите точно: APPLY LOSHNICA TO PRODUCTION"
         required: true
@@ -38,7 +33,7 @@ jobs:
         run: |
           test "$CONFIRMATION" = "APPLY LOSHNICA TO PRODUCTION" || exit 1
           case "$SOURCE_BRANCH" in
-            release/ui-foundation-20270102|release/directory-20270102|release/history-20270102|release/jobs-20270102|release/news-20270102|release/promotion-history-assets-20270102) ;;
+            release/services-final-20270102) ;;
             *) echo "::error::Release branch is not allowed"; exit 1 ;;
           esac
           test "$GITHUB_REF" = "refs/heads/main" || {
