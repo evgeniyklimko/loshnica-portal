@@ -10651,3 +10651,16 @@ body:not(.homepage) main#main-content > .wrap.article{
     box-shadow:0 16px 34px rgba(0,0,0,.2);
   }
 }
+
+
+/* Shared masthead backdrop: match the homepage header on every inner page. */
+body:not(.homepage) .header{
+  background:#EAF1FA!important;
+  border-bottom-color:transparent!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] body:not(.homepage) .header{
+  background:#152238!important;
+  border-bottom-color:transparent!important;
+  box-shadow:none!important;
+}
