@@ -53,23 +53,46 @@ export async function onRequestPost({ request, env }) {
     ).first();
 
     if (active) {
-      if (active.source_sha !== sourceSha) {
+      if (active.status === "queued" && active.source_sha !== sourceSha) {
+        const stale = await env.DB.prepare(
+          "UPDATE owner_release_requests SET status = 'failed', updated_at = CURRENT_TIMESTAMP, " +
+          "completed_at = CURRENT_TIMESTAMP, error_code = 'sandbox_changed_before_start' " +
+          "WHERE id = ? AND status = 'queued' AND source_sha = ?"
+        ).bind(active.id, active.source_sha).run();
+
+        if (!stale.meta?.changes) {
+          const stillActive = await env.DB.prepare(
+            "SELECT id, source_sha, status FROM owner_release_requests " +
+            "WHERE status IN ('queued', 'running') ORDER BY created_at ASC LIMIT 1"
+          ).first();
+          if (stillActive) {
+            return json({
+              error: "release_in_progress",
+              message: "Предыдущий Save уже начал выполняться. Дождитесь его результата.",
+              request_id: stillActive.id,
+              status: stillActive.status
+            }, 409);
+          }
+        }
+      } else {
+        if (active.source_sha !== sourceSha) {
+          return json({
+            error: "release_in_progress",
+            message: "Предыдущий Save уже начал выполняться. Дождитесь его результата.",
+            request_id: active.id,
+            status: active.status
+          }, 409);
+        }
         return json({
-          error: "release_in_progress",
-          message: "Предыдущий Save ещё выполняется. Дождитесь его результата.",
+          ok: true,
+          queued: true,
+          existing: true,
           request_id: active.id,
-          status: active.status
-        }, 409);
+          source_sha: active.source_sha,
+          status: active.status,
+          message: "Этот снимок песочницы уже поставлен в очередь на Save."
+        }, 202);
       }
-      return json({
-        ok: true,
-        queued: true,
-        existing: true,
-        request_id: active.id,
-        source_sha: active.source_sha,
-        status: active.status,
-        message: "Этот снимок песочницы уже поставлен в очередь на Save."
-      }, 202);
     }
 
     const requestId = crypto.randomUUID();
