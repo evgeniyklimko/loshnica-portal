@@ -96,6 +96,8 @@ assert.doesNotMatch(actionApi, /DELETE\s+FROM/i, "Owner actions must preserve hi
 
 // Preview auth must use the active branch origin; Production remains pinned to PUBLIC_ORIGIN.
 includes(originHelper, 'env.CF_PAGES_BRANCH && env.CF_PAGES_BRANCH !== "main"');
+includes(originHelper, 'env.CF_PAGES_BRANCH === "sandbox/integration"');
+includes(originHelper, 'configuredOrigin.origin !== "https://sandbox-integration.loshnica.pages.dev"');
 includes(originHelper, 'const requestUrl = new URL(request.url);');
 includes(originHelper, 'requestUrl.protocol !== "https:"');
 includes(originHelper, 'requestUrl.hostname.endsWith(".loshnica.pages.dev")');
@@ -104,6 +106,8 @@ includes(originHelper, 'const configuredOrigin = new URL(env.PUBLIC_ORIGIN);');
 includes(originHelper, 'configuredOrigin.protocol !== "https:"');
 includes(originHelper, 'return configuredOrigin.origin;');
 includes(authStart, 'getPublicOrigin(request, env)');
+includes(authStart, 'if (requestUrl.origin !== publicOrigin)');
+includes(authStart, 'new URL(requestUrl.pathname + requestUrl.search, publicOrigin)');
 includes(authCallback, 'getPublicOrigin(request, env)');
 includes(authCallback, 'url.origin !== publicOrigin');
 includes(authCallback, '"location": publicOrigin + "/submit/?login=ok"');
