@@ -1,0 +1,59 @@
+name: Prepare Production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: "Проверенная release-ветка"
+        required: true
+        type: choice
+        options:
+          - release/ui-foundation-20270102
+          - release/directory-20270102
+          - release/history-20270102
+          - release/jobs-20270102
+          - release/news-20270102
+          - release/promotion-history-assets-20270102
+      confirmation:
+        description: "Введите точно: APPLY LOSHNICA TO PRODUCTION"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: loshnica-production-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate release request
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+        run: |
+          test "$CONFIRMATION" = "APPLY LOSHNICA TO PRODUCTION" || exit 1
+          case "$SOURCE_BRANCH" in
+            release/ui-foundation-20270102|release/directory-20270102|release/history-20270102|release/jobs-20270102|release/news-20270102|release/promotion-history-assets-20270102) ;;
+            *) echo "::error::Release branch is not allowed"; exit 1 ;;
+          esac
+          test "$GITHUB_REF" = "refs/heads/main" || {
+            echo "::error::Run this workflow from main."; exit 1
+          }
+      - name: Create or reuse a promotion pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+        run: |
+          existing="$(gh pr list --base main --head "$SOURCE_BRANCH" --state open --json url --jq '.[0].url // empty')"
+          if [ -n "$existing" ]; then
+            echo "Existing release request: $existing"
+            exit 0
+          fi
+          gh pr create --base main --head "$SOURCE_BRANCH" \
+            --title "Production release: $SOURCE_BRANCH" \
+            --body "Manual release request. Review the complete diff and require all checks to pass. No automatic merge is performed. Production changes only after the owner separately merges this pull request."
