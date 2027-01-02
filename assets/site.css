@@ -9863,3 +9863,15 @@ html[data-theme="dark"] .theme-setting select{
   .header .head>.weather-temp .weather-icon-slot{width:20px!important;height:20px!important;flex-basis:20px!important}
   .header .head>.weather-temp .weather-icon-slot img{width:19px!important;height:19px!important}
 }
+
+
+/* Allow the long announcements label to wrap cleanly on the narrowest phones. */
+@media(max-width:420px){
+  .header .head>nav.nav-tiles.nav-primary>.nav-tile[href="/announcements/"] .nav-tile-label{
+    white-space:normal!important;
+    line-height:1!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    max-width:100%!important;
+  }
+}
