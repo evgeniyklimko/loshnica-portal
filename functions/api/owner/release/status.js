@@ -1,11 +1,9 @@
 import { json } from "../../../_lib/auth.js";
 import { getSessionUser } from "../../../_lib/session.js";
-import { isSameOrigin } from "../../../_lib/rides.js";
 
 const SANDBOX_ORIGIN = "https://sandbox-integration.loshnica.pages.dev";
 
 export async function onRequestGet({ request, env }) {
-  if (!isSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
   if (new URL(request.url).origin !== SANDBOX_ORIGIN || env.PUBLIC_ORIGIN !== SANDBOX_ORIGIN) {
     return json({ error: "sandbox_only" }, 404);
   }
