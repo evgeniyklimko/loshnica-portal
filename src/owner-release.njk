@@ -1,13 +1,13 @@
 ---
 layout: layout.njk
-title: Выпуск на основной сайт
+title: Save
 description: Применение проверенной версии песочницы к основному сайту.
 permalink: /owner/release/index.html
 ---
 <div class="wrap page owner-release-page">
   <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА · ВЫПУСК</p>
-  <h1>Применить изменения к основному сайту</h1>
-  <p class="lead">Одно нажатие запускает перенос последней версии песочницы. Остальное система сделает автоматически.</p>
+  <h1>Save</h1>
+  <p class="lead">Кнопка Save в меню «Ещё» запускает проверку и выпуск последней версии песочницы. Production обновляется только после успешных проверок.</p>
   <div class="submission-notice">
     <h2>Как работает перенос</h2>
     <ul>
@@ -21,7 +21,7 @@ permalink: /owner/release/index.html
   </div>
   <p id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</p>
   <section id="release-controls" hidden>
-    <button class="btn" type="button" id="release-start">Применить изменения к основному сайту</button>
+    <button class="btn" type="button" id="release-start">Save</button>
     <p id="release-result" class="field-hint" role="status" aria-live="polite"></p>
     <p id="release-actions-link" class="field-hint" hidden><a href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Посмотреть ход переноса в GitHub Actions</a></p>
   </section>
