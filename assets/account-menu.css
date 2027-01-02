@@ -57,3 +57,12 @@ html[data-theme="dark"] .account-nav-identity-copy small,html[data-theme="dark"]
 html[data-theme="dark"] .account-nav-links a,html[data-theme="dark"] .account-nav-links button{color:#E7EDF6}
 html[data-theme="dark"] .account-nav-links a:hover,html[data-theme="dark"] .account-nav-links button:hover{background:#263B59;color:#C1D5FF}
 html[data-theme="dark"] .account-nav-links .account-nav-logout{border-color:#34445B;color:#FFB4A9}
+
+/* Keep the account panel clear of the header trigger while it is open. */
+.account-nav-details[open]>.account-nav-trigger{visibility:hidden}
+.account-nav-identity-link{display:flex;color:inherit;text-decoration:none;cursor:pointer;transition:background .15s ease,outline-color .15s ease}
+.account-nav-identity-link:hover{background:#EAF2E9}
+.account-nav-identity-link:focus-visible{outline:3px solid rgba(37,99,235,.3);outline-offset:2px}
+.account-nav-identity-action{display:inline-flex;align-items:center;gap:4px;margin-top:5px;color:#246B45;font-size:.75rem;font-weight:800}
+html[data-theme="dark"] .account-nav-identity-link:hover{background:#29435C}
+html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
