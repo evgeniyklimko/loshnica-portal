@@ -119,6 +119,10 @@ jobs:
         if: steps.request.outputs.pending == 'true'
         run: CF_PAGES_BRANCH=main npm run build
 
+      - name: Verify demo content is absent from Production output
+        if: steps.request.outputs.pending == 'true'
+        run: node scripts/check-production-build.mjs
+
       - name: Verify the Sandbox branch did not move during checks
         if: steps.request.outputs.pending == 'true'
         env:
