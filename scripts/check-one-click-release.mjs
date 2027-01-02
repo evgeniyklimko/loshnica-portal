@@ -62,7 +62,9 @@ assert.doesNotMatch(page, /release_not_configured|GITHUB_RELEASE_TOKEN/, "The ow
 
 includes(layout, 'id="owner-save-nav-link" hidden');
 includes(layout, 'fetch("/api/auth/me"');
-includes(layout, "data.authenticated===true&&data.user?.site_admin===true");
+includes(layout, 'ownerSaveLink.hidden=false;');
+includes(layout, 'fetch("/api/auth/me"');
+includes(layout, "ownerData.user?.site_admin!==true");
 includes(page, 'fetch("/api/auth/me"');
 includes(page, "ownerData.user?.site_admin !== true");
 includes(layout, 'if(ownerSaveLink && location.origin==="https://sandbox-integration.loshnica.pages.dev")');
