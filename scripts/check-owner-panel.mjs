@@ -59,8 +59,8 @@ assert.doesNotMatch(page, /\.innerHTML\s*=/, "Owner panel must not inject user c
 
 // The Production release action belongs in More and is visible only to the authenticated site owner.
 includes(layout, 'id="owner-release-nav-link" hidden');
-includes(layout, 'fetch("/api/auth/me"');
-includes(layout, 'data?.authenticated&&data.user?.site_admin');
+includes(layout, 'fetch("/api/admin/jobs"');
+includes(layout, 'if(response.ok){ownerReleaseLink.hidden=false;');
 includes(layout, 'href="/owner/release/"');
 assert.ok(!page.includes('href="/owner/release/'), "Keep the release action in the authenticated More menu only.");
 
