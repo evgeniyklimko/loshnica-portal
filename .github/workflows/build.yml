@@ -2,9 +2,9 @@ name: Build site
 
 on:
   push:
-    branches: [main, sandbox/integration]
+    branches: [main, sandbox/integration, release/accessibility-final-20270102, release/history-articles-20270102]
   pull_request:
-    branches: [main, release/ui-foundation-20270102, release/directory-20270102, release/history-20270102, release/jobs-20270102, release/news-20270102, release/promotion-history-assets-20270102, release/community-pages-20270102, release/community-pages-rebased-20270102, release/community-pages-rebased-20270102, release/services-final-20270102]
+    branches: [main, release/ui-foundation-20270102, release/directory-20270102, release/history-20270102, release/jobs-20270102, release/news-20270102, release/promotion-history-assets-20270102, release/community-pages-20270102, release/community-pages-rebased-20270102, release/services-final-20270102, release/accessibility-final-20270102, release/history-articles-20270102]
 
 jobs:
   build:
@@ -24,6 +24,10 @@ jobs:
         run: node scripts/check-owner-panel.mjs
       - name: Check exact job expiry
         run: node scripts/check-job-expiry.mjs
+      - name: Check ride security and privacy
+        run: node scripts/check-rides-security.mjs
+      - name: Check atomic rate-limit batches
+        run: node scripts/check-rate-limit-batches.mjs
       - name: Check services directory security and wiring
         run: node scripts/check-services-directory.mjs
       - name: Check illustrated section heroes

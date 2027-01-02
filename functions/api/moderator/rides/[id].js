@@ -29,8 +29,8 @@ export async function onRequestPatch({ request, env, params }) {
     await env.DB.batch([
       env.DB.prepare(
         "UPDATE rides SET status = ?, moderator_note = ?, updated_at = ?, " +
-        "published_at = CASE WHEN ? = 'active' THEN ? ELSE published_at END WHERE id = ?"
-      ).bind(status, note || null, now, status, now, params.id),
+        "published_at = CASE WHEN ? = 'active' THEN ? ELSE published_at END WHERE id = ? AND status = ?"
+      ).bind(status, note || null, now, status, now, params.id, ride.status),
       env.DB.prepare(
         "SELECT CASE WHEN changes() = 1 THEN 1 ELSE abs(-9223372036854775808) END"
       ),
