@@ -76,7 +76,7 @@ permalink: /directory/index.html
         </div>
         <h3>{{ item.data.title }}</h3>
         {% if item.data.description %}<p class="directory-card-description">{{ item.data.description }}</p>{% endif %}
-        {% if item.data.address or item.data.phone or item.data.website %}
+        {% if item.data.address or item.data.phone or item.data.phones or item.data.website %}
         <div class="directory-card-details">
           {% if item.data.address %}
           <div class="directory-detail"><span aria-hidden="true">⌖</span><p>{{ item.data.address }}</p></div>
