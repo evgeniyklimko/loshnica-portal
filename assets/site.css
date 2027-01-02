@@ -7736,6 +7736,36 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
     min-width:230px!important;
     max-width:calc(100vw - 28px)!important;
   }
+  .header .head>nav.nav-tiles.nav-primary>.nav-tile[aria-current="page"],
+  .header .head>nav.nav-tiles.nav-primary>.nav-more>summary[aria-current="page"]{
+    border:1px solid #BFDBFE!important;
+    background:#EFF6FF!important;
+    color:#1D4ED8!important;
+    box-shadow:inset 0 0 0 1px rgba(29,78,216,.05)!important;
+  }
+  .header .head>nav.nav-tiles.nav-primary>.nav-tile[aria-current="page"] .nav-tile-icon img,
+  .header .head>nav.nav-tiles.nav-primary>.nav-more>summary[aria-current="page"] .nav-tile-icon img{
+    filter:none!important;
+    opacity:1!important;
+  }
+  .header .head>nav.nav-tiles.nav-primary>.nav-more[open]>summary{
+    background:#F8FAFC!important;
+    color:#1D4ED8!important;
+  }
+  .header .head>nav.nav-tiles.nav-primary .nav-more-menu{
+    max-height:min(420px,calc(100vh - 150px))!important;
+    max-height:min(420px,calc(100dvh - 150px))!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .header .head>nav.nav-tiles.nav-primary .nav-more-menu a{min-height:44px}
+  .header .head>nav.nav-tiles.nav-primary .nav-more>summary.nav-tile:focus-visible{
+    outline:3px solid rgba(29,78,216,.45);
+    outline-offset:2px;
+    position:relative;
+    z-index:2;
+  }
   .search-page{min-width:0}
   .search-page .page-intro{margin-bottom:17px}
   .search-page-form{
