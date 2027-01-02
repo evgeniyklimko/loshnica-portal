@@ -1,10 +1,10 @@
 export function getPublicOrigin(request, env) {
   const requestUrl = new URL(request.url);
-  const configuredOrigin = new URL(env.PUBLIC_ORIGIN);
 
   // The permanent Sandbox alias is registered with Telegram. Temporary
   // deployment URLs must redirect there before an OAuth state cookie is set.
   if (env.CF_PAGES_BRANCH === "sandbox/integration") {
+    const configuredOrigin = new URL(env.PUBLIC_ORIGIN);
     if (
       configuredOrigin.protocol !== "https:" ||
       configuredOrigin.origin !== "https://sandbox-integration.loshnica.pages.dev"
@@ -22,6 +22,7 @@ export function getPublicOrigin(request, env) {
     return requestUrl.origin;
   }
 
+  const configuredOrigin = new URL(env.PUBLIC_ORIGIN);
   if (configuredOrigin.protocol !== "https:") {
     throw new Error("Production origin must use HTTPS");
   }
