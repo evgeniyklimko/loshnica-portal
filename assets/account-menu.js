@@ -14,13 +14,23 @@
     wrap.setAttribute("aria-hidden", "true");
     const fallback = make("span", "", initials(user.display_name));
     wrap.append(fallback);
-    if (typeof user.avatar_url === "string" && user.avatar_url.startsWith("https://")) {
+    const avatarUrl = (() => {
+      if (typeof user.avatar_url !== "string" || user.avatar_url.length > 2048) return null;
+      try {
+        const url = new URL(user.avatar_url);
+        const host = url.hostname.toLowerCase();
+        if (url.protocol !== "https:") return null;
+        if (host.endsWith(".telesco.pe") && url.pathname.startsWith("/file/")) return url.toString();
+        if (host === "t.me" && url.pathname.startsWith("/i/userpic/")) return url.toString();
+      } catch {}
+      return null;
+    })();
+    if (avatarUrl) {
       const img = document.createElement("img");
       img.alt = "";
-      img.referrerPolicy = "no-referrer";
       img.onload = () => fallback.remove();
       img.onerror = () => img.remove();
-      img.src = user.avatar_url;
+      img.src = avatarUrl;
       wrap.append(img);
     }
     return wrap;
@@ -73,12 +83,11 @@
       identity.append(avatar(user));
       const copy = make("div", "account-nav-identity-copy");
       copy.append(make("strong", "", user.display_name || "Пользователь"));
-      copy.append(make("small", "", user.telegram_username ? "@" + user.telegram_username : "Профиль участника"));
+      copy.append(make("small", "", user.telegram_username ? "@" + user.telegram_username : (user.badge || user.participant_type || "Участник")));
       identity.append(copy);
       panel.append(identity, make("p", "account-nav-online", "Вы вошли через Telegram"));
       const links = make("nav", "account-nav-links");
       links.setAttribute("aria-label", "Действия аккаунта");
-      addLink(links, "/account/", "Мой профиль");
       addLink(links, "/account/#materials-list", "Мои публикации");
       addLink(links, "/notifications/", "Уведомления");
       if (user.site_admin) addLink(links, "/owner/", "Админ-панель");
