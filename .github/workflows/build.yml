@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, sandbox/integration, release/accessibility-final-20270102, release/history-articles-20270102, release/visual-refresh-20270102, release/moderator-a11y-20270102]
   pull_request:
-    branches: [main, release/ui-foundation-20270102, release/directory-20270102, release/history-20270102, release/jobs-20270102, release/news-20270102, release/promotion-history-assets-20270102, release/community-pages-20270102, release/community-pages-rebased-20270102, release/services-final-20270102, release/accessibility-final-20270102, release/history-articles-20270102]
+    branches: [main, release/ui-foundation-20270102, release/directory-20270102, release/history-20270102, release/jobs-20270102, release/news-20270102, release/promotion-history-assets-20270102, release/community-pages-20270102, release/community-pages-rebased-20270102, release/services-final-20270102, release/accessibility-final-20270102, release/history-articles-20270102, release/visual-refresh-20270102]
 
 jobs:
   build:
