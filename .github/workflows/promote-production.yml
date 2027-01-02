@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       source_branch:
-        description: "Проверенная release-ветка для переноса в main"
+        description: "Полная проверенная release-ветка для переноса в main"
         required: true
         type: choice
         options:
-          - release/accessibility-final-20270102
+          - release/history-articles-20270102
       confirmation:
         description: 'Введите точно: APPLY LOSHNICA TO PRODUCTION'
         required: true
@@ -35,19 +35,80 @@ jobs:
             echo "::error::Confirmation phrase does not match."
             exit 1
           }
-          case "$SOURCE_BRANCH" in
-            release/accessibility-final-20270102) ;;
-            *) echo "::error::Only the complete integrated release branch is allowed."; exit 1 ;;
-          esac
+          test "$SOURCE_BRANCH" = "release/history-articles-20270102" || {
+            echo "::error::Only the complete integrated release branch is allowed."
+            exit 1
+          }
           test "$GITHUB_REF" = "refs/heads/main" || {
             echo "::error::Run this workflow from the default main branch."
             exit 1
           }
 
-      - name: Create or reuse a promotion pull request
+      - name: Checkout the selected release branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Check ride mode choice controls
+        run: node scripts/check-ride-mode-choices.mjs
+
+      - name: Check owner panel security and wiring
+        run: node scripts/check-owner-panel.mjs
+
+      - name: Check exact job expiry
+        run: node scripts/check-job-expiry.mjs
+
+      - name: Check ride security and privacy
+        run: node scripts/check-rides-security.mjs
+
+      - name: Check atomic rate-limit batches
+        run: node scripts/check-rate-limit-batches.mjs
+
+      - name: Check services directory security and wiring
+        run: node scripts/check-services-directory.mjs
+
+      - name: Check illustrated section heroes
+        run: node scripts/check-section-hero-illustrations.mjs
+
+      - name: Check dashboard, search and weather
+        run: node scripts/check-portal-dashboard-search.mjs
+
+      - name: Check history image mapping
+        run: node scripts/check-history-image-map.mjs
+
+      - name: Check community page transfer
+        run: node scripts/check-community-page-transfer.mjs
+
+      - name: Build Eleventy site
+        run: npm run build
+
+      - name: Ensure the checked branch did not move
+        id: checked
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_BRANCH: ${{ inputs.source_branch }}
+        run: |
+          checked_sha="$(git rev-parse HEAD)"
+          current_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$SOURCE_BRANCH" --jq '.object.sha')"
+          test "$checked_sha" = "$current_sha" || {
+            echo "::error::The release branch changed while checks were running. Start again."
+            exit 1
+          }
+          echo "sha=$checked_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Create or reuse a draft promotion pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          CHECKED_SHA: ${{ steps.checked.outputs.sha }}
         run: |
           gh auth status
           existing="$(gh pr list --base main --head "$SOURCE_BRANCH" --state open --json number,url --jq '.[0].url // empty')"
@@ -55,14 +116,18 @@ jobs:
             echo "An open promotion request already exists: $existing"
             exit 0
           fi
-          gh pr create             --base main             --head "$SOURCE_BRANCH"             --title "Production release: $SOURCE_BRANCH"             --body "## Ручной выпуск Лошницы
+          gh pr create --draft --base main --head "$SOURCE_BRANCH" \
+            --title "Production release: $SOURCE_BRANCH" \
+            --body "## Ручной выпуск Лошницы
 
-          Создан через защищённую панель владельца.
+          Создан через защищённую панель владельца после успешной проверки release-ветки.
 
-          Перед слиянием проверьте:
-          - все обязательные GitHub Actions checks зелёные;
-          - состав изменений и отсутствие тестовых данных Sandbox;
-          - отсутствие неаудированных миграций D1/KV;
-          - Preview визуально проверен на телефоне и iPad.
+          Проверенный commit: $CHECKED_SHA
 
-          **Этот запрос не сливается автоматически.** Production изменится только после отдельного ручного Merge владельцем."
+          Перед слиянием дополнительно проверьте:
+          - визуальный Preview на телефоне и iPad;
+          - редакционную готовность исторических материалов;
+          - отсутствие тестовых данных Sandbox;
+          - отсутствие неаудированных миграций D1/KV.
+
+          **Этот запрос создан как Draft и не сливается автоматически.** Production изменится только после отдельного решения владельца и ручного Merge."
