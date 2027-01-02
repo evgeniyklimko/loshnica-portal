@@ -9358,3 +9358,238 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 /* Keep the resident-story primary action legible and keyboard-accessible. */
 .people-primary-action{background:#1E293B;color:#FFFFFF!important;border-color:#1E293B}
 .people-primary-action:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
+
+
+/* LOSHNICA THEME MODES 2027 */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg-main:#101827;
+  --bg-card:#192538;
+  --text-main:#E7EDF6;
+  --text-muted:#A9B7CA;
+  --border-color:#34445B;
+  --control-border:#657991;
+  --color-primary:#7DAAFF;
+  --color-primary-hover:#A2C2FF;
+  --color-accent:#7DAAFF;
+  --color-accent-hover:#A2C2FF;
+  --ink:#E7EDF6;
+  --muted:#A9B7CA;
+  --green:#8DB5FF;
+  --pale:#192538;
+  --cream:#101827;
+  --line:#34445B;
+  --rust:#A2C2FF;
+  --sage:#192538;
+  --forest:#E7EDF6;
+  --forest-2:#A2C2FF;
+  --forest-deep:#E7EDF6;
+  --surface:#192538;
+  --paper:#192538;
+  --clay:#7DAAFF;
+  --sun:#7DAAFF;
+  --accent-peach:#263B59;
+  --accent-sky:#263B59;
+  --accent-graphite:#A9B7CA;
+  --shadow-soft:0 10px 28px rgba(0,0,0,.24);
+  --home-shadow:0 16px 40px rgba(0,0,0,.28);
+  --focus-ring:0 0 0 3px rgba(125,170,255,.28);
+}
+html[data-theme="dark"],html[data-theme="dark"] body{
+  background:#101827!important;
+  color:#E7EDF6!important;
+}
+html[data-theme="dark"] body{background-image:none!important}
+html[data-theme="dark"] .header,
+html[data-theme="dark"] .portal-footer,
+html[data-theme="dark"] footer,
+html[data-theme="dark"] .nav-more-menu,
+html[data-theme="dark"] .nav-tile,
+html[data-theme="dark"] .nav-more summary,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .moderation-card,
+html[data-theme="dark"] .notification-card,
+html[data-theme="dark"] .account-panel,
+html[data-theme="dark"] .ride-chat-panel,
+html[data-theme="dark"] .rides-form-panel,
+html[data-theme="dark"] .ride-card,
+html[data-theme="dark"] .job-card,
+html[data-theme="dark"] .directory-card,
+html[data-theme="dark"] .comments-section,
+html[data-theme="dark"] .submission-form,
+html[data-theme="dark"] .community-card,
+html[data-theme="dark"] .community-feed .community-card,
+html[data-theme="dark"] .account-profile-panel,
+html[data-theme="dark"] .moderation-users-panel,
+html[data-theme="dark"] .history-theme-picker,
+html[data-theme="dark"] .history-entry-card,
+html[data-theme="dark"] .article-body .prose blockquote,
+html[data-theme="dark"] .rides-intro,
+html[data-theme="dark"] .ride-agreement,
+html[data-theme="dark"] .ride-request-form,
+html[data-theme="dark"] .ride-report-form,
+html[data-theme="dark"] .ride-chat-messages,
+html[data-theme="dark"] .ride-message,
+html[data-theme="dark"] .ride-message-mine{
+  background:#192538!important;
+  color:#E7EDF6!important;
+  border-color:#34445B!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.18)!important;
+}
+html[data-theme="dark"] .header{
+  background:rgba(16,24,39,.96)!important;
+  border-bottom-color:#34445B!important;
+}
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] .hero.hero-home,
+html[data-theme="dark"] .app-splash,
+html[data-theme="dark"] .app-splash-shade{
+  background:#152238!important;
+  color:#E7EDF6!important;
+  border-color:#34445B!important;
+}
+html[data-theme="dark"] .app-splash-kicker,
+html[data-theme="dark"] .app-splash-caption,
+html[data-theme="dark"] .app-splash-content h1,
+html[data-theme="dark"] .hero h1,
+html[data-theme="dark"] .hero .eyebrow,
+html[data-theme="dark"] .hero .lead,
+html[data-theme="dark"] .hero-home h1,
+html[data-theme="dark"] .hero-home h1 em,
+html[data-theme="dark"] .hero-home .eyebrow,
+html[data-theme="dark"] .hero-home .lead,
+html[data-theme="dark"] .hero-note{
+  color:#E7EDF6!important;
+}
+html[data-theme="dark"] .app-splash-progress{background:#34445B!important}
+html[data-theme="dark"] .app-splash-progress i{background:#7DAAFF!important}
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] strong,
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .brand span,
+html[data-theme="dark"] .page>h1,
+html[data-theme="dark"] .article h1,
+html[data-theme="dark"] .article-header h1,
+html[data-theme="dark"] .section h2,
+html[data-theme="dark"] .section-title>a,
+html[data-theme="dark"] .card b,
+html[data-theme="dark"] .card h2,
+html[data-theme="dark"] .card h3,
+html[data-theme="dark"] .community-card h2,
+html[data-theme="dark"] .moderation-card h2{
+  color:#E7EDF6!important;
+}
+html[data-theme="dark"] p,
+html[data-theme="dark"] small,
+html[data-theme="dark"] label,
+html[data-theme="dark"] .lead,
+html[data-theme="dark"] .foot,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .article-deck,
+html[data-theme="dark"] .article-body .prose,
+html[data-theme="dark"] .article-body .prose h2,
+html[data-theme="dark"] .article-body .prose h3,
+html[data-theme="dark"] .card p,
+html[data-theme="dark"] .card small,
+html[data-theme="dark"] .community-card-meta,
+html[data-theme="dark"] .community-card-author,
+html[data-theme="dark"] .community-card-place,
+html[data-theme="dark"] .ride-details,
+html[data-theme="dark"] .ride-via,
+html[data-theme="dark"] .ride-author,
+html[data-theme="dark"] .ride-date,
+html[data-theme="dark"] .field-hint,
+html[data-theme="dark"] .comment-meta,
+html[data-theme="dark"] .account-panel p,
+html[data-theme="dark"] .article-breadcrumbs,
+html[data-theme="dark"] .article-meta{
+  color:#A9B7CA!important;
+}
+html[data-theme="dark"] a{color:#8DB5FF}
+html[data-theme="dark"] a:hover{color:#C1D5FF}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .listing-search,
+html[data-theme="dark"] .rides-filters input,
+html[data-theme="dark"] .rides-filters select,
+html[data-theme="dark"] .rides-form-panel input,
+html[data-theme="dark"] .rides-form-panel select,
+html[data-theme="dark"] .comment-form textarea,
+html[data-theme="dark"] .ride-chat-form textarea,
+html[data-theme="dark"] .ride-request-form input,
+html[data-theme="dark"] .ride-request-form textarea{
+  background:#111C2D!important;
+  color:#E7EDF6!important;
+  border-color:#52657E!important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder{color:#8B9BB1!important;opacity:1}
+html[data-theme="dark"] .btn:not(.ghost):not(.secondary),
+html[data-theme="dark"] button:not(.ghost):not(.secondary),
+html[data-theme="dark"] .submission-submit,
+html[data-theme="dark"] .nav-alert-count,
+html[data-theme="dark"] .ride-choice.is-selected,
+html[data-theme="dark"] .ride-choice[aria-pressed=true],
+html[data-theme="dark"] .history-year-button.is-active,
+html[data-theme="dark"] .directory-filter.is-active{
+  background:#376FC7!important;
+  color:#fff!important;
+  border-color:#5488D8!important;
+}
+html[data-theme="dark"] .btn.ghost,
+html[data-theme="dark"] .btn.secondary,
+html[data-theme="dark"] .announcement-actions .btn-secondary{
+  background:#263B59!important;
+  color:#BBD2FF!important;
+  border-color:#48658C!important;
+}
+html[data-theme="dark"] .ride-choice,
+html[data-theme="dark"] .nav-more-menu a,
+html[data-theme="dark"] .nav-tile-label{
+  background:#192538!important;
+  color:#E7EDF6!important;
+  border-color:#34445B!important;
+}
+html[data-theme="dark"] .ride-choice small,
+html[data-theme="dark"] .ride-choice-arrow{color:#A9B7CA!important}
+html[data-theme="dark"] .article-category,
+html[data-theme="dark"] .moderation-page .moderation-meta span:first-child,
+html[data-theme="dark"] .ride-status-pending,
+html[data-theme="dark"] .ride-alert-summary.has-alerts{
+  background:#263B59!important;
+  color:#C1D5FF!important;
+  border-color:#48658C!important;
+}
+html[data-theme="dark"] .history-entry-cover,
+html[data-theme="dark"] .card-image,
+html[data-theme="dark"] .community-author-avatar,
+html[data-theme="dark"] .profile-avatar-fallback{
+  background:#263B59!important;
+}
+html[data-theme="dark"] .history-entry-card,
+html[data-theme="dark"] .article-body .prose blockquote{border-color:#34445B!important}
+html[data-theme="dark"] .history-era-button,
+html[data-theme="dark"] .history-utility-button,
+html[data-theme="dark"] .history-theme-button,
+html[data-theme="dark"] .history-view-button{
+  background:#192538!important;color:#C1D5FF!important;border-color:#48658C!important;
+}
+html[data-theme="dark"] .history-era-button.is-active,
+html[data-theme="dark"] .history-theme-button.is-active,
+html[data-theme="dark"] .history-view-button.is-active{
+  background:#376FC7!important;color:#fff!important;border-color:#5488D8!important;
+}
+html[data-theme="dark"] .theme-setting{
+  display:grid;gap:5px;padding:10px 12px;color:#A9B7CA;font-size:.85rem;font-weight:700;
+}
+html[data-theme="dark"] .theme-setting select{
+  width:100%;min-height:42px;padding:8px 10px;border:1px solid #52657E;border-radius:10px;
+  background:#111C2D;color:#E7EDF6;font:inherit;
+}
+.theme-setting{display:grid;gap:5px;padding:10px 12px;color:#475569;font-size:.85rem;font-weight:700}
+.theme-setting select{width:100%;min-height:42px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:#1E293B;font:inherit}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
