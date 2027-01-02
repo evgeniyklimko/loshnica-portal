@@ -37,7 +37,7 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v71"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v72"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide four primary navigation tiles alongside the account masthead tile");
 assert.ok(css.includes('grid-template-areas:"brand nav weather"') && css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('width:32px!important;height:32px!important'), "Account masthead placement and 1.5x navigation icons must be responsive");
 assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
@@ -77,11 +77,11 @@ const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuS
 assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
 assert.ok(layout.includes('<div class="nav-more">') && layout.includes('<button class="nav-tile nav-more-trigger"') && layout.includes('more.toggleAttribute("open",!isOpen)') && layout.includes('aria-expanded'), "More navigation must use an explicit accessible button toggle");
 assert.ok(css.includes("body.homepage .header .head>nav.nav-primary>.nav-tile[aria-current=\"page\"]") && css.includes("background:#EFF6FF!important"), "Active Home tile must use the same fill as other active navigation tiles");
-assert.ok(layout.includes('account-menu.css?v=20270102-10') && layout.includes('account-menu.js?v=20270102-10'), "Account menu assets must be versioned after the UX update");
+assert.ok(layout.includes('account-menu.css?v=20270102-11') && layout.includes('account-menu.js?v=20270102-10'), "Account menu assets must be versioned after the UX update");
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
-assert.ok(layout.includes('site.css?v=20270102-31') && sw.includes('site.css?v=20270102-31') && sw.includes('"v71"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(layout.includes('site.css?v=20270102-31') && sw.includes('site.css?v=20270102-31') && sw.includes('"v72"'), "Footer theme and page transition CSS must be cache-versioned");
 assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
 
 assert.ok(css.includes('grid-template-areas:"nav"!important') && css.includes('grid-template-columns:minmax(0,1fr)!important') && css.includes('grid-template-rows:60px!important'), "Header must keep brand, five buttons and weather in one row on mobile");
@@ -109,7 +109,7 @@ assert.ok(accountMenuCss.includes('background-color:#FFFFFF!important') && accou
 
 assert.ok(css.includes("grid-template-columns:minmax(64px,1.25fr) repeat(5,minmax(0,1fr))!important") && css.includes("grid-template-columns:minmax(60px,1.25fr) repeat(5,minmax(0,1fr))!important"), "Mobile weather tile must receive extra width for the Loshnitsa label");
 assert.ok(css.includes("font-size:clamp(.5rem,2.1vw,.58rem)!important") && css.includes("overflow:visible!important") && css.includes("white-space:nowrap!important"), "Loshnitsa label must remain readable and untruncated on narrow phones");
-assert.ok(layout.includes("site.css?v=20270102-31") && sw.includes("site.css?v=20270102-31") && sw.includes('"v71"'), "Mobile weather tile update must refresh stylesheet and Service Worker caches");
+assert.ok(layout.includes("site.css?v=20270102-31") && sw.includes("site.css?v=20270102-31") && sw.includes('"v72"'), "Mobile weather tile update must refresh stylesheet and Service Worker caches");
 
 assert.ok(css.includes("body:not(.homepage) main#main-content > .wrap.page") && css.includes("background:#EAF3FF") && css.includes("main#main-content > .wrap.article"), "All non-home content pages and articles must use the shared pale-blue outer content shell");
 
