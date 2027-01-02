@@ -10227,3 +10227,54 @@ html[data-theme="dark"] .theme-setting select{
     max-width:42px!important;
   }
 }
+
+
+/* Unified masthead controls: buttons share the header's white surface. */
+.header .head>#weather-widget,
+.header .head>nav.nav-primary .nav-tile,
+.header .head>nav.nav-primary .nav-more>summary.nav-tile,
+.header .head .account-nav-trigger,
+.header .head .account-nav-login{
+  background-color:#FFFFFF!important;
+  border-color:#FFFFFF!important;
+  box-shadow:none!important;
+}
+.header .head>nav.nav-primary .nav-tile:hover,
+.header .head>nav.nav-primary .nav-more>summary.nav-tile:hover,
+.header .head .account-nav-trigger:hover,
+.header .head .account-nav-login:hover,
+.header .head>#weather-widget:hover,
+.header .head>nav.nav-primary .nav-tile:active,
+.header .head .account-nav-trigger:active,
+.header .head .account-nav-login:active{
+  background-color:#FFFFFF!important;
+  border-color:#FFFFFF!important;
+}
+.header .head>nav.nav-primary .nav-tile-icon{
+  background-color:#FFFFFF!important;
+}
+/* Keep temperature and weather symbol together as one centered visual unit. */
+.header .head>#weather-widget.weather-temp{
+  justify-content:center!important;
+  gap:2px!important;
+  padding-left:3px!important;
+  padding-right:3px!important;
+}
+.header .head>#weather-widget.weather-temp strong{
+  flex:0 0 auto!important;
+  margin:0!important;
+  order:0!important;
+}
+.header .head>#weather-widget.weather-temp .weather-icon-slot{
+  flex:0 0 22px!important;
+  width:22px!important;
+  height:22px!important;
+  margin:0!important;
+  order:1!important;
+}
+.header .head>#weather-widget.weather-temp .weather-icon-slot img{
+  display:block!important;
+  width:22px!important;
+  height:22px!important;
+  object-fit:contain!important;
+}
