@@ -9350,3 +9350,11 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 
 /* Keep the owner-only release action hidden until /api/auth/me confirms site_admin. */
 .nav-more-menu a[hidden]{display:none!important}
+
+
+/* History hero: retain the illustration and add a compact 1563 seal. */
+.history-hero-art{position:relative;overflow:hidden}
+.history-hero-art .history-hero-stamp{position:absolute;right:3px;bottom:3px;width:106px;aspect-ratio:1;z-index:2;transform:rotate(5deg);box-shadow:0 7px 18px rgba(67,51,32,.2)}
+.history-hero-art .history-hero-stamp span,
+.history-hero-art .history-hero-stamp small{font-size:.38rem;letter-spacing:.08em}
+.history-hero-art .history-hero-stamp strong{font-size:2.25rem}
