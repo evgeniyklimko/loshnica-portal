@@ -9,7 +9,7 @@ permalink: /moderation/rides/index.html
   <h1>Модерация поездок</h1>
   <p><a class="btn ghost" href="/moderation/rides/reports/">Жалобы на поездки</a></p>
   <p class="lead">Проверяйте объявления о поездках до появления в публичном списке.</p>
-  <div id="ride-moderation-state" class="submission-notice" role="status" aria-live="polite">Проверяем доступ…</div>
+  <div id="ride-moderation-state" class="submission-notice" role="status" tabindex="-1" aria-live="polite">Проверяем доступ…</div>
   <div id="ride-moderation-list" class="moderation-list"></div>
 </div>
 <script>
@@ -56,7 +56,9 @@ permalink: /moderation/rides/index.html
   list.addEventListener('click',async event=>{
     const button=event.target.closest('button[data-status]');if(!button)return;
     const card=button.closest('[data-id]');const feedback=card.querySelector('.moderation-feedback');
-    button.disabled=true;feedback.textContent='Сохраняем решение…';
+    const actionButtons=card.querySelectorAll('button[data-status]');
+    actionButtons.forEach(actionButton=>{actionButton.disabled=true;});
+    feedback.textContent='Сохраняем решение…';
     try{
       const response=await fetch(api+'/'+encodeURIComponent(card.dataset.id),{
         method:'PATCH',credentials:'same-origin',headers:{'content-type':'application/json'},
@@ -64,8 +66,14 @@ permalink: /moderation/rides/index.html
       });
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||'Не удалось сохранить решение.');
-      card.remove();state.textContent=list.children.length?'Решение сохранено.':'Очередь пуста.';
-    }catch(error){feedback.textContent=error.message;button.disabled=false;}
+      const cardIndex=Array.from(list.children).indexOf(card);
+      card.remove();
+      state.textContent=list.children.length?'Решение сохранено.':'Очередь пуста.';
+      if(list.children.length){
+        const nextCard=list.children[Math.min(cardIndex,list.children.length-1)];
+        nextCard?.querySelector('button[data-status]')?.focus();
+      }else state.focus();
+    }catch(error){feedback.textContent=error.message;actionButtons.forEach(actionButton=>{actionButton.disabled=false;});}
   });
   load();
 })();

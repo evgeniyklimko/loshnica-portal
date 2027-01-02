@@ -89,13 +89,16 @@ export async function onRequestPost({ request, env }) {
   const id = crypto.randomUUID();
   const uploadedKeys = [];
   try {
-    const limit = await env.DB.prepare(
-      "INSERT INTO submission_rate_limits (user_id) " +
-      "SELECT ? WHERE (SELECT COUNT(*) FROM submission_rate_limits " +
-      "WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
-    ).bind(user.id, user.id).run();
+    const limit = await env.DB.batch([
+      env.DB.prepare("DELETE FROM submission_rate_limits WHERE created_at < datetime('now', '-24 hours')"),
+      env.DB.prepare(
+        "INSERT INTO submission_rate_limits (user_id) " +
+        "SELECT ? WHERE (SELECT COUNT(*) FROM submission_rate_limits " +
+        "WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
+      ).bind(user.id, user.id)
+    ]);
 
-    if ((limit.meta?.changes ?? 0) !== 1) {
+    if ((limit?.[1]?.meta?.changes ?? 0) !== 1) {
       return json({ error: "rate_limit", message: "Можно отправить не более трёх материалов в час." }, 429);
     }
 

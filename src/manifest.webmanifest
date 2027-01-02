@@ -11,8 +11,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#fbf8df",
-  "theme_color": "#173c31",
+  "background_color": "#F5F6F8",
+  "theme_color": "#F5F6F8",
   "icons": [
     {
       "src": "/assets/app-icon.svg",

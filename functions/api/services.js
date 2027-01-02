@@ -75,12 +75,15 @@ export async function onRequestPost({ request, env }) {
   if (!passed) return json({ error: "challenge_required" }, 403);
   const id = crypto.randomUUID();
   try {
-    // Keep the rate-limit ledger bounded instead of retaining every historical submission forever.
-    await env.DB.prepare("DELETE FROM service_rate_limits WHERE created_at < datetime('now', '-24 hours')").run();
-    const limit = await env.DB.prepare(
-      "INSERT INTO service_rate_limits (user_id) SELECT ? WHERE (SELECT COUNT(*) FROM service_rate_limits WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
-    ).bind(user.id, user.id).run();
-    if ((limit.meta?.changes ?? 0) !== 1) return json({ error: "rate_limit" }, 429);
+    // Keep cleanup and the per-user rate-limit reservation in one atomic D1 batch.
+    // This prevents simultaneous requests from all passing the same COUNT check.
+    const rateLimitResults = await env.DB.batch([
+      env.DB.prepare("DELETE FROM service_rate_limits WHERE created_at < datetime('now', '-24 hours')"),
+      env.DB.prepare(
+        "INSERT INTO service_rate_limits (user_id) SELECT ? WHERE (SELECT COUNT(*) FROM service_rate_limits WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')) < 3"
+      ).bind(user.id, user.id)
+    ]);
+    if ((rateLimitResults?.[1]?.meta?.changes ?? 0) !== 1) return json({ error: "rate_limit" }, 429);
     await env.DB.prepare(
       "INSERT INTO services (id, author_id, mode, category, specialty, title, body, place, service_area, service_format, price_note, availability_note, contact, contact_public, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
     ).bind(id, user.id, mode, category, specialty, title, description, place || null, area || null, format, price || null, availability || null, contact || null, contactPublic ? 1 : 0).run();

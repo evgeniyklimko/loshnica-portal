@@ -9,12 +9,12 @@ permalink: /moderation/index.html
   <h1>Модерация материалов</h1>
   <div class="actions"><a class="btn ghost" href="/moderation/rides/">Модерация поездок</a><a class="btn ghost" href="/moderation/comments/">Комментарии</a></div>
   <p class="lead">Здесь появляются новости, объявления, истории и фотографии, которые присылают читатели. На сайт они попадают только после вашего решения.</p>
-  <div id="moderation-state" class="submission-notice" role="status" aria-live="polite">Проверяем доступ к редакционной панели…</div>
+  <div id="moderation-state" class="submission-notice" role="status" tabindex="-1" aria-live="polite">Проверяем доступ к редакционной панели…</div>
   <div id="moderation-list" class="moderation-list"></div>
   <section class="moderation-services-section">
     <h2>Услуги мастеров: очередь модерации</h2>
     <p class="field-hint">Здесь отдельно рассматриваются предложения мастеров и запросы жителей. Контакты видны только редакции, если автор не разрешил публичный показ.</p>
-    <div id="services-moderation-state" class="submission-notice" role="status" aria-live="polite">Загружаем очередь услуг…</div>
+    <div id="services-moderation-state" class="submission-notice" role="status" tabindex="-1" aria-live="polite">Загружаем очередь услуг…</div>
     <div id="services-moderation-list" class="moderation-list"></div>
   </section>
   <section class="moderation-users-section">
@@ -90,7 +90,8 @@ permalink: /moderation/index.html
     if (!button) return;
     const card = button.closest('[data-id]');
     const feedback = card.querySelector('.moderation-feedback');
-    button.disabled = true;
+    const actionButtons = card.querySelectorAll('button[data-action]');
+    actionButtons.forEach(actionButton => { actionButton.disabled = true; });
     feedback.textContent = 'Сохраняем решение…';
     try {
       const response = await fetch('/api/admin/submissions/' + encodeURIComponent(card.dataset.id), {
@@ -103,12 +104,19 @@ permalink: /moderation/index.html
         })
       });
       if (!response.ok) throw new Error('Не удалось сохранить решение (' + response.status + ').');
+      const nextCard = card.nextElementSibling;
       card.remove();
       state.textContent = 'Решение сохранено. Очередь обновлена.';
-      if (!list.children.length) state.textContent = 'Новых материалов пока нет. Очередь чистая!';
+      if (nextCard) {
+        const nextAction = nextCard.querySelector('button[data-action]');
+        if (nextAction) nextAction.focus();
+      } else {
+        state.textContent = 'Новых материалов пока нет. Очередь чистая!';
+        state.focus();
+      }
     } catch (error) {
       feedback.textContent = error.message;
-      button.disabled = false;
+      actionButtons.forEach(actionButton => { actionButton.disabled = false; });
     }
   });
 
@@ -161,7 +169,8 @@ permalink: /moderation/index.html
     if (!button) return;
     const card = button.closest('[data-service-id]');
     const feedback = card.querySelector('.moderation-feedback');
-    button.disabled = true;
+    const actionButtons = card.querySelectorAll('button[data-service-action]');
+    actionButtons.forEach(actionButton => { actionButton.disabled = true; });
     feedback.textContent = 'Сохраняем решение…';
     try {
       const response = await fetch('/api/admin/services/' + encodeURIComponent(card.dataset.serviceId), {
@@ -174,13 +183,21 @@ permalink: /moderation/index.html
         })
       });
       if (!response.ok) throw new Error('Не удалось сохранить решение (' + response.status + ').');
+      const nextCard = card.nextElementSibling;
       card.remove();
-      servicesState.textContent = servicesList.children.length
-        ? 'Решение сохранено. Остались записи: ' + servicesList.children.length
-        : 'Очередь услуг очищена.';
+      if (nextCard) {
+        const nextAction = nextCard.querySelector('button[data-service-action]');
+        if (nextAction) nextAction.focus();
+      } else {
+        servicesState.textContent = 'Очередь услуг очищена.';
+        servicesState.focus();
+      }
+      if (servicesList.children.length) {
+        servicesState.textContent = 'Решение сохранено. Остались записи: ' + servicesList.children.length;
+      }
     } catch (error) {
       feedback.textContent = error.message;
-      button.disabled = false;
+      actionButtons.forEach(actionButton => { actionButton.disabled = false; });
     }
   });
 
