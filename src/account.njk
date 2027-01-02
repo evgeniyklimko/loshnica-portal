@@ -113,7 +113,8 @@ permalink: /account/index.html
         const ownerLink = document.createElement("a");
         ownerLink.href = "/owner/";
         ownerLink.className = "btn";
-        ownerLink.textContent = "Управление сайтом";
+        ownerLink.textContent = "Админ-панель";
+        ownerLink.setAttribute("aria-label", "Открыть админ-панель текущего сайта");
         document.getElementById("account-role-actions").append(ownerLink);
       }
       if (user.community_moderator) {
