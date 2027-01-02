@@ -9359,3 +9359,6 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 .people-primary-action{background:#1E293B;color:#FFFFFF!important;border-color:#1E293B}
 .people-primary-action:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
 .announcements-page .listing-section>.cards>.card:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
+
+/* Keep the owner-only release action hidden until /api/auth/me confirms site_admin. */
+.nav-more-menu a[hidden]{display:none!important}
