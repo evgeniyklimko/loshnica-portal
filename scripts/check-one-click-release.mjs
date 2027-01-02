@@ -5,7 +5,7 @@ const workflow = await readFile(new URL("../.github/workflows/promote-production
 const endpoint = await readFile(new URL("../functions/api/owner/release.js", import.meta.url), "utf8");
 
 const includes = (source, fragment) => assert.ok(source.includes(fragment), "Missing bootstrap requirement: " + fragment);
-includes(workflow, 'cron: "*/5 * * * *"');
+includes(workflow, 'cron: "2-59/5 * * * *"');
 includes(workflow, "id-token: write");
 includes(workflow, "GH_TOKEN: ${{ github.token }}");
 includes(workflow, "/api/owner/release/pending");
