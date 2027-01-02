@@ -63,6 +63,8 @@ assert.ok(accountMenu.includes('url.pathname.startsWith("/i/userpic/")'), "Accou
 assert.ok(accountMenuCss.includes(".account-nav-panel") && accountMenuCss.includes("@media(max-width:760px)"), "Account menu must have a responsive dropdown");
 assert.ok(accountMenuCss.includes('.account-nav-details[open]>.account-nav-trigger{visibility:hidden}'), "Account trigger must not cover the open account information panel");
 assert.ok(accountMenu.includes('identity.href = "/account/"') && accountMenu.includes('"Личный кабинет"'), "Personal cabinet must be reachable from the user identity block");
-const moreMenu = layout.match(/<div id="nav-more-menu"[\\s\\S]*?<\\/div>/)?.[0] || "";
+const moreMenuStart = layout.indexOf('<div id="nav-more-menu"');
+const moreMenuEnd = moreMenuStart >= 0 ? layout.indexOf("</div>", moreMenuStart) : -1;
+const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuStart, moreMenuEnd + 6) : "";
 assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
 assert.ok(layout.includes('account-menu.css?v=20270102-2') && layout.includes('account-menu.js?v=20270102-3'), "Account menu assets must be versioned after the UX update");
