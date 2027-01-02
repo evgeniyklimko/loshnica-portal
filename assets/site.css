@@ -9325,6 +9325,10 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
  
 /* Narrow-phone navigation: allow the long announcements label to break cleanly. */
 @media(max-width:360px){
+  .header .head>nav.nav-tiles.nav-primary>.nav-tile[href="/announcements/"]{
+    padding:4px 2px!important;
+    gap:3px!important;
+  }
   .header .head>nav.nav-tiles.nav-primary>.nav-tile[href="/announcements/"] .nav-tile-label{
     white-space:normal!important;
     text-overflow:clip!important;
