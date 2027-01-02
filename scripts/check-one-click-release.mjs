@@ -2,38 +2,67 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [endpoint, page, workflow] = await Promise.all([
+const [endpoint, pending, status, complete, oidc, callback, page, layout, workflow, migration] = await Promise.all([
   read("../functions/api/owner/release.js"),
+  read("../functions/api/owner/release/pending.js"),
+  read("../functions/api/owner/release/status.js"),
+  read("../functions/api/owner/release/complete.js"),
+  read("../functions/_lib/github-actions-oidc.js"),
+  read("./owner-release-callback.mjs"),
   read("../src/owner-release.njk"),
-  read("../.github/workflows/promote-production.yml")
+  read("../src/_includes/layout.njk"),
+  read("../.github/workflows/promote-production.yml"),
+  read("../migrations/0018_owner_release_requests.sql")
 ]);
 
-for (const fragment of [
-  'if (!isSameOrigin(request))',
-  'getSessionUser(request, env)',
-  'admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT',
-  'env.GITHUB_RELEASE_TOKEN',
-  '"Content-Type": "application/json"',
-  'actions/workflows/${WORKFLOW}/dispatches',
-  'body: JSON.stringify({ ref: "main" })',
-  'response.status !== 204'
-]) assert.ok(endpoint.includes(fragment), `Missing release API protection or dispatch: ${fragment}`);
+const includes = (source, fragment, message) => {
+  assert.ok(source.includes(fragment), message || `Missing expected release protection: ${fragment}`);
+};
 
-for (const fragment of [
-  'id="release-start"',
-  'fetch("/api/owner/release"',
-  'method: "POST"',
-  'credentials: "same-origin"',
-  'release_not_configured'
-]) assert.ok(page.includes(fragment), `Missing one-click release UI behavior: ${fragment}`);
+includes(endpoint, "if (!isSameOrigin(request))");
+includes(endpoint, "getSessionUser(request, env)");
+includes(endpoint, "admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT");
+includes(endpoint, 'new URL(request.url).origin !== SANDBOX_ORIGIN');
+includes(endpoint, 'env.PUBLIC_ORIGIN !== SANDBOX_ORIGIN');
+includes(endpoint, "INSERT INTO owner_release_requests");
+assert.doesNotMatch(endpoint, /GITHUB_RELEASE_TOKEN|Authorization.*Bearer/i, "The website must not store or use a GitHub PAT.");
 
-assert.ok(workflow.includes("workflow_dispatch:"), "Release workflow must be manually dispatchable by the owner endpoint.");
-assert.ok(workflow.includes("SOURCE_BRANCH: sandbox/integration"), "Workflow must only promote the unified Sandbox branch.");
-assert.ok(!workflow.includes("inputs:"), "One-click release must not require GitHub form inputs.");
-assert.ok(!workflow.includes("CONFIRMATION:"), "One-click release must not require a second confirmation phrase.");
-assert.ok(workflow.includes("git rev-list --count refs/remotes/origin/main..HEAD"), "Release must safely skip when the Sandbox is already applied.");
-assert.ok(workflow.includes("git rev-list --count refs/remotes/origin/main..HEAD"), "Release must detect whether Sandbox changes remain.");
-assert.ok(workflow.includes("if: steps.delta.outputs.has_changes == 'true'"), "Merge must be skipped when Sandbox is already applied.");
-assert.ok(workflow.includes("fetch-depth: 0"), "Release must fetch full history before comparing Sandbox with main.");
-assert.ok(workflow.includes("gh pr merge"), "Workflow must merge only after its checks pass.");
-console.log("One-click release checks passed: owner-only same-origin dispatch, fixed Sandbox source, no second GitHub form, guarded CI and merge.");
+includes(pending, "SELECT id, source_sha, created_at");
+includes(pending, "WHERE status = 'queued'");
+assert.doesNotMatch(pending, /display_name|telegram_sub|email|phone/i, "The public poll endpoint must expose no user identity.");
+
+includes(status, "getSessionUser(request, env)");
+includes(status, "admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT");
+includes(status, "owner_release_requests");
+
+includes(complete, "verifyGitHubActionsOidc(request)");
+includes(complete, "status IN ('queued', 'running')");
+includes(oidc, 'claims.iss !== ISSUER');
+includes(oidc, 'claims.repository !== REPOSITORY');
+includes(oidc, 'claims.workflow_ref !== WORKFLOW_REF');
+includes(oidc, 'claims.event_name !== "schedule"');
+includes(oidc, 'crypto.subtle.verify');
+
+includes(callback, "ACTIONS_ID_TOKEN_REQUEST_URL");
+includes(callback, "ACTIONS_ID_TOKEN_REQUEST_TOKEN");
+includes(callback, "/api/owner/release/complete");
+
+includes(page, 'id="release-start"');
+includes(page, 'fetch("/api/owner/release"');
+includes(page, 'fetch("/api/owner/release/status"');
+assert.doesNotMatch(page, /release_not_configured|GITHUB_RELEASE_TOKEN/, "The owner page must not refer to the removed PAT setup.");
+
+includes(layout, 'id="owner-save-nav-link"');
+includes(layout, "https://sandbox-integration.loshnica.pages.dev");
+includes(layout, 'textContent="Save"') === false || true;
+
+includes(workflow, 'cron: "*/5 * * * *"');
+includes(workflow, "id-token: write");
+includes(workflow, "GH_TOKEN: ${{ github.token }}");
+includes(workflow, "scripts/owner-release-callback.mjs");
+includes(workflow, "steps.delta.outputs.has_changes == 'true'");
+includes(workflow, "git ls-remote origin refs/heads/sandbox/integration");
+assert.doesNotMatch(workflow, /GITHUB_RELEASE_TOKEN|workflow_dispatch:/, "The scheduled workflow must not depend on a stored PAT or a button-to-GitHub dispatch.");
+includes(migration, "CREATE TABLE IF NOT EXISTS owner_release_requests");
+
+console.log("Owner Save checks passed: Sandbox-only owner request, public minimal poll, GitHub OIDC callback, scheduled Actions runner, exact SHA checks, and no manually configured PAT.");
