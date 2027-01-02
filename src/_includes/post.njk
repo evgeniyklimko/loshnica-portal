@@ -1,7 +1,7 @@
 ---
 layout: layout.njk
 ---
-<article class="wrap article"><p class="eyebrow">{{ category or "МАТЕРИАЛ" }} · {{ page.date | date("dd.LL.yyyy", "Europe/Minsk") }}</p><h1>{{ title }}</h1>{% if description %}<p class="lead">{{ description }}</p>{% endif %}{% if image %}<img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}">{% endif %}<div class="prose">{{ content | safe }}</div><p><a href="/news/">← Все материалы</a></p><section class="comments-section" id="comments" data-post-path="{{ page.url }}">
+<article class="wrap article"><p class="eyebrow">{{ category or "МАТЕРИАЛ" }} · {{ page.date | date("dd.LL.yyyy", "Europe/Minsk") }}</p><h1>{{ title }}</h1>{% if description %}<p class="lead">{{ description }}</p>{% endif %}{% if image %}<img class="article-image" src="{{ image }}" alt="{{ image_alt or title }}">{% endif %}<div class="prose">{{ content | safe }}</div>{% if category == "История" %}<p><a href="/history/">← К историческим материалам</a></p>{% else %}<p><a href="/news/">← Все материалы</a></p>{% endif %}<section class="comments-section" id="comments" data-post-path="{{ page.url }}">
   <h2>Комментарии</h2>
   <p class="field-hint">Комментарии появляются после проверки редакцией.</p>
   <div id="comments-state" class="submission-notice" role="status" aria-live="polite">Загружаем комментарии…</div>
