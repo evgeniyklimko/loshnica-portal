@@ -112,6 +112,9 @@
       links.append(logout);
       panel.append(links);
       details.append(panel);
+      details.addEventListener("toggle", () => {
+        document.querySelector(".header")?.classList.toggle("account-panel-open", details.open);
+      });
       details.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           details.open = false;
