@@ -62,7 +62,7 @@ includes(layout, 'id="owner-release-nav-link" hidden');
 includes(layout, 'fetch("/api/auth/me"');
 includes(layout, 'data?.authenticated&&data.user?.site_admin');
 includes(layout, 'href="/owner/release/"');
-assert.doesNotMatch(page, /href="\/owner\/release\/">Применить изменения/, "Do not duplicate the release action outside More.");
+assert.doesNotMatch(page, /href="\\/owner\\/release\\//, "Keep the release action in the authenticated More menu only.");
 
 // Queue API: active authenticated owner only; only job/service submissions are returned.
 for (const fragment of [
