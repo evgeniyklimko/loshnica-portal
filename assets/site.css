@@ -9620,3 +9620,8 @@ html[data-theme="dark"] .theme-setting select{
 .head nav.nav-primary>.account-nav .account-nav-details{width:100%}
 .head nav.nav-primary>.account-nav .account-nav-panel{right:0;max-width:calc(100vw - 24px)}
 @media(max-width:760px){.head nav.nav-primary{gap:4px!important}.head nav.nav-primary>.account-nav{flex:1 1 0;min-width:0}.head nav.nav-primary>.account-nav .account-nav-trigger,.head nav.nav-primary>.account-nav .account-nav-login{min-height:58px;padding:5px 1px}.head nav.nav-primary>.account-nav .nav-tile-label{font-size:.61rem!important}}
+
+/* Primary navigation has five destinations; account remains in the utility row. */
+.head nav.nav-primary{grid-template-columns:repeat(5,minmax(0,1fr))}
+.head nav.nav-primary>.account-nav{display:none}
+@media(max-width:760px){.head nav.nav-primary{grid-template-columns:none}}
