@@ -9353,3 +9353,8 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 .history-hero-art .history-hero-stamp span,
 .history-hero-art .history-hero-stamp small{font-size:.38rem;letter-spacing:.08em}
 .history-hero-art .history-hero-stamp strong{font-size:2.25rem}
+
+
+/* Keep the resident-story primary action legible and keyboard-accessible. */
+.people-primary-action{background:#1E293B;color:#FFFFFF!important;border-color:#1E293B}
+.people-primary-action:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
