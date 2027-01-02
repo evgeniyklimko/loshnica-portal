@@ -87,3 +87,23 @@ html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
  .account-nav-trigger,.account-nav-login{padding:4px 6px}
  .account-nav-button-label{max-width:56px;font-size:.7rem}
 }
+
+/* Account occupies the fifth masthead tile between the Loshnitsa brand and weather. */
+.account-nav{grid-area:account;display:flex;align-self:stretch;justify-self:stretch;min-width:0;width:100%;margin:0;z-index:220}
+.account-nav-details{display:flex;position:relative;align-self:stretch;width:100%;min-width:0}
+.account-nav-trigger,.account-nav-login{display:flex;width:100%;min-width:0;min-height:58px;height:58px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 5px;border:1px solid transparent;border-radius:12px;background:transparent;color:#26364A;font:inherit;font-size:.82rem;font-weight:800;text-decoration:none;cursor:pointer;list-style:none;box-shadow:none;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.account-nav-trigger:hover,.account-nav-login:hover{background:#F8FAFC;color:#1D4ED8}
+.account-nav-trigger .nav-tile-icon,.account-nav-login .nav-tile-icon{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px}
+.account-nav-trigger .nav-tile-icon img,.account-nav-login .nav-tile-icon img{width:32px;height:32px;object-fit:contain}
+.account-nav-icon .account-nav-avatar{width:32px;height:32px;flex-basis:32px}
+.account-nav-trigger .nav-tile-label,.account-nav-login .nav-tile-label{display:block;max-width:100%;overflow:hidden;color:inherit;font-size:.75rem;font-weight:750;line-height:1.05;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.account-nav-trigger .account-nav-status{position:absolute;top:7px;right:calc(50% - 23px);width:8px;height:8px;border:1px solid #fff}
+.account-nav-details[open]>.account-nav-trigger{visibility:hidden}
+.account-nav-panel{top:calc(100% + 7px);right:0;z-index:600}
+.account-nav-login:focus-visible,.account-nav-trigger:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px}
+@media(max-width:760px){
+ .account-nav-trigger,.account-nav-login{min-height:58px;height:58px;padding:5px 2px}
+ .account-nav-trigger .nav-tile-icon,.account-nav-login .nav-tile-icon{width:35px;height:35px;flex-basis:35px}
+ .account-nav-trigger .nav-tile-icon img,.account-nav-login .nav-tile-icon img{width:32px;height:32px}
+ .account-nav-trigger .nav-tile-label,.account-nav-login .nav-tile-label{font-size:.65rem}
+}
