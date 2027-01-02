@@ -104,3 +104,7 @@ assert.ok(accountMenuCss.includes('.account-nav-icon .account-nav-avatar img') &
 assert.ok(masthead.includes("> #weather-widget") || masthead.includes(">nav.nav-tiles.nav-primary>#weather-widget"), "Weather control must use the shared navigation tile styles");
 assert.ok(css.includes('background-color:#FFFFFF!important') && css.includes('.nav-tile-icon{') && css.includes('.account-nav-trigger'), "All masthead buttons and icon wells must use the same fill as the white header");
 assert.ok(accountMenuCss.includes('background-color:#FFFFFF!important') && accountMenuCss.includes('.account-nav-login'), "Signed-in and guest account buttons must share the header fill");
+
+assert.ok(css.includes("grid-template-columns:minmax(64px,1.25fr) repeat(5,minmax(0,1fr))!important") && css.includes("grid-template-columns:minmax(60px,1.25fr) repeat(5,minmax(0,1fr))!important"), "Mobile weather tile must receive extra width for the Loshnitsa label");
+assert.ok(css.includes("font-size:clamp(.5rem,2.1vw,.58rem)!important") && css.includes("overflow:visible!important") && css.includes("white-space:nowrap!important"), "Loshnitsa label must remain readable and untruncated on narrow phones");
+assert.ok(layout.includes("site.css?v=20270102-25") && sw.includes("site.css?v=20270102-25") && sw.includes('"v64"'), "Mobile weather tile update must refresh stylesheet and Service Worker caches");
