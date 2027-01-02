@@ -137,21 +137,29 @@
     return image;
   }
 
+  function parseForecastTime(value) {
+    if (typeof value === "number") return new Date(value * 1000);
+    const raw = String(value);
+    return new Date(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(raw) ? raw : raw + "+03:00");
+  }
+
   function localHour(value) {
-    return new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Minsk" }).format(new Date(Number(value) * 1000));
+    return new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Minsk" }).format(parseForecastTime(value));
   }
 
   function localDay(value) {
-    return new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Minsk" }).format(new Date(Date.parse(value + "T12:00:00+03:00")));
+    const date = typeof value === "number" ? new Date(value * 1000) : new Date(String(value) + "T12:00:00+03:00");
+    return new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Minsk" }).format(date);
   }
 
   function renderForecast(data) {
     const hourly = data.hourly || {};
     const times = Array.isArray(hourly.time) ? hourly.time : [];
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Minsk", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Minsk", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const rows = times.map((time, index) => ({ time, index })).filter(row => {
-      const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Minsk", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Number(row.time) * 1000));
-      return date === today && Number(row.time) >= Date.now() / 1000 - 3600;
+      const parsed = parseForecastTime(row.time);
+      const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Minsk", year: "numeric", month: "2-digit", day: "2-digit" }).format(parsed);
+      return date === today && parsed.getTime() / 1000 >= Date.now() / 1000 - 3600;
     });
     hourlyContainer.replaceChildren();
     rows.forEach(({ time, index }) => {
@@ -159,7 +167,7 @@
       card.className = "weather-hour-card";
       const hour = document.createElement("span");
       hour.className = "weather-hour-time";
-      hour.textContent = Number(time) < Date.now() / 1000 - 3600 ? "Сейчас" : localHour(time);
+      hour.textContent = parseForecastTime(time).getTime() / 1000 < Date.now() / 1000 - 3600 ? "Сейчас" : localHour(time);
       const icon = makeWeatherIcon(hourly.weather_code?.[index], hourly.is_day?.[index], 34);
       const temp = document.createElement("strong");
       temp.className = "weather-hour-temperature";
