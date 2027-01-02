@@ -9344,5 +9344,9 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
 .history-entry-visual.has-secondary-image>.history-visual-label{right:15px;bottom:15px}
 @media(max-width:520px){.history-entry-visual.has-secondary-image{gap:5px;padding:5px}}
 
+/* Keep the resident-story primary action legible and keyboard-accessible. */
+.people-primary-action{background:#1E293B;color:#FFFFFF!important;border-color:#1E293B}
+.people-primary-action:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
+
 /* Keep the owner-only release action hidden until /api/auth/me confirms site_admin. */
 .nav-more-menu a[hidden]{display:none!important}
