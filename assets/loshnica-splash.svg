@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 900" role="img" aria-labelledby="title desc">
 <title id="title">Лошница, мой дом</title><desc id="desc">Тёплый летний рассвет над уютным белорусским агрогородком.</desc>
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6f9fc0"/><stop offset=".48" stop-color="#f2c58a"/><stop offset="1" stop-color="#f5d6a0"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6f9fc0"/><stop offset=".48" stop-color="#DBEAFE"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient>
  <linearGradient id="field" x2="0" y2="1"><stop stop-color="#a9bd79"/><stop offset="1" stop-color="#456c48"/></linearGradient>
  <linearGradient id="road" x2="0" y2="1"><stop stop-color="#b6a58b"/><stop offset="1" stop-color="#5d6250"/></linearGradient>
  <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#102d25" stop-opacity="0"/><stop offset="1" stop-color="#102d25" stop-opacity=".55"/></linearGradient>
@@ -16,9 +16,9 @@
  <g fill="#47714b"><circle cx="25" cy="470" r="55"/><circle cx="440" cy="470" r="65"/><circle cx="350" cy="465" r="38"/></g>
  <!-- village homes -->
  <g stroke="#725746" stroke-width="4" stroke-linejoin="round">
-  <path d="M18 555L75 500l63 55v105H18Z" fill="#e9dfc8"/><path d="M8 557l67-75 72 75" fill="#a75e45"/>
+  <path d="M18 555L75 500l63 55v105H18Z" fill="#e9dfc8"/><path d="M8 557l67-75 72 75" fill="#64748B"/>
   <path d="M150 575l60-58 66 58v90H150Z" fill="#f3e8d1"/><path d="M140 577l70-72 76 72" fill="#81594b"/>
-  <path d="M300 562l66-65 76 65v105H300Z" fill="#e9d8bd"/><path d="M289 564l77-82 86 82" fill="#a75e45"/>
+  <path d="M300 562l66-65 76 65v105H300Z" fill="#e9d8bd"/><path d="M289 564l77-82 86 82" fill="#64748B"/>
  </g>
  <g fill="#638b91" stroke="#f8f0db" stroke-width="5"><rect x="44" y="575" width="27" height="37"/><rect x="96" y="575" width="27" height="37"/><rect x="181" y="590" width="27" height="32"/><rect x="235" y="590" width="27" height="32"/><rect x="330" y="580" width="30" height="40"/><rect x="390" y="580" width="30" height="40"/></g>
  <!-- church -->
@@ -42,6 +42,6 @@
  <!-- flowers and foreground -->
  <path d="M0 780Q120 730 225 780T480 760V900H0Z" fill="#345a3b" opacity=".72"/>
  <g fill="#f5e6c6"><circle cx="40" cy="770" r="8"/><circle cx="57" cy="790" r="7"/><circle cx="92" cy="750" r="8"/><circle cx="425" cy="785" r="8"/><circle cx="390" cy="760" r="7"/></g>
- <g fill="#c77c73"><circle cx="26" cy="820" r="8"/><circle cx="75" cy="840" r="7"/><circle cx="445" cy="835" r="8"/></g>
+ <g fill="#93A7BD"><circle cx="26" cy="820" r="8"/><circle cx="75" cy="840" r="7"/><circle cx="445" cy="835" r="8"/></g>
  <rect width="480" height="900" fill="url(#shade)"/>
 </svg>
