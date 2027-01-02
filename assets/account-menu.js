@@ -58,7 +58,6 @@
       icon.append(image);
     }
     summary.append(icon, make("span", "nav-tile-label", "Кабинет"));
-    if (user) summary.append(make("span", "account-nav-status"));
     details.append(summary);
 
     const panel = make("div", "account-nav-panel");
