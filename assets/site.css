@@ -10076,3 +10076,51 @@ html[data-theme="dark"] .theme-setting select{
     max-height:58px!important;
   }
 }
+
+
+/* Weather control uses the same compact square footprint as every header tile. */
+.header .head>.weather-temp{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  justify-self:center!important;
+  align-self:center!important;
+  width:64px!important;
+  min-width:64px!important;
+  max-width:64px!important;
+  height:64px!important;
+  min-height:64px!important;
+  max-height:64px!important;
+  padding:3px!important;
+  margin:0!important;
+  gap:1px!important;
+  border-radius:12px!important;
+}
+.header .head>.weather-temp strong{
+  font-size:.78rem!important;
+  line-height:1!important;
+  font-weight:800!important;
+}
+.header .head>.weather-temp .weather-icon-slot{
+  flex:0 0 25px!important;
+  width:25px!important;
+  height:25px!important;
+}
+.header .head>.weather-temp .weather-icon-slot img{width:24px!important;height:24px!important}
+@media(max-width:760px){
+  .header .head>.weather-temp{
+    width:60px!important;min-width:60px!important;max-width:60px!important;
+    height:60px!important;min-height:60px!important;max-height:60px!important;
+  }
+  .header .head>.weather-temp strong{font-size:.72rem!important}
+  .header .head>.weather-temp .weather-icon-slot{flex-basis:23px!important;width:23px!important;height:23px!important}
+  .header .head>.weather-temp .weather-icon-slot img{width:22px!important;height:22px!important}
+}
+@media(max-width:360px){
+  .header .head>.weather-temp{
+    width:58px!important;min-width:58px!important;max-width:58px!important;
+    height:60px!important;min-height:60px!important;max-height:60px!important;
+  }
+}
