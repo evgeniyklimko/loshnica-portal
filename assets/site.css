@@ -10693,12 +10693,7 @@ html[data-theme="dark"] body:not(.homepage) main#main-content > .wrap.article{
 .header .head>nav.nav-primary>.nav-more:not([open])>.nav-more-menu{display:none!important}
 
 
-/* The More control is a real button, not a touch-sensitive disclosure summary. */
-.header .head>nav.nav-primary>.nav-more>summary{
-  appearance:none!important;-webkit-appearance:none!important;
-  border:0!important;background:transparent!important;color:inherit!important;
-  font:inherit!important;cursor:pointer!important;touch-action:manipulation!important;
-  -webkit-tap-highlight-color:transparent;
-}
+/* Explicit touch-safe disclosure state for the More menu. */
+.header .head>nav.nav-primary>.nav-more>summary{cursor:pointer!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent}
 .header .head>nav.nav-primary>.nav-more[open]>.nav-more-menu{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .header .head>nav.nav-primary>.nav-more:not([open])>.nav-more-menu{display:none!important}
