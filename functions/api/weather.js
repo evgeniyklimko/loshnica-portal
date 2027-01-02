@@ -26,6 +26,37 @@ function weatherApiCodeToWmo(code) {
   return map[Number(code)] ?? 3;
 }
 
+
+async function fetchOpenMeteoForecast() {
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.search = new URLSearchParams({
+    latitude: "54.27611",
+    longitude: "28.76333",
+    hourly: "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,is_day,wind_speed_10m",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,sunrise,sunset",
+    temperature_unit: "celsius",
+    wind_speed_unit: "kmh",
+    precipitation_unit: "mm",
+    timezone: "Europe/Minsk",
+    forecast_days: "4"
+  }).toString();
+  const upstream = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+  if (!upstream.ok) throw new Error("Open-Meteo forecast returned " + upstream.status);
+  const payload = await upstream.json();
+  if (!payload.hourly || !payload.daily || !Array.isArray(payload.hourly.time) || !Array.isArray(payload.daily.time)) {
+    throw new Error("Open-Meteo forecast is incomplete");
+  }
+  return {
+    location: "Лошница",
+    provider: "open-meteo",
+    timezone: payload.timezone || "Europe/Minsk",
+    hourly: payload.hourly,
+    daily: payload.daily,
+    fetched_at: new Date().toISOString(),
+    source: "Open-Meteo"
+  };
+}
+
 async function fetchOpenMeteo() {
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.search = new URLSearchParams({
@@ -116,6 +147,14 @@ async function fetchWeatherApi(apiKey) {
 }
 
 export async function onRequestGet({ request, env = {} }) {
+  if (new URL(request.url).searchParams.get("forecast") === "1") {
+    try {
+      const forecast = await fetchOpenMeteoForecast();
+      return jsonResponse(forecast, 200, { "Cache-Control": "public, max-age=0, s-maxage=900, stale-while-revalidate=1800" });
+    } catch {
+      return jsonResponse({ unavailable: true, message: "Прогноз погоды временно недоступен" }, 503, { "Cache-Control": "no-store" });
+    }
+  }
   const origin = new URL(request.url).origin;
   const provider = String(env.WEATHER_PROVIDER || "open-meteo").toLowerCase() === "weatherapi"
     ? "weatherapi"
