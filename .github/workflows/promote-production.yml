@@ -61,7 +61,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.request.outputs.pending == 'true'
-        run: npm ci
+        run: npm install
 
       - name: Check owner Save security and wiring
         if: steps.request.outputs.pending == 'true'
