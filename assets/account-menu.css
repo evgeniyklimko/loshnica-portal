@@ -54,7 +54,7 @@ html[data-theme="dark"] .account-nav-identity-link:hover{background:#29435C}
 html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
 
 /* Prevent the primary navigation "More" tile from showing through the open account panel. */
-.header.account-panel-open .nav-more>.nav-more-trigger{visibility:hidden}
+.header.account-panel-open .nav-more>summary{visibility:hidden}
 
 .header .head nav.nav-primary>.account-nav{align-self:stretch}
 .header .head nav.nav-primary .account-nav-trigger:focus-visible,.header .head nav.nav-primary .account-nav-login:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
@@ -156,7 +156,7 @@ html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
   background:#1D4ED8;color:#fff;font-weight:800;text-align:center;
 }
 .account-nav-panel> a:not(.account-nav-identity-link):hover{background:#1E40AF;color:#fff}
-.header.account-panel-open .nav-more>.nav-more-trigger{visibility:visible!important}
+.header.account-panel-open .nav-more>summary{visibility:visible!important}
 @media(max-width:760px){
   .account-nav-panel[popover],.account-nav-panel.account-panel-fallback-open{
     max-height:min(68vh,520px)!important;
