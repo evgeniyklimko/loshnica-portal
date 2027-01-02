@@ -27,3 +27,9 @@ Source: `sandbox/integration`
 - [ ] Production remains unchanged.
 
 This is a stacked preview release. It depends on Release 1 (#93) for the shared layout and CSS and should be retargeted to `main` only after Release 1 is merged.
+
+## Preview setup
+
+- This stacked release has its own Cloudflare Pages Preview branch allowlist entry.
+- Preview is configured to use the isolated Sandbox D1 and KV bindings, never Production resources.
+- GitHub Actions also runs checks for pull requests targeting the Release 1 branch.
