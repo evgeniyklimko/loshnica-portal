@@ -162,14 +162,23 @@ jobs:
             echo "::error::Could not create or locate the Sandbox promotion request."
             exit 1
           }
-          pr_head_sha="$(gh pr view "$pr_url" --json headRefOid --jq '.headRefOid')"
-          test "$pr_head_sha" = "$CHECKED_SHA" || {
+          pr_data="$(gh pr view "$pr_url" --json number,headRefName,baseRefName,headRefOid,isDraft)"
+          pr_number="$(printf '%s' "$pr_data" | jq -r '.number')"
+          pr_head="$(printf '%s' "$pr_data" | jq -r '.headRefName')"
+          pr_base="$(printf '%s' "$pr_data" | jq -r '.baseRefName')"
+          pr_head_sha="$(printf '%s' "$pr_data" | jq -r '.headRefOid')"
+          is_draft="$(printf '%s' "$pr_data" | jq -r '.isDraft')"
+          test "$pr_head" = "$SOURCE_BRANCH" && test "$pr_base" = "main" && test "$pr_head_sha" = "$CHECKED_SHA" || {
             echo "::error::The promotion request does not point to the exact checked Sandbox commit."
             exit 1
           }
-          is_draft="$(gh pr view "$pr_url" --json isDraft --jq '.isDraft')"
           if [ "$is_draft" = "true" ]; then gh pr ready "$pr_url"; fi
-          gh pr merge "$pr_url" --merge --delete-branch=false
+          merge_result="$(gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$pr_number/merge" -f sha="$CHECKED_SHA" -f merge_method=merge)"
+          merged="$(printf '%s' "$merge_result" | jq -r '.merged // false')"
+          test "$merged" = "true" || {
+            echo "::error::GitHub did not merge the exact checked Sandbox commit."
+            exit 1
+          }
           echo "Merged verified Sandbox snapshot $CHECKED_SHA."
 
       - name: Wait for the exact Production Pages deployment
