@@ -7,23 +7,23 @@ permalink: /owner/release/index.html
 <div class="wrap page owner-release-page">
   <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА · ВЫПУСК</p>
   <h1>Применить изменения к основному сайту</h1>
-  <p class="lead">Подготовка выпуска из песочницы в Production. Никакие изменения не публикуются автоматически.</p>
+  <p class="lead">Применение проверенной версии единственной песочницы к основному сайту. После вашего подтверждения система проверит код и выполнит слияние в main.</p>
   <div class="submission-notice">
     <h2>Защита основного сайта</h2>
     <ul>
       <li>Кнопка доступна только после проверки учётной записи владельца.</li>
       <li>Для запуска на GitHub потребуется точная фраза подтверждения.</li>
-      <li>Создаётся отдельный запрос на выпуск в main.</li>
+      <li>Создаётся или обновляется единый запрос песочница → main.</li>
       <li>Сначала должны пройти проверки сборки и безопасности.</li>
-      <li>Последнее действие, слияние в main, выполняете вы отдельно.</li>
+      <li>После успешных проверок и вашего подтверждения запрос автоматически объединяется. Если проверки или слияние не пройдут, Production не меняется.</li>
       <li>Тестовые данные Sandbox, D1 и KV не переносятся.</li>
     </ul>
   </div>
   <p id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</p>
   <section id="release-controls" hidden>
-    <p class="field-hint">Кнопка открывает форму защищённого запуска GitHub Actions. На странице GitHub нажмите <code>Run workflow</code>, выберите единственную рабочую ветку песочницы <code>sandbox/integration</code> и введите фразу <code>APPLY LOSHNICA TO PRODUCTION</code>. Workflow повторно выполнит проверки безопасности и сборку, затем создаст или обновит Draft-запрос в main. Автоматического слияния и прямой публикации нет.</p>
-    <a class="btn" href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Применить к основному сайту</a>
-    <p class="field-hint">Перед отдельным Merge проверьте Preview на телефоне и iPad, исторические даты, имена и подписи, а также состав файлов. Production изменится только после вашего ручного подтверждения в GitHub.</p>
+    <p class="field-hint">Нажмите кнопку ниже. На GitHub нажмите <code>Run workflow</code> и подтвердите фразу <code>APPLY LOSHNICA TO PRODUCTION</code>. Система проверит последнюю версию <code>sandbox/integration</code>, создаст или обновит запрос в <code>main</code> и автоматически объединит его только после успешных проверок. Если ветка изменилась во время проверки, есть конфликт или проверки не прошли, выпуск остановится. Тестовые данные песочницы и её D1/KV в основной сайт не копируются.</p>
+    <a class="btn" href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Запустить применение к основному сайту</a>
+    <p class="field-hint">Перед запуском проверьте Preview на телефоне и iPad. Сам запуск является вашим явным подтверждением применения текущей версии песочницы.</p>
   </section>
 </div>
 <script>
