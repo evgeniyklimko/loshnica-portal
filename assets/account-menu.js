@@ -42,23 +42,23 @@
   };
   const showLogin = message => {
     host.replaceChildren();
-    const link = make("a", "account-nav-login", message || "Войти");
+    const link = make("a", "account-nav-login nav-tile", message || "Войти");
     link.href = "/api/auth/telegram/start";
     link.setAttribute("aria-label", "Войти через Telegram");
-    const icon = make("span", "nav-tile-icon");
-    const image = document.createElement("img"); image.src = "/assets/icons/user.svg"; image.alt = ""; image.width = 24; image.height = 24;
+    const icon = make("span", "nav-tile-icon account-nav-icon");
+    const image = document.createElement("img"); image.src = "/assets/icons/user.svg"; image.alt = ""; image.width = 32; image.height = 32;
     icon.append(image);
-    link.replaceChildren(icon, make("span", "account-nav-button-label", message === "Вход недоступен" ? "Недоступен" : "Войти"));
+    link.replaceChildren(icon, make("span", "nav-tile-label", message === "Вход недоступен" ? "Недоступен" : "Войти"));
     host.append(link);
     host.dataset.state = "signed-out";
   };
   const showUnavailable = () => {
     host.replaceChildren();
-    const link = make("a", "account-nav-login", "Аккаунт");
+    const link = make("a", "account-nav-login nav-tile", "Аккаунт");
     link.href = "/account/";
     link.setAttribute("aria-label", "Проверить состояние личного кабинета");
     const icon = make("span", "nav-tile-icon"); const image = document.createElement("img"); image.src = "/assets/icons/user.svg"; image.alt = ""; image.width = 24; image.height = 24; icon.append(image);
-    link.replaceChildren(icon, make("span", "account-nav-button-label", "Кабинет"));
+    link.replaceChildren(icon, make("span", "nav-tile-label", "Кабинет"));
     host.append(link);
     host.dataset.state = "unavailable";
   };
@@ -78,11 +78,11 @@
       const user = data.user;
       host.replaceChildren();
       const details = make("details", "account-nav-details");
-      const summary = make("summary", "account-nav-trigger");
+      const summary = make("summary", "account-nav-trigger nav-tile");
       summary.setAttribute("aria-label", "Аккаунт: " + (user.display_name || "пользователь"));
       const avatarTile = make("span", "nav-tile-icon account-nav-icon");
       avatarTile.append(avatar(user));
-      summary.append(avatarTile, make("span", "account-nav-button-label", "Кабинет"), make("span", "account-nav-chevron", "⌄"), make("span", "account-nav-status"));
+      summary.append(avatarTile, make("span", "nav-tile-label", "Кабинет"), make("span", "account-nav-status"));
       details.append(summary);
 
       const panel = make("div", "account-nav-panel");
