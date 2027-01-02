@@ -9945,3 +9945,73 @@ html[data-theme="dark"] .theme-setting select{
   .header .head>.weather-temp .weather-icon-slot img{width:19px!important;height:19px!important}
   .header .head>.weather-temp strong{font-size:.58rem!important}
 }
+
+
+/* Weather masthead correction: restore readable temperature and vertically center the widget. */
+@media(max-width:760px){
+  .header .head{
+    grid-template-columns:minmax(82px,96px) minmax(0,1fr) minmax(72px,78px)!important;
+  }
+  .header .head>.weather-temp{
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:center!important;
+    align-self:center!important;
+    position:relative!important;
+    top:0!important;
+    transform:none!important;
+    height:60px!important;
+    min-height:60px!important;
+    margin:0!important;
+    padding:0 2px!important;
+    gap:4px!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+  .header .head>.weather-temp strong{
+    display:block!important;
+    font-size:clamp(.9rem,3.8vw,1.05rem)!important;
+    font-weight:800!important;
+    line-height:1!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .header .head>.weather-temp .weather-icon-slot{
+    display:grid!important;
+    place-items:center!important;
+    flex:0 0 28px!important;
+    width:28px!important;
+    height:28px!important;
+    margin:0!important;
+  }
+  .header .head>.weather-temp .weather-icon-slot img{
+    display:block!important;
+    width:27px!important;
+    height:27px!important;
+    object-fit:contain!important;
+  }
+}
+@media(max-width:360px){
+  .header .head{
+    grid-template-columns:70px minmax(0,1fr) 58px!important;
+  }
+  .header .head>.weather-temp{
+    height:60px!important;
+    min-height:60px!important;
+    gap:3px!important;
+    padding:0 1px!important;
+  }
+  .header .head>.weather-temp strong{
+    font-size:.9rem!important;
+  }
+  .header .head>.weather-temp .weather-icon-slot{
+    flex-basis:24px!important;
+    width:24px!important;
+    height:24px!important;
+  }
+  .header .head>.weather-temp .weather-icon-slot img{
+    width:23px!important;
+    height:23px!important;
+  }
+}
