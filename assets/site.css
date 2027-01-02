@@ -10314,6 +10314,9 @@ html[data-theme="dark"] .theme-setting select{
   overflow:hidden!important;
 }
 @media(max-width:760px){
+  .header .head{
+    grid-template-columns:minmax(56px,.85fr) minmax(0,5fr) minmax(58px,.9fr)!important;
+  }
   .header .head>nav.nav-tiles.nav-primary{
     grid-template-columns:repeat(5,minmax(0,1fr))!important;
     grid-template-rows:58px!important;
@@ -10341,6 +10344,9 @@ html[data-theme="dark"] .theme-setting select{
   }
 }
 @media(max-width:360px){
+  .header .head{
+    grid-template-columns:minmax(50px,.8fr) minmax(0,5fr) 48px!important;
+  }
   .header .head>nav.nav-tiles.nav-primary{
     grid-template-rows:55px!important;
     height:55px!important;
