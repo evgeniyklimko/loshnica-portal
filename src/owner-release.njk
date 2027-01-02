@@ -4,7 +4,7 @@ title: Выпуск на основной сайт
 description: Безопасное применение проверенных изменений портала Лошницы к Production.
 permalink: /owner/release/index.html
 ---
-<main class="wrap page owner-release-page">
+<div class="wrap page owner-release-page">
   <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА · ВЫПУСК</p>
   <h1>Применение изменений</h1>
   <p class="lead">Здесь можно подготовить перенос проверенной версии сайта из песочницы на основной сайт. Публикация не запускается одним случайным нажатием: сначала создаётся выпуск на GitHub, затем вы проверяете состав изменений и подтверждаете слияние.</p>
@@ -24,7 +24,7 @@ permalink: /owner/release/index.html
     <a class="btn" href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Применить к основному сайту</a>
     <p class="field-hint">Кнопка не отправляет данные сайта и не публикует ничего напрямую. Она открывает ручной выпуск на GitHub. Без вашего подтверждения Production не меняется.</p>
   </section>
-</main>
+</div>
 <script>
 (async () => {
   const state = document.getElementById("release-owner-check");
