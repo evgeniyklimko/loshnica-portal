@@ -1,29 +1,30 @@
 ---
 layout: layout.njk
 title: Выпуск на основной сайт
-description: Безопасное применение проверенных изменений портала Лошницы к Production.
+description: Защищённая процедура подготовки выпуска изменений Лошницы.
 permalink: /owner/release/index.html
 ---
 <div class="wrap page owner-release-page">
   <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА · ВЫПУСК</p>
-  <h1>Применение изменений</h1>
-  <p class="lead">Здесь можно подготовить перенос проверенной версии сайта из песочницы на основной сайт. Публикация не запускается одним случайным нажатием: сначала создаётся выпуск на GitHub, затем вы проверяете состав изменений и подтверждаете слияние.</p>
-  <section class="submission-notice" aria-labelledby="release-safety-title">
-    <h2 id="release-safety-title">Что будет проверено</h2>
+  <h1>Применить изменения к основному сайту</h1>
+  <p class="lead">Подготовка выпуска из песочницы в Production. Никакие изменения не публикуются автоматически.</p>
+  <div class="submission-notice">
+    <h2>Защита основного сайта</h2>
     <ul>
-      <li>Выбранная ветка должна быть release-веткой проекта, а не Sandbox.</li>
-      <li>GitHub создаст отдельный запрос на выпуск в ветку main.</li>
-      <li>Проверки сборки и безопасности должны завершиться успешно.</li>
-      <li>Production получает изменения только после вашего отдельного подтверждения слияния.</li>
-      <li>Тестовые записи Sandbox, D1 и KV не копируются в Production.</li>
+      <li>Кнопка доступна только после проверки учётной записи владельца.</li>
+      <li>Для запуска на GitHub потребуется точная фраза подтверждения.</li>
+      <li>Создаётся отдельный запрос на выпуск в main.</li>
+      <li>Сначала должны пройти проверки сборки и безопасности.</li>
+      <li>Последнее действие, слияние в main, выполняете вы отдельно.</li>
+      <li>Тестовые данные Sandbox, D1 и KV не переносятся.</li>
     </ul>
-  </section>
-  <div id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</div>
+  </div>
+  <p id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</p>
   <section id="release-controls" hidden>
-    <p class="field-hint">Однократное подключение механизма выпуска ещё ожидает слияния подготовительного <a href="https://github.com/evgeniyklimko/loshnica-portal/pull/104" target="_blank" rel="noopener noreferrer">PR #104</a> в main. После этого вы сможете запускать перенос самостоятельно из меню «Ещё».</p>
-    <p class="field-hint">Нажмите кнопку, чтобы открыть защищённую процедуру подготовки выпуска. На GitHub выберите проверенную release-ветку и подтвердите запуск. Затем откройте созданный запрос, просмотрите изменения и только после этого нажмите Merge.</p>
+    <p class="field-hint">Кнопка откроет защищённый GitHub Actions workflow. Выберите разрешённую ветку <code>release/api-atomic-20270102</code> и введите подтверждение <code>APPLY LOSHNICA TO PRODUCTION</code>. Workflow повторно проверит безопасность и сборку, затем создаст Draft-запрос в main. Production не изменится, пока вы отдельно не проверите запрос и не подтвердите Merge.</p>
     <a class="btn" href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Применить к основному сайту</a>
-    <p class="field-hint">Кнопка не отправляет данные сайта и не публикует ничего напрямую. Она открывает ручной выпуск на GitHub. Без вашего подтверждения Production не меняется.</p>
+    <p class="field-hint">GitHub создаст отдельный Draft-запрос в main после проверок. Проверьте список файлов, визуальный Preview и результаты CI. Production изменится только после вашего отдельного ручного Merge.</p>
+    <p class="field-hint">После запуска GitHub подготовит запрос в main. Проверьте его список файлов и успешные проверки, затем отдельно подтвердите Merge. Без этого Production останется прежним.</p>
   </section>
 </div>
 <script>
@@ -36,12 +37,10 @@ permalink: /owner/release/index.html
       state.textContent = "Доступ владельца подтверждён.";
       controls.hidden = false;
     } else {
-      state.textContent = response.status === 401
-        ? "Войдите через Telegram под учётной записью владельца."
-        : "Раздел доступен только владельцу сайта.";
+      state.textContent = response.status === 401 ? "Войдите через Telegram под учётной записью владельца." : "Раздел доступен только владельцу сайта.";
     }
   } catch {
-    state.textContent = "Не удалось проверить доступ. Кнопка скрыта до успешной проверки.";
+    state.textContent = "Не удалось проверить права доступа. Кнопка скрыта.";
   }
 })();
 </script>
