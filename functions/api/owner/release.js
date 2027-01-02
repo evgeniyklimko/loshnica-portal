@@ -25,6 +25,7 @@ export async function onRequestPost({ request, env }) {
         method: "POST",
         headers: {
           "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json",
           "Authorization": `Bearer ${env.GITHUB_RELEASE_TOKEN}`,
           "X-GitHub-Api-Version": "2022-11-28",
           "User-Agent": "Loshnica-Owner-Release"
