@@ -1,0 +1,45 @@
+---
+layout: layout.njk
+title: Выпуск на основной сайт
+description: Защищённая процедура подготовки выпуска изменений Лошницы.
+permalink: /owner/release/index.html
+---
+<div class="wrap page owner-release-page">
+  <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА · ВЫПУСК</p>
+  <h1>Применить изменения к основному сайту</h1>
+  <p class="lead">Подготовка выпуска из песочницы в Production. Никакие изменения не публикуются автоматически.</p>
+  <div class="submission-notice">
+    <h2>Защита основного сайта</h2>
+    <ul>
+      <li>Кнопка доступна только после проверки учётной записи владельца.</li>
+      <li>Для запуска на GitHub потребуется точная фраза подтверждения.</li>
+      <li>Создаётся отдельный запрос на выпуск в main.</li>
+      <li>Сначала должны пройти проверки сборки и безопасности.</li>
+      <li>Последнее действие, слияние в main, выполняете вы отдельно.</li>
+      <li>Тестовые данные Sandbox, D1 и KV не переносятся.</li>
+    </ul>
+  </div>
+  <p id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</p>
+  <section id="release-controls" hidden>
+    <p class="field-hint">Откроется ручная процедура GitHub Actions. Выберите разрешённую release-ветку и введите подтверждение: APPLY LOSHNICA TO PRODUCTION.</p>
+    <a class="btn" href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Применить к основному сайту</a>
+    <p class="field-hint">После запуска GitHub подготовит запрос в main. Проверьте его список файлов и успешные проверки, затем отдельно подтвердите Merge. Без этого Production останется прежним.</p>
+  </section>
+</div>
+<script>
+(async () => {
+  const state = document.getElementById("release-owner-check");
+  const controls = document.getElementById("release-controls");
+  try {
+    const response = await fetch("/api/admin/jobs", { credentials: "same-origin", cache: "no-store" });
+    if (response.ok) {
+      state.textContent = "Доступ владельца подтверждён.";
+      controls.hidden = false;
+    } else {
+      state.textContent = response.status === 401 ? "Войдите через Telegram под учётной записью владельца." : "Раздел доступен только владельцу сайта.";
+    }
+  } catch {
+    state.textContent = "Не удалось проверить права доступа. Кнопка скрыта.";
+  }
+})();
+</script>
