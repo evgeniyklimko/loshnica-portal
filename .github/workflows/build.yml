@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, sandbox/integration]
   pull_request:
-    branches: [main, release/ui-foundation-20270102, release/directory-20270102, release/history-20270102, release/jobs-20270102]
+    branches: [main, release/ui-foundation-20270102, release/directory-20270102, release/history-20270102, release/jobs-20270102, release/news-20270102, release/promotion-history-assets-20270102, release/community-pages-20270102]
 
 jobs:
   build:
@@ -30,5 +30,9 @@ jobs:
         run: node scripts/check-section-hero-illustrations.mjs
       - name: Check dashboard, search and weather
         run: node scripts/check-portal-dashboard-search.mjs
+      - name: Check history image mapping
+        run: node scripts/check-history-image-map.mjs
+      - name: Check community page transfer
+        run: node scripts/check-community-page-transfer.mjs
       - name: Build Eleventy site
         run: npm run build
