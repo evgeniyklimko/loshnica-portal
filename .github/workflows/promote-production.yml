@@ -81,8 +81,10 @@ jobs:
       - name: Check community page transfer
         run: node scripts/check-community-page-transfer.mjs
 
-      - name: Build Eleventy site
-        run: npm run build
+      - name: Build production variant
+        run: CF_PAGES_BRANCH=main npm run build
+      - name: Verify demo content is absent from Production output
+        run: node scripts/check-production-build.mjs
 
       - name: Ensure the checked branch did not move
         id: checked
