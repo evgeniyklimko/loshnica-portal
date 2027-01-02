@@ -162,3 +162,17 @@ html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
     max-height:min(68vh,520px)!important;
   }
 }
+
+
+/* The cabinet avatar uses the same 32px visible glyph size as other header icons. */
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-icon .account-nav-avatar,
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-icon .account-nav-avatar img{
+  box-sizing:border-box!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  min-height:32px!important;
+  max-width:32px!important;
+  max-height:32px!important;
+  flex:0 0 32px!important;
+}
