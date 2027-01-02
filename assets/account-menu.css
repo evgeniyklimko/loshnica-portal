@@ -58,3 +58,32 @@ html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
 
 .header .head nav.nav-primary>.account-nav{align-self:stretch}
 .header .head nav.nav-primary .account-nav-trigger:focus-visible,.header .head nav.nav-primary .account-nav-login:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
+
+/* Account is a utility control, separate from the five primary destinations. */
+.account-nav{position:relative;z-index:220;display:flex;flex:0 0 auto;align-items:center;justify-content:flex-end;min-width:0;margin-left:auto}
+.account-nav-details{position:relative;display:flex;align-items:center;justify-content:flex-end;min-width:0}
+.account-nav-trigger,.account-nav-login{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;max-width:210px;padding:6px 12px;border:1px solid #DCE5EF;border-radius:999px;background:#fff;color:#1E293B;font:inherit;font-size:.82rem;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.045);list-style:none;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.account-nav-trigger:hover,.account-nav-login:hover{background:#F4F8F3;border-color:#C8D9CA;color:#1D4ED8}
+.account-nav-icon{display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px}
+.account-nav-icon .account-nav-avatar{width:30px;height:30px;flex-basis:30px;border:1px solid #DCE5EF}
+.account-nav-button-label{display:block;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1}
+.account-nav-chevron{color:#718096;font-size:.75rem}
+.account-nav-trigger .account-nav-status{margin-left:-3px}
+.account-nav-panel{top:calc(100% + 9px);right:0}
+.header .head>.account-nav{order:2}
+.header .head>nav.nav-primary{order:3}
+@media(max-width:760px){
+ .header .head{flex-wrap:wrap;align-items:center;gap:7px 10px}
+ .header .head>.brand{order:0}
+ .header .head>.weather-temp{order:1;margin-left:auto}
+ .header .head>.account-nav{order:2;margin-left:0}
+ .header .head>nav.nav-primary{order:3;flex:1 0 100%;width:100%;min-width:100%;justify-content:flex-start}
+ .account-nav-trigger,.account-nav-login{min-height:40px;padding:4px 8px;gap:6px}
+ .account-nav-button-label{font-size:.76rem;max-width:74px}
+ .account-nav-icon,.account-nav-icon .account-nav-avatar{width:28px;height:28px;flex-basis:28px}
+ .account-nav-chevron{display:none}
+}
+@media(max-width:380px){
+ .account-nav-trigger,.account-nav-login{padding:4px 6px}
+ .account-nav-button-label{max-width:56px;font-size:.7rem}
+}
