@@ -9625,3 +9625,32 @@ html[data-theme="dark"] .theme-setting select{
 .head nav.nav-primary{grid-template-columns:repeat(5,minmax(0,1fr))}
 .head nav.nav-primary>.account-nav{display:none}
 @media(max-width:760px){.head nav.nav-primary{grid-template-columns:none}}
+
+/* Five masthead tiles: account replaces the News shortcut, which lives in More. */
+.header .head{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(100px,.55fr) max-content;grid-template-areas:"brand account weather" "nav nav nav";align-items:center!important}
+.header .head>.brand{grid-area:brand;min-width:0}
+.header .head>.account-nav{grid-area:account}
+.header .head>.weather-temp{grid-area:weather}
+.header .head>nav.nav-tiles.nav-primary{grid-area:nav;grid-template-columns:repeat(4,minmax(0,1fr))}
+.header .head>nav.nav-tiles.nav-primary>.nav-tile .nav-tile-icon,
+.header .head>nav.nav-tiles.nav-primary>.nav-more>summary .nav-tile-icon{width:35px!important;height:35px!important;flex:0 0 35px!important}
+.header .head>nav.nav-tiles.nav-primary>.nav-tile .nav-tile-icon img,
+.header .head>nav.nav-tiles.nav-primary>.nav-more>summary .nav-tile-icon img{width:32px!important;height:32px!important}
+.header .head>nav.nav-tiles.nav-primary>.nav-tile,
+.header .head>nav.nav-tiles.nav-primary>.nav-more>summary.nav-tile{min-height:58px!important;height:58px!important}
+@media(min-width:761px) and (max-width:980px){
+ .header .head{grid-template-columns:minmax(0,1fr) minmax(100px,.55fr) max-content!important;grid-template-areas:"brand account weather" "nav nav nav"!important}
+ .header .head>nav.nav-tiles.nav-primary{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ .header .head{grid-template-columns:minmax(0,1fr) minmax(72px,.48fr) auto!important;grid-template-areas:"brand account weather" "nav nav nav"!important;gap:7px 8px!important}
+ .header .head>nav.nav-tiles.nav-primary{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .header .head>.account-nav{min-width:0;width:100%}
+ .header .head>.account-nav .account-nav-trigger,.header .head>.account-nav .account-nav-login{width:100%}
+ .header .head>nav.nav-tiles.nav-primary .nav-tile-icon{width:35px!important;height:35px!important;flex:0 0 35px!important}
+ .header .head>nav.nav-tiles.nav-primary .nav-tile-icon img{width:32px!important;height:32px!important}
+}
+@media(max-width:360px){
+ .header .head{grid-template-columns:minmax(0,1fr) 68px auto!important;gap:6px!important}
+ .header .head>.account-nav .nav-tile-label{font-size:.59rem}
+}
