@@ -1,6 +1,11 @@
 import { json } from "../../../_lib/auth.js";
 
-export async function onRequestGet({ env }) {
+const SANDBOX_ORIGIN = "https://sandbox-integration.loshnica.pages.dev";
+
+export async function onRequestGet({ request, env }) {
+  if (new URL(request.url).origin !== SANDBOX_ORIGIN || env.PUBLIC_ORIGIN !== SANDBOX_ORIGIN) {
+    return json({ pending: false, error: "sandbox_only" }, 404);
+  }
   if (!env.DB) return json({ pending: false }, 503);
   try {
     const request = await env.DB.prepare(
