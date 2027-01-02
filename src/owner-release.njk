@@ -1,45 +1,87 @@
 ---
 layout: layout.njk
 title: Выпуск на основной сайт
-description: Защищённая процедура подготовки выпуска изменений Лошницы.
+description: Применение проверенной версии песочницы к основному сайту.
 permalink: /owner/release/index.html
 ---
 <div class="wrap page owner-release-page">
   <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА · ВЫПУСК</p>
   <h1>Применить изменения к основному сайту</h1>
-  <p class="lead">Подготовка выпуска из песочницы в Production. Никакие изменения не публикуются автоматически.</p>
+  <p class="lead">Одно нажатие запускает перенос последней версии песочницы. Остальное система сделает автоматически.</p>
   <div class="submission-notice">
-    <h2>Защита основного сайта</h2>
+    <h2>Как работает перенос</h2>
     <ul>
-      <li>Кнопка доступна только после проверки учётной записи владельца.</li>
-      <li>Для запуска на GitHub потребуется точная фраза подтверждения.</li>
-      <li>Создаётся отдельный запрос на выпуск в main.</li>
-      <li>Сначала должны пройти проверки сборки и безопасности.</li>
-      <li>Последнее действие, слияние в main, выполняете вы отдельно.</li>
-      <li>Тестовые данные Sandbox, D1 и KV не переносятся.</li>
+      <li>Запуск доступен только владельцу после входа через Telegram.</li>
+      <li>Переносится только ветка <code>sandbox/integration</code>.</li>
+      <li>GitHub автоматически проверяет безопасность, тесты и сборку.</li>
+      <li>Если проверки пройдены и песочница не изменилась во время проверки, изменения автоматически объединяются в <code>main</code>.</li>
+      <li>При ошибке, конфликте или изменении исходной версии выпуск останавливается. Основной сайт остаётся без изменений.</li>
+      <li>Базы и пользовательские данные D1/KV не копируются.</li>
     </ul>
   </div>
   <p id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</p>
   <section id="release-controls" hidden>
-    <p class="field-hint">Кнопка запускает защищённую процедуру GitHub Actions. Выберите полную release-ветку <code>release/api-atomic-20270102</code> и введите фразу <code>APPLY LOSHNICA TO PRODUCTION</code>. Workflow повторно выполнит проверки безопасности и сборку, затем создаст только Draft-запрос в main. Автоматического слияния и прямой публикации нет.</p>
-    <a class="btn" href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Применить к основному сайту</a>
-    <p class="field-hint">Перед отдельным Merge проверьте Preview на телефоне и iPad, исторические даты, имена и подписи, а также состав файлов. Production изменится только после вашего ручного подтверждения в GitHub.</p>
+    <button class="btn" type="button" id="release-start">Применить изменения к основному сайту</button>
+    <p id="release-result" class="field-hint" role="status" aria-live="polite"></p>
+    <p id="release-actions-link" class="field-hint" hidden><a href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Посмотреть ход переноса в GitHub Actions</a></p>
   </section>
 </div>
 <script>
 (async () => {
   const state = document.getElementById("release-owner-check");
   const controls = document.getElementById("release-controls");
+  const button = document.getElementById("release-start");
+  const result = document.getElementById("release-result");
+  const actionsLink = document.getElementById("release-actions-link");
+
   try {
     const response = await fetch("/api/admin/jobs", { credentials: "same-origin", cache: "no-store" });
-    if (response.ok) {
-      state.textContent = "Доступ владельца подтверждён.";
-      controls.hidden = false;
-    } else {
-      state.textContent = response.status === 401 ? "Войдите через Telegram под учётной записью владельца." : "Раздел доступен только владельцу сайта.";
+    if (!response.ok) {
+      state.textContent = response.status === 401
+        ? "Войдите через Telegram под учётной записью владельца."
+        : "Раздел доступен только владельцу сайта.";
+      return;
     }
+    state.textContent = "Доступ владельца подтверждён.";
+    controls.hidden = false;
   } catch {
     state.textContent = "Не удалось проверить права доступа. Кнопка скрыта.";
+    return;
   }
+
+  button.addEventListener("click", async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    button.textContent = "Запускаем перенос…";
+    result.textContent = "Отправляем команду. Не закрывайте страницу.";
+    actionsLink.hidden = true;
+
+    try {
+      const response = await fetch("/api/owner/release", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: "{}"
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (response.status === 202 && data.ok) {
+        result.textContent = "Запуск принят. Проверки и перенос выполняются автоматически. Основной сайт обновится после успешного завершения.";
+        actionsLink.hidden = false;
+        button.textContent = "Перенос запущен";
+      } else if (data.error === "release_not_configured") {
+        result.textContent = "Нужна одноразовая настройка защищённого ключа GitHub в Cloudflare. Сам перенос пока не запускался.";
+        button.textContent = "Настройка ещё не завершена";
+      } else {
+        result.textContent = data.message || "Не удалось запустить перенос. Основной сайт не изменён.";
+        button.textContent = "Повторить запуск";
+        button.disabled = false;
+      }
+    } catch {
+      result.textContent = "Нет связи с сервером выпуска. Основной сайт не изменён.";
+      button.textContent = "Повторить запуск";
+      button.disabled = false;
+    }
+  });
 })();
 </script>

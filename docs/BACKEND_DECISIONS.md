@@ -2,12 +2,58 @@
 
 Updated: 30 December 2026. This note supplements docs/TECHNICAL_SPEC.md.
 
+## Migration checkpoint — 2 January 2027
+
+The owner has directed that the permanent Sandbox become the active development source and that Production be brought up to date in small, controlled releases. Development continues on `sandbox/integration`; Production remains on `main`. Do not copy Sandbox D1 records or KV objects into Production.
+
+### Read-only environment snapshot
+
+- Production Pages project: `loshnica`, production branch `main`; canonical URL `https://loshnica.pages.dev`.
+- Permanent Sandbox: `sandbox/integration`; canonical URL `https://sandbox-integration.loshnica.pages.dev`.
+- Production code SHA at the last confirmed release: `438fcd2a3e32e6bf2d9a0dc6ad4a6ce9934aad69`.
+- Promotion candidate: PR #89, `sandbox/integration` → `main`; Draft, 308 commits, 212 changed files. Keep it Draft until each release slice passes review and acceptance. A successful build alone is not visual or functional acceptance.
+- GitHub Actions `Build site` for PR #89 head `b5b3118d59f0413fba7a4151773395e572ed552d`: SUCCESS.
+- Sandbox and Production `GET /api/health` (follow-up check 2 January 2027): both return `status=ok`, `database=connected`, `auth_ready=true`, `uploads_ready=true`, `turnstile_ready=true`, and an empty `missing_configuration` list. These flags confirm environment readiness, but do not replace real Telegram sign-in, Turnstile form submission, or owner/moderator end-to-end acceptance.
+- Production and Sandbox use separate D1 databases and separate private KV namespaces. Never copy test records or photo objects across environments.
+
+### D1 differences found during read-only comparison
+
+Point-in-time row counts:
+- Production: 2 users, 3 auth sessions, 0 submissions, 0 comments, 0 rides, 0 services.
+- Sandbox: 2 users, 3 auth sessions, 9 submissions, 3 comments, 3 rides, 0 services.
+
+Schema inventory:
+- Production has the `d1_migrations` ledger with migrations `0004` through `0017`; `0017_services_directory.sql` is recorded as applied.
+- Sandbox has no `d1_migrations` table in its current database snapshot.
+- Sandbox has two additional tables, `comment_reports` and `comment_moderation_audit`, and additional comment-threading/hiding columns (`parent_id`, `depth`, `hidden_at`, `hidden_by`, `hidden_note`). The current repository migration directory ends at `0017_services_directory.sql`; no corresponding later migration file was found.
+- These differences must be traced to current code references before any schema change. Do not copy the extra tables or columns merely because they exist in Sandbox. Any required schema change must be captured in a numbered, repeatable migration and tested on Sandbox before Production.
+
+### Staged promotion procedure
+
+1. Keep Sandbox as the sole integration target. Merge feature work into Sandbox only after its own review; do not merge unrelated open feature PRs into Production.
+2. Split the promotion candidate into small release slices by responsibility (public visual shell/content, public interactions, authenticated/community functions, owner/moderation functions). Do not promote the entire 212-file PR as one unreviewed unit.
+3. For each slice: inspect the exact diff, confirm it does not depend on Sandbox-only schema or test data, run static checks and Eleventy build, deploy to permanent Sandbox, then perform browser/device and functional acceptance.
+4. Before any Production D1 change: schedule the maintenance window, create a durable external SQL backup, verify its integrity, restore it into a scratch database, and compare the restored schema/counts. The earlier export is not a verified retained backup and does not satisfy this gate.
+5. Before each Production release: verify Production `/api/health`, Telegram OIDC and Turnstile readiness; complete real sign-in and the relevant owner/user scenarios on Sandbox first. Never expose or copy secret values.
+6. Promote only the accepted code slice to `main`. Apply only the numbered schema migrations required by that slice, after backup/restore acceptance. Do not copy Sandbox D1 rows or KV files.
+7. After deployment, re-check Production health, key public routes, authentication, submissions/moderation as applicable, and preserve a rollback reference to the previous successful Pages deployment.
+
+### Current release blockers
+
+- Production `/api/health` readiness is not yet verified.
+- Real owner Telegram sign-in and end-to-end Turnstile/submission/moderation acceptance remain outstanding.
+- A durable retained Production D1 backup and restore-to-scratch rehearsal are not verified.
+- The Sandbox-only schema differences need code-reference analysis and a migration decision.
+- Final iPad/iPhone visual acceptance remains outstanding.
+
+No Production deployment, D1 write, KV copy, user-data copy, or secret change was performed during this checkpoint. No Telegram publication was sent.
+
 ## Current operational status — 30 December 2026
 
 This dated status supersedes earlier deployment snapshots and future-stage notes below. Historical decisions remain useful, but do not use their old deployment status as the current state.
 
 ### Production and Sandbox
-- Production is deployed from `main` at commit `9e0cc662040891b6c0a66987420e82d519dec044`; PR #82 completed the integrated site promotion. PR #83 supplied the first visual foundation. PR #84 was closed without merging. PR #51's design-monitoring documentation was merged.
+- Production is deployed from `main` at commit `438fcd2a3e32e6bf2d9a0dc6ad4a6ce9934aad69` (verified 30 December 2026); PR #82 completed the integrated site promotion. PR #83 supplied the first visual foundation. PR #84 was closed without merging. PR #51's design-monitoring documentation was merged.
 - The permanent Sandbox is branch `sandbox/integration`. It may contain unpromoted follow-up fixes and documentation; continue all new development only on this branch and keep it aligned with `main` before each promotion. Cloudflare Pages Preview is restricted to this single branch; do not create feature-branch or temporary Preview deployments.
 - Production and Sandbox retain separate D1 databases and private KV upload namespaces. Never copy Preview test records into Production.
 - Production Pages environment has the required Telegram, Turnstile and owner-identity configuration keys. Secret values must never be copied into Git, chat, logs or Baserow. Configuration presence is not proof of a successful owner login; complete a real Telegram OIDC sign-in before claiming the owner panel is verified.
@@ -120,7 +166,7 @@ Official docs:
 - The moderation queue is at /moderation/; admin API requires ADMIN_TELEGRAM_SUBJECT, which must be set after the owner completes Telegram login.
 - Public approved materials are served through /community/ and the /api/community endpoint; private photos are served only after publication.
 - Production and Sandbox already contain user/application records; do not treat either database as empty. No user material is published automatically.
-- Comments and rides remain future stages.
+- Reader comments with pre-moderation and the «Попутчики» service (requests, private conversations and agreement flow) are implemented in the current code and present on the Production branch. The full two-account acceptance scenario in `docs/RIDES_ACCEPTANCE_TEST.md` and final iPad/iPhone visual checks remain open; do not describe these features as future-stage work.
 
 The /submit/ form is wired to authentication, Turnstile and multipart photo submission. Cloudflare API responses redact secret values, so current TELEGRAM_CLIENT_SECRET and TURNSTILE_SECRET_KEY presence/correctness cannot be inferred from configuration output. Verify auth_ready and turnstile_ready via /api/health separately on Sandbox and Production; complete real E2E tests on Sandbox first. The moderation queue requires ADMIN_TELEGRAM_SUBJECT to be set only after the owner completes Telegram login and confirms their identity. JPEG, PNG and WebP files are validated and stripped of metadata server-side; HEIC is converted to JPEG in the browser when supported.
 
