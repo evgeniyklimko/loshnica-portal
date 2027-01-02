@@ -1,16 +1,13 @@
 
 
 /* Header account menu: visible identity for signed-in residents. */
-.account-nav{position:relative;z-index:220;flex:0 0 auto;min-width:0}
-.account-nav-trigger,.account-nav-login{list-style:none}
-.account-nav-trigger::-webkit-details-marker{display:none}
-.account-nav-trigger,.account-nav-login{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
-  max-width:190px;padding:5px 12px;border:1px solid #DCE5EF;border-radius:999px;
-  background:#fff;color:#1E293B;font:inherit;font-size:.84rem;font-weight:800;
-  text-decoration:none;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.045);
-}
-.account-nav-trigger:hover,.account-nav-login:hover{border-color:#A9C0DE;background:#F7FAFF;color:#1D4ED8}
+.account-nav{position:relative;z-index:220;display:flex;flex:1 1 0;min-width:0;justify-content:center}
+.account-nav-details{position:relative;display:flex;flex:1 1 0;min-width:0;justify-content:center}
+.account-nav-trigger,.account-nav-login{display:flex;flex:1 1 0;min-width:0;min-height:58px;height:auto;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border:0;border-radius:12px;background:transparent;color:#1E293B;font:inherit;font-size:.84rem;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:none;list-style:none;transition:background .16s ease,color .16s ease}
+.account-nav-icon{position:relative}
+.account-nav-icon .account-nav-avatar{width:26px;height:26px;flex-basis:26px;border:1px solid #DCE5EF}
+.account-nav-trigger .nav-tile-label,.account-nav-login .nav-tile-label{display:block;max-width:100%;overflow:hidden;color:inherit;font-size:clamp(.62rem,1.05vw,.76rem);font-weight:750;line-height:1.05;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.account-nav-trigger:hover,.account-nav-login:hover{background:#FFFFFF;color:#1D4ED8}
 .account-nav-avatar{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;overflow:hidden;border-radius:50%;background:#E7F0E7;color:#315D4A;font-size:.82rem;font-weight:900}
 .account-nav-avatar img{width:100%;height:100%;object-fit:cover}
 .account-nav-name{overflow:hidden;max-width:112px;text-overflow:ellipsis;white-space:nowrap}
@@ -39,18 +36,7 @@
 .account-nav-links .account-nav-logout{margin-top:5px;border-top:1px solid #E8EDF3;border-radius:0 0 10px 10px;padding-top:12px;color:#B42318}
 .account-nav-links .account-nav-logout:hover{background:#FFF3F1;color:#B42318}
 .account-nav-login:focus-visible,.account-nav-trigger:focus-visible,.account-nav-links a:focus-visible,.account-nav-links button:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
-@media(max-width:760px){
-  .header .head{grid-template-columns:minmax(0,1fr) max-content max-content!important;grid-template-areas:"brand weather account" "nav nav nav"!important;column-gap:8px!important}
-  .header .head>.account-nav{grid-area:account;justify-self:end}
-  .account-nav-trigger,.account-nav-login{min-height:40px;gap:6px;padding:4px 8px;font-size:.75rem}
-  .account-nav-avatar{width:29px;height:29px;flex-basis:29px}
-  .account-nav-name{max-width:72px}
-  .account-nav-chevron{display:none}
-}
-@media(min-width:761px) and (max-width:980px){
-  .header .head{grid-template-columns:minmax(0,1fr) max-content max-content!important;grid-template-areas:"brand weather account" "nav nav nav"!important}
-  .header .head>.account-nav{grid-area:account;justify-self:end}
-}
+@media(max-width:760px){.account-nav-trigger,.account-nav-login{min-height:58px;padding:5px 2px}.account-nav-icon .account-nav-avatar{width:25px;height:25px;flex-basis:25px}}
 html[data-theme="dark"] .account-nav-trigger,html[data-theme="dark"] .account-nav-login,html[data-theme="dark"] .account-nav-panel{background:#172438;color:#E7EDF6;border-color:#34445B}
 html[data-theme="dark"] .account-nav-identity{background:#21344D}
 html[data-theme="dark"] .account-nav-identity-copy small,html[data-theme="dark"] .account-nav-chevron{color:#A9B7CA}
@@ -69,3 +55,6 @@ html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
 
 /* Prevent the primary navigation "More" tile from showing through the open account panel. */
 .header.account-panel-open .nav-more>summary{visibility:hidden}
+
+.header .head nav.nav-primary>.account-nav{align-self:stretch}
+.header .head nav.nav-primary .account-nav-trigger:focus-visible,.header .head nav.nav-primary .account-nav-login:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
