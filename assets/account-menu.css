@@ -176,3 +176,14 @@ html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
   max-height:32px!important;
   flex:0 0 32px!important;
 }
+
+
+/* Account controls use the exact same fill as the masthead surface. */
+.header .head .account-nav-trigger,
+.header .head .account-nav-login,
+.header .head .account-nav-trigger:hover,
+.header .head .account-nav-login:hover{
+  background-color:#FFFFFF!important;
+  border-color:#FFFFFF!important;
+  box-shadow:none!important;
+}
