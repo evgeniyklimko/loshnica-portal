@@ -59,7 +59,7 @@ html[data-theme="dark"] .account-nav-links a:hover,html[data-theme="dark"] .acco
 html[data-theme="dark"] .account-nav-links .account-nav-logout{border-color:#34445B;color:#FFB4A9}
 
 /* Keep the account panel clear of the header trigger while it is open. */
-.account-nav-details[open]>.account-nav-trigger{visibility:hidden}
+.account-nav-details[open]{position:relative;z-index:30}.account-nav-details[open]>.account-nav-trigger{visibility:hidden}.account-nav-panel{z-index:31}
 .account-nav-identity-link{display:flex;color:inherit;text-decoration:none;cursor:pointer;transition:background .15s ease,outline-color .15s ease}
 .account-nav-identity-link:hover{background:#EAF2E9}
 .account-nav-identity-link:focus-visible{outline:3px solid rgba(37,99,235,.3);outline-offset:2px}
