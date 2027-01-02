@@ -53,6 +53,7 @@ assert.match(layout, /href="\/services\/">Услуги мастеров/);
 
 assert.ok(page.includes('categoryCount.textContent=cards.length+" направлений"'), "The service category count must stay in sync with the available categories.");
 assert.ok(directoryPage.includes("item.data.phone or item.data.phones"), "The directory must render both single and multiple phone contacts.");
+assert.ok(directoryPage.includes("item.data.address or item.data.phone or item.data.phones or item.data.website"), "The directory details wrapper must render entries that only have a phone array.");
 assert.ok(directoryPage.includes('role="group" aria-label="Телефоны"'), "Multiple phone numbers must be grouped accessibly.");
 assert.ok(directoryPage.includes('query.replace(/\\D/g, "")') && directoryPage.includes('cardDigits.includes(queryDigits)'), "The directory search must find phone numbers regardless of spaces and punctuation.");
 for (const phone of ["+375 17 772-53-13", "+375 17 772-57-39", "+375 17 772-52-16", "+375 17 772-52-35"]) {
