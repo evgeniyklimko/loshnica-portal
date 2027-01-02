@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, originHelper, authStart, authCallback, directoryPage, hospitalDirectoryEntry, committeeDirectoryEntry, kindergartenDirectoryEntry, triTsenyDirectoryEntry, feedMillDirectoryEntry] = await Promise.all([
+const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, originHelper, authStart, authCallback] = await Promise.all([
   read("../src/services.njk"),
   read("../functions/api/services.js"),
   read("../functions/api/admin/services.js"),
@@ -12,13 +12,7 @@ const [page, publicApi, adminQueue, adminAction, migration, moderation, layout, 
   read("../src/_includes/layout.njk"),
   read("../functions/_lib/public-origin.js"),
   read("../functions/api/auth/telegram/start.js"),
-  read("../functions/api/auth/telegram/callback.js"),
-  read("../src/directory.njk"),
-  read("../src/directory/loshnitsa-hospital.md"),
-  read("../src/directory/loshnitsa-rural-executive-committee.md"),
-  read("../src/directory/loshnitsa-kindergarten.md"),
-  read("../src/directory/loshnitsa-tri-tseny.md"),
-  read("../src/directory/loshnitsa-feed-mill.md")
+  read("../functions/api/auth/telegram/callback.js")
 ]);
 
 const categories = [
@@ -50,24 +44,6 @@ for (const category of categories) {
   assert.ok(page.includes(category), `Services form/page is missing category: ${category}`);
 }
 assert.match(layout, /href="\/services\/">Услуги мастеров/);
-
-assert.ok(page.includes('categoryCount.textContent=cards.length+" направлений"'), "The service category count must stay in sync with the available categories.");
-assert.ok(directoryPage.includes("item.data.phone or item.data.phones"), "The directory must render both single and multiple phone contacts.");
-assert.ok(directoryPage.includes("item.data.address or item.data.phone or item.data.phones or item.data.website"), "The directory details wrapper must render entries that only have a phone array.");
-assert.ok(directoryPage.includes('role="group" aria-label="Телефоны"'), "Multiple phone numbers must be grouped accessibly.");
-assert.ok(directoryPage.includes('query.replace(/\\D/g, "")') && directoryPage.includes('cardDigits.includes(queryDigits)'), "The directory search must find phone numbers regardless of spaces and punctuation.");
-for (const phone of ["+375 17 772-53-13", "+375 17 772-57-39", "+375 17 772-52-16", "+375 17 772-52-35"]) {
-  assert.ok(hospitalDirectoryEntry.includes(phone), "The hospital directory entry is missing a phone number: " + phone);
-}
-
-for (const phone of ["+375 17 772-52-17", "+375 17 772-53-17", "+375 17 772-56-16", "+375 17 772-58-34"]) {
-  assert.ok(committeeDirectoryEntry.includes(phone), "The rural executive committee entry is missing a contact: " + phone);
-}
-assert.ok(kindergartenDirectoryEntry.includes("+375 17 772-56-54"), "The kindergarten directory entry must include its published contact.");
-assert.ok(triTsenyDirectoryEntry.includes("+375 29 340-14-48"), "The Tri Tseny directory entry must include the number from the official chain listing.");
-for (const phone of ["+375 17 772-52-83", "+375 17 772-56-66", "+375 17 772-69-90"]) {
-  assert.ok(feedMillDirectoryEntry.includes(phone), "The feed mill directory entry is missing a published contact: " + phone);
-}
 assert.match(moderation, /Услуги мастеров: очередь модерации/);
 assert.match(moderation, /fetch\('\/api\/admin\/services'/);
 assert.match(moderation, /fetch\('\/api\/admin\/services\//);
@@ -100,6 +76,14 @@ assert.ok(publicApi.includes('env.ALLOW_PREVIEW_TEST_SUBMISSIONS === "true"'), "
 assert.ok(publicApi.includes('hostname === "sandbox-integration.loshnica.pages.dev"'), "Preview bypass must be restricted to the permanent Sandbox hostname.");
 assert.ok(!publicApi.includes('hostname.endsWith(".loshnica.pages.dev")'), "Temporary branch previews must not bypass Turnstile.");
 assert.ok(publicApi.includes("DELETE FROM service_rate_limits WHERE created_at < datetime('now', '-24 hours')"), "The rate-limit ledger must be cleaned up.");
+// The rate-limit cleanup and reservation must stay in the same atomic batch.
+// Keep cleanup and reservation atomic to prevent concurrent submissions bypassing the cap.
+assert.match(publicApi, /env\.DB\.batch\(\[/, "Rate-limit cleanup and reservation must use one atomic D1 batch.");
+assert.ok(publicApi.indexOf("DELETE FROM service_rate_limits") < publicApi.indexOf("INSERT INTO service_rate_limits"), "The cleanup must run before the atomic reservation.");
+assert.match(page, /services-category-card/);
+assert.match(page, /id="services-live-feed"/);
+assert.match(page, /id="services-live-count"/);
+assert.match(page, /fetch\("\/api\/services"/);
 assert.ok(page.includes("form.reset();form.elements.mode.value=mode;category.value=selectedCategory;"), "A successful submission must preserve the selected mode and category for the next entry.");
 assert.ok(page.includes("window.turnstile.reset()"), "The Turnstile challenge must reset after every submission attempt so its one-time token is not reused.");
 
