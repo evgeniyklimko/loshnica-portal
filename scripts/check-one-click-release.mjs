@@ -10,6 +10,7 @@ includes(workflow, "id-token: write");
 includes(workflow, "GH_TOKEN: ${{ github.token }}");
 includes(workflow, "/api/owner/release/pending");
 includes(workflow, "scripts/owner-release-callback.mjs");
+includes(workflow, "node scripts/check-production-build.mjs");
 includes(workflow, "build-info.json?expected=$production_sha");
 assert.doesNotMatch(workflow, /GITHUB_RELEASE_TOKEN|workflow_dispatch:/);
 includes(endpoint, "getSessionUser(request, env)");
