@@ -37,7 +37,7 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v72"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v73"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide four primary navigation tiles alongside the account masthead tile");
 assert.ok(css.includes('grid-template-areas:"brand nav weather"') && css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('width:32px!important;height:32px!important'), "Account masthead placement and 1.5x navigation icons must be responsive");
 assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
@@ -46,7 +46,7 @@ assert.ok(css.includes("padding:4px 2px!important") && css.includes("gap:3px!imp
 
 
 assert.ok(css.includes('max-height:min(420px,calc(100dvh - 150px))!important') && css.includes('overflow-y:auto!important'), "Mobile More menu must remain scrollable on short screens");
-assert.ok(css.includes('.nav-more>.nav-more-trigger.nav-tile:focus-visible') && css.includes('.nav-more-menu a{min-height:44px}'), "Mobile More menu must provide visible keyboard focus and 44px touch targets");
+assert.ok(css.includes('.nav-more>summary.nav-tile:focus-visible') && css.includes('.nav-more-menu a{min-height:44px}'), "Mobile More menu must provide visible keyboard focus and 44px touch targets");
 assert.ok(layout.includes('site.css?v=20270102-31') && sw.includes('site.css?v=20270102-31'), "Layout and Service Worker must use the same mobile header stylesheet version");
 assert.ok(jobs.includes('id="resident-jobs-status"') && jobs.includes('aria-atomic="true"'), "Vacancy feed must expose a concise accessible status");
 assert.ok(jobs.includes('id="resident-jobs-feed" aria-busy="true"') && !jobs.includes('id="resident-jobs-feed" aria-live="polite"'), "Vacancy cards must not be announced as one large live region");
@@ -70,12 +70,12 @@ assert.ok(accountMenu.includes('url.pathname.startsWith("/i/userpic/")'), "Accou
 assert.ok(accountMenuCss.includes(".account-nav-panel") && accountMenuCss.includes(".account-nav-trigger,.account-nav-login{display:flex") && accountMenuCss.includes("@media(max-width:760px)") && accountMenuCss.includes("@media(max-width:760px)"), "Account must be separated from five primary destinations with a responsive utility control");
 assert.ok(accountMenuCss.includes('.account-nav-details[open]{position:relative;z-index:30}') && accountMenuCss.includes('.account-nav-panel{z-index:31}') && accountMenuCss.includes('.account-nav-details[open]>.account-nav-trigger{visibility:hidden}'), "Open account panel must stack above the More navigation tile and hide the account trigger");
 assert.ok(accountMenu.includes('identity.href = "/account/"') && accountMenu.includes('"Личный кабинет"'), "Personal cabinet must be reachable from the user identity block");
-assert.ok(accountMenu.includes('details.addEventListener("toggle"') && accountMenu.includes('panel.showPopover()') && accountMenu.includes('setTimeout(closePanel, 3000)') && accountMenuCss.includes('.header.account-panel-open .nav-more>.nav-more-trigger{visibility:hidden}'), "Account panel must use the top layer and close after three seconds idle");
+assert.ok(accountMenu.includes('details.addEventListener("toggle"') && accountMenu.includes('panel.showPopover()') && accountMenu.includes('setTimeout(closePanel, 3000)') && accountMenuCss.includes('.header.account-panel-open .nav-more>summary{visibility:hidden}'), "Account panel must use the top layer and close after three seconds idle");
 const moreMenuStart = layout.indexOf('<div id="nav-more-menu"');
 const moreMenuEnd = moreMenuStart >= 0 ? layout.indexOf("</div>", moreMenuStart) : -1;
 const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuStart, moreMenuEnd + 6) : "";
 assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
-assert.ok(layout.includes('<div class="nav-more">') && layout.includes('<button class="nav-tile nav-more-trigger"') && layout.includes('more.toggleAttribute("open",!isOpen)') && layout.includes('aria-expanded'), "More navigation must use an explicit accessible button toggle");
+assert.ok(layout.includes('<details class="nav-more">') && layout.includes('<summary class="nav-tile"'), "More navigation must use an explicit accessible button toggle");
 assert.ok(css.includes("body.homepage .header .head>nav.nav-primary>.nav-tile[aria-current=\"page\"]") && css.includes("background:#EFF6FF!important"), "Active Home tile must use the same fill as other active navigation tiles");
 assert.ok(layout.includes('account-menu.css?v=20270102-11') && layout.includes('account-menu.js?v=20270102-10'), "Account menu assets must be versioned after the UX update");
 
