@@ -34,7 +34,7 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v37"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v38"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide five touch-friendly primary destinations");
 assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
 assert.ok(layout.includes('Объявле<wbr>ния') && css.includes('.nav-tile[href="/announcements/"] .nav-tile-label') && css.includes('text-overflow:clip!important'), "Narrow-phone announcements label must wrap instead of truncating");
@@ -42,7 +42,7 @@ assert.ok(layout.includes('Объявле<wbr>ния') && css.includes('.nav-til
 
 assert.ok(css.includes('max-height:min(420px,calc(100dvh - 150px))!important') && css.includes('overflow-y:auto!important'), "Mobile More menu must remain scrollable on short screens");
 assert.ok(css.includes('.nav-more>summary.nav-tile:focus-visible') && css.includes('.nav-more-menu a{min-height:44px}'), "Mobile More menu must provide visible keyboard focus and 44px touch targets");
-assert.ok(layout.includes('site.css?v=20270102-3') && sw.includes('site.css?v=20270102-3'), "Layout and Service Worker must use the same mobile header stylesheet version");
+assert.ok(layout.includes('site.css?v=20270102-4') && sw.includes('site.css?v=20270102-4'), "Layout and Service Worker must use the same mobile header stylesheet version");
 assert.ok(jobs.includes('id="resident-jobs-status"') && jobs.includes('aria-atomic="true"'), "Vacancy feed must expose a concise accessible status");
 assert.ok(jobs.includes('id="resident-jobs-feed" aria-busy="true"') && !jobs.includes('id="resident-jobs-feed" aria-live="polite"'), "Vacancy cards must not be announced as one large live region");
 assert.ok(jobs.includes('feed.replaceChildren(make("p", "empty", emptyText))') && jobs.includes('feed.setAttribute("aria-busy", "false")'), "Vacancy feed must clear loading state for empty results");
