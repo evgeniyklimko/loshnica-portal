@@ -70,6 +70,8 @@ includes(page, "ownerData.user?.site_admin !== true");
 includes(layout, 'if(ownerSaveLink && location.origin==="https://sandbox-integration.loshnica.pages.dev")');
 
 includes(workflow, 'cron: "*/5 * * * *"');
+includes(workflow, "run: npm install");
+assert.doesNotMatch(workflow, /run: npm ci/, "The Save workflow must not use npm ci without a committed lockfile.");
 includes(workflow, "id-token: write");
 includes(workflow, "GH_TOKEN: ${{ github.token }}");
 includes(workflow, "scripts/owner-release-callback.mjs");
