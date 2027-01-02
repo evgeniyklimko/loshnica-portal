@@ -56,3 +56,217 @@
   .account-page .account-page-hero-tags span{padding:6px 9px;font-size:.7rem}
 }
 @media(max-width:380px){.account-page .account-page-hero-art{display:none}}
+
+
+/* Account surfaces inherit the shared accessible palette. */
+.account-profile-panel{background:var(--bg-card);border-color:var(--border-color)}
+.account-profile-heading{border-bottom-color:var(--border-color)}
+.account-profile-mark,.account-link-icon{background:#EFF6FF;color:var(--color-primary)}
+.account-profile-heading p,.account-profile-stats span,.account-profile-stats small,.account-profile-links small,.account-link-arrow{color:var(--text-muted)}
+.account-profile-identity .profile-avatar-fallback{background:#F1F5F9;color:var(--color-primary)}
+.account-member-badge{background:#EFF6FF;color:var(--color-primary)}
+.account-profile-stats>div{background:var(--bg-main);border-color:var(--border-color)}
+.account-profile-stats strong{color:var(--color-primary)}
+.account-member-progress{background:var(--bg-main);color:var(--text-main)}
+.account-profile-links>a{background:var(--bg-card);border-color:var(--border-color);color:var(--text-main)}
+.account-profile-links>a:hover{background:#F1F5F9;border-color:var(--color-primary)}
+.account-page .account-page-hero{background:var(--color-primary);border-color:var(--color-primary)}
+.account-page .account-page-hero h1,.account-page .account-page-hero .lead,.account-page .account-page-hero-tags span{color:#fff}
+.account-page .account-page-hero-tags span{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)}
+.account-page .account-page-hero-art{background:#EFF6FF;box-shadow:none}
+.account-page .account-page-hero-art span{color:var(--color-primary)}
+.account-page .account-page-hero-art i,.account-page .account-page-hero-art b{border-color:rgba(29,78,216,.35)}
+
+
+/* Personal cabinet refinement: blue editorial palette, clear hierarchy and touch-friendly controls. */
+.account-page .account-page-hero{
+  min-height:210px;
+  padding:clamp(24px,4vw,40px);
+  border:1px solid #DBEAFE;
+  background:
+    radial-gradient(circle at 88% 18%,rgba(191,219,254,.78),transparent 28%),
+    linear-gradient(118deg,#FFFFFF 0%,#F8FBFF 55%,#EAF2FF 100%);
+  box-shadow:0 12px 30px rgba(30,64,175,.07),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.account-page .account-page-hero h1{color:#172554}
+.account-page .account-page-hero .lead{color:#475569}
+.account-page .account-page-hero .eyebrow{color:#1D4ED8}
+.account-page .account-page-hero-tags span{
+  border-color:#DBEAFE;
+  background:rgba(255,255,255,.82);
+  color:#1E40AF;
+}
+.account-page .account-page-hero-art{
+  flex-basis:142px;width:142px;height:142px;
+  border:1px solid #DBEAFE;border-radius:38px;
+  background:linear-gradient(145deg,#EFF6FF,#DBEAFE);
+  box-shadow:0 12px 24px rgba(37,99,235,.10);
+}
+.account-page .account-page-hero-art span{color:#1D4ED8}
+.account-page .account-page-hero-art i,
+.account-page .account-page-hero-art b{border-color:rgba(37,99,235,.28)}
+.account-page .account-profile-panel{
+  padding:clamp(20px,3vw,30px);
+  border:1px solid #E2E8F0;
+  border-radius:24px;
+  box-shadow:0 10px 28px rgba(15,23,42,.055);
+}
+.account-page .account-profile-heading{gap:13px;padding-bottom:18px}
+.account-page .account-profile-mark{
+  width:48px;height:48px;flex-basis:48px;
+  border:1px solid #DBEAFE;border-radius:15px;
+  background:#EFF6FF;color:#1D4ED8;
+}
+.account-page .account-profile-heading strong{color:#1E3A8A}
+.account-page .account-profile-identity .account-identity-text p{color:#1E293B}
+.account-page .account-profile-identity #account-name{font-weight:850;letter-spacing:-.025em}
+.account-page .account-member-badge{
+  border:1px solid #DBEAFE;background:#EFF6FF;color:#1D4ED8;
+}
+.account-page .account-profile-stats{gap:14px}
+.account-page .account-profile-stats>div{
+  min-height:112px;
+  border:1px solid #E2E8F0;border-radius:18px;
+  background:linear-gradient(145deg,#FFFFFF,#F8FBFF);
+}
+.account-page .account-profile-stats strong{color:#1E40AF}
+.account-page .account-member-progress{
+  padding:13px 16px;border:1px solid #DBEAFE;
+  background:#F8FBFF;color:#475569;line-height:1.5;
+}
+.account-page .account-profile-links>a{
+  min-height:68px;
+  grid-template-columns:44px minmax(0,1fr) 20px;
+  border-color:#E2E8F0;border-radius:17px;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.account-page .account-profile-links>a b{color:#1E3A8A}
+.account-page .account-link-icon{
+  border:1px solid #DBEAFE;background:#EFF6FF;color:#1D4ED8;
+}
+.account-page .account-link-arrow{color:#2563EB}
+.account-page .account-session-actions{padding-top:4px}
+.account-page .account-filters{
+  display:flex;flex-wrap:wrap;gap:8px;
+  margin:0 0 18px;
+}
+.account-page .account-filters .btn{
+  min-height:42px;padding:10px 16px;
+  border-radius:13px;
+}
+.account-page .account-filters .btn[aria-pressed="true"]{
+  border-color:#1D4ED8;background:#1D4ED8;color:#FFFFFF;
+  box-shadow:0 5px 13px rgba(29,78,216,.16);
+}
+.account-page .account-filters .account-refresh{margin-left:auto}
+.account-page .account-materials{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+}
+.account-page .account-material-card{
+  min-width:0;padding:20px;
+  border:1px solid #E2E8F0;border-radius:19px;
+  background:linear-gradient(155deg,#FFFFFF,#FBFDFF);
+  box-shadow:0 7px 20px rgba(15,23,42,.045);
+}
+.account-page .account-material-card h3{
+  margin:0 0 8px;color:#1E3A8A;
+  font-size:1.08rem;line-height:1.35;overflow-wrap:anywhere;
+}
+.account-page .account-material-category{
+  display:inline-flex;align-items:center;
+  margin:0 0 10px;padding:5px 10px;
+  border:1px solid #DBEAFE;border-radius:99px;
+  background:#EFF6FF;color:#1D4ED8;
+  font-size:.76rem;font-weight:800;
+}
+.account-page .account-material-status{
+  margin:0 0 6px;color:#1E40AF;font-weight:800;
+}
+.account-page .account-material-date{margin:0 0 8px;color:#64748B;font-size:.84rem}
+.account-page .account-material-card .field-hint{line-height:1.5}
+.account-page .account-material-card .photo-preview,
+.account-page .account-material-card .account-photo-gallery{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;
+  margin:14px 0;
+}
+.account-page .account-material-card .account-photo-gallery figure{
+  min-width:0;margin:0;padding:7px;
+  border:1px solid #E2E8F0;border-radius:13px;background:#F8FAFC;
+}
+.account-page .account-material-card .account-photo-gallery img{
+  display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;
+}
+.account-page .account-material-card .account-photo-gallery .btn{
+  width:100%;margin-top:7px;padding:8px 9px;font-size:.76rem;
+}
+.account-page .account-photo-tools,
+.account-page .account-edit-form{
+  display:grid;gap:12px;margin-top:14px;padding:15px;
+  border:1px solid #DBEAFE;border-radius:15px;background:#F8FBFF;
+}
+.account-page .account-material-card .field-label{
+  display:grid;gap:7px;color:#334155;font-weight:750;
+}
+.account-page .account-material-card input:not([type="file"]),
+.account-page .account-material-card select,
+.account-page .account-material-card textarea,
+.account-page .account-photo-tools input[type="file"]{
+  width:100%;min-height:44px;padding:10px 12px;
+  border:1px solid #CBD5E1;border-radius:11px;
+  background:#FFFFFF;color:#1E293B;font:inherit;
+}
+.account-page .account-material-card textarea{min-height:132px;resize:vertical}
+.account-page .account-material-card input:focus-visible,
+.account-page .account-material-card select:focus-visible,
+.account-page .account-material-card textarea:focus-visible{
+  outline:3px solid rgba(37,99,235,.24);outline-offset:2px;border-color:#2563EB;
+}
+.account-page .account-material-card .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.account-page .account-material-card .btn,
+.account-page .account-session-actions .btn,
+.account-page #account-state .btn{
+  min-height:44px;padding:11px 16px;border-radius:13px;
+}
+.account-page .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.account-page :is(a,button,input,select,textarea):focus-visible{
+  outline:3px solid rgba(37,99,235,.30);outline-offset:3px;
+}
+.account-page .section-title{gap:14px}
+.account-page #materials-count{white-space:nowrap;color:#64748B}
+.account-page #materials-state{line-height:1.6}
+@media(hover:hover) and (pointer:fine){
+  .account-page .account-profile-links>a:hover{
+    transform:translateY(-1px);border-color:#BFDBFE;
+    background:#F8FBFF;box-shadow:0 8px 18px rgba(30,64,175,.07);
+  }
+  .account-page .account-material-card:hover{border-color:#BFDBFE}
+}
+@media(max-width:760px){
+  .account-page .account-materials{grid-template-columns:1fr;gap:13px}
+  .account-page .account-material-card{padding:17px}
+}
+@media(max-width:560px){
+  .account-page .account-page-hero{gap:12px;padding:22px 19px}
+  .account-page .account-page-hero-copy{min-width:0}
+  .account-page .account-page-hero-art{flex-basis:88px;width:88px;height:88px;border-radius:25px}
+  .account-page .account-page-hero-art span{font-size:44px}
+  .account-page .account-page-hero-art i{inset:10px}
+  .account-page .account-page-hero-art b{inset:19px}
+  .account-page .account-profile-panel{padding:17px;border-radius:20px}
+  .account-page .account-profile-stats{gap:9px}
+  .account-page .account-profile-stats>div{min-height:100px;padding:10px}
+  .account-page .account-profile-stats strong{font-size:1.35rem}
+  .account-page .account-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .account-page .account-filters .btn{padding:9px 8px;font-size:.82rem}
+  .account-page .account-filters .account-refresh{grid-column:1/-1;margin-left:0}
+  .account-page .account-material-card .actions .btn{flex:1 1 100%}
+}
+@media(max-width:380px){
+  .account-page .account-page-hero-art{display:none}
+  .account-page .account-profile-stats{grid-template-columns:1fr 1fr}
+  .account-page .account-profile-links>a{grid-template-columns:40px minmax(0,1fr) 16px;gap:9px;padding:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .account-page .account-profile-links>a{transition:none}
+  .account-page .account-profile-links>a:hover{transform:none}
+}
