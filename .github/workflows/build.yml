@@ -26,6 +26,10 @@ jobs:
         run: node scripts/check-owner-panel.mjs
       - name: Check exact job expiry
         run: node scripts/check-job-expiry.mjs
+      - name: Check atomic rate-limit batches
+        run: node scripts/check-rate-limit-batches.mjs
+      - name: Check atomic moderation transitions
+        run: node scripts/check-atomic-moderation-transitions.mjs
       - name: Check services directory security and wiring
         run: node scripts/check-services-directory.mjs
       - name: Check history image mapping
@@ -34,5 +38,9 @@ jobs:
         run: node scripts/check-section-hero-illustrations.mjs
       - name: Check dashboard, search and weather
         run: node scripts/check-portal-dashboard-search.mjs
+      - name: Check community moderation keyboard flow
+        run: node scripts/check-moderator-focus.mjs
+      - name: Check community page transfer
+        run: node scripts/check-community-page-transfer.mjs
       - name: Build Eleventy site
         run: npm run build
