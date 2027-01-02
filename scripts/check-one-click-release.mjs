@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [endpoint, pending, status, complete, oidc, callback, page, layout, workflow, migration, buildInfo, packageJson] = await Promise.all([
+const [endpoint, pending, status, complete, oidc, callback, page, layout, workflow, migration, activeIndexMigration, buildInfo, packageJson] = await Promise.all([
   read("../functions/api/owner/release.js"),
   read("../functions/api/owner/release/pending.js"),
   read("../functions/api/owner/release/status.js"),
@@ -13,6 +13,7 @@ const [endpoint, pending, status, complete, oidc, callback, page, layout, workfl
   read("../src/_includes/layout.njk"),
   read("../.github/workflows/promote-production.yml"),
   read("../migrations/0018_owner_release_requests.sql"),
+  read("../migrations/0019_owner_release_single_active.sql"),
   read("./write-build-info.mjs"),
   read("../package.json")
 ]);
@@ -32,8 +33,10 @@ includes(endpoint, "workflow_stale");
 includes(endpoint, "datetime(");
 assert.doesNotMatch(endpoint, /GITHUB_RELEASE_TOKEN|Authorization.*Bearer/i, "The website must not store or use a GitHub PAT.");
 
+includes(pending, "const pendingRequest = await env.DB.prepare(");
 includes(pending, "SELECT id, source_sha, created_at");
 includes(pending, "WHERE status = 'queued'");
+assert.doesNotMatch(pending, /const request\s*=/, "The queue endpoint must not redeclare the request parameter.");
 assert.doesNotMatch(pending, /display_name|telegram_sub|email|phone/i, "The public poll endpoint must expose no user identity.");
 
 includes(status, "getSessionUser(request, env)");
@@ -74,5 +77,8 @@ includes(buildInfo, "CF_PAGES_COMMIT_SHA");
 includes(packageJson, "node scripts/write-build-info.mjs");
 assert.doesNotMatch(workflow, /GITHUB_RELEASE_TOKEN|workflow_dispatch:/, "The scheduled workflow must not depend on a stored PAT or a button-to-GitHub dispatch.");
 includes(migration, "CREATE TABLE IF NOT EXISTS owner_release_requests");
+includes(activeIndexMigration, "CREATE UNIQUE INDEX");
+includes(activeIndexMigration, "ON owner_release_requests ((1))");
+includes(activeIndexMigration, "WHERE status IN ('queued', 'running')");
 
-console.log("Owner Save checks passed: Sandbox-only owner request, public minimal poll, GitHub OIDC callback, scheduled Actions runner, exact SHA checks, and no manually configured PAT.");
+console.log("Owner Save checks passed: Sandbox-only owner request, race-safe queue, public minimal poll, GitHub OIDC callback, scheduled Actions runner, exact SHA checks, and no manually configured PAT.");
