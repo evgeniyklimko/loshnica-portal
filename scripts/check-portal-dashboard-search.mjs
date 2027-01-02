@@ -81,7 +81,7 @@ assert.ok(layout.includes('account-menu.css?v=20270102-11') && layout.includes('
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
-assert.ok(layout.includes('site.css?v=20270102-31') && sw.includes('site.css?v=20270102-31') && sw.includes('"v72"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(layout.includes('site.css?v=20270102-31') && sw.includes('site.css?v=20270102-31') && sw.includes('"v73"'), "Footer theme and page transition CSS must be cache-versioned");
 assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
 
 assert.ok(css.includes('grid-template-areas:"nav"!important') && css.includes('grid-template-columns:minmax(0,1fr)!important') && css.includes('grid-template-rows:60px!important'), "Header must keep brand, five buttons and weather in one row on mobile");
@@ -109,7 +109,7 @@ assert.ok(accountMenuCss.includes('background-color:#FFFFFF!important') && accou
 
 assert.ok(css.includes("grid-template-columns:minmax(64px,1.25fr) repeat(5,minmax(0,1fr))!important") && css.includes("grid-template-columns:minmax(60px,1.25fr) repeat(5,minmax(0,1fr))!important"), "Mobile weather tile must receive extra width for the Loshnitsa label");
 assert.ok(css.includes("font-size:clamp(.5rem,2.1vw,.58rem)!important") && css.includes("overflow:visible!important") && css.includes("white-space:nowrap!important"), "Loshnitsa label must remain readable and untruncated on narrow phones");
-assert.ok(layout.includes("site.css?v=20270102-31") && sw.includes("site.css?v=20270102-31") && sw.includes('"v72"'), "Mobile weather tile update must refresh stylesheet and Service Worker caches");
+assert.ok(layout.includes("site.css?v=20270102-31") && sw.includes("site.css?v=20270102-31") && sw.includes('"v73"'), "Mobile weather tile update must refresh stylesheet and Service Worker caches");
 
 assert.ok(css.includes("body:not(.homepage) main#main-content > .wrap.page") && css.includes("background:#EAF3FF") && css.includes("main#main-content > .wrap.article"), "All non-home content pages and articles must use the shared pale-blue outer content shell");
 
