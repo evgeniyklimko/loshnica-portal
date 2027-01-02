@@ -37,7 +37,7 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v62"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v63"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide four primary navigation tiles alongside the account masthead tile");
 assert.ok(css.includes('grid-template-areas:"brand nav weather"') && css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('width:32px!important;height:32px!important'), "Account masthead placement and 1.5x navigation icons must be responsive");
 assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
@@ -47,7 +47,7 @@ assert.ok(css.includes("padding:4px 2px!important") && css.includes("gap:3px!imp
 
 assert.ok(css.includes('max-height:min(420px,calc(100dvh - 150px))!important') && css.includes('overflow-y:auto!important'), "Mobile More menu must remain scrollable on short screens");
 assert.ok(css.includes('.nav-more>summary.nav-tile:focus-visible') && css.includes('.nav-more-menu a{min-height:44px}'), "Mobile More menu must provide visible keyboard focus and 44px touch targets");
-assert.ok(layout.includes('site.css?v=20270102-23') && sw.includes('site.css?v=20270102-23'), "Layout and Service Worker must use the same mobile header stylesheet version");
+assert.ok(layout.includes('site.css?v=20270102-24') && sw.includes('site.css?v=20270102-24'), "Layout and Service Worker must use the same mobile header stylesheet version");
 assert.ok(jobs.includes('id="resident-jobs-status"') && jobs.includes('aria-atomic="true"'), "Vacancy feed must expose a concise accessible status");
 assert.ok(jobs.includes('id="resident-jobs-feed" aria-busy="true"') && !jobs.includes('id="resident-jobs-feed" aria-live="polite"'), "Vacancy cards must not be announced as one large live region");
 assert.ok(jobs.includes('feed.replaceChildren(make("p", "empty", emptyText))') && jobs.includes('feed.setAttribute("aria-busy", "false")'), "Vacancy feed must clear loading state for empty results");
@@ -57,7 +57,7 @@ const telegramCallback = await read("functions/api/auth/telegram/callback.js");
 assert.ok(telegramCallback.includes('host === "t.me" && picture.pathname.startsWith("/i/userpic/")'), "Telegram callback must accept the documented public profile photo route");
 console.log("Portal dashboard, search, PWA, weather and account menu checks passed.");
 
-assert.ok(layout.indexOf('id="weather-widget"') > layout.indexOf('<nav class="nav-tiles nav-primary"') && layout.indexOf('id="weather-widget"') < layout.indexOf("</nav>", layout.indexOf('<nav class="nav-tiles nav-primary"')) && layout.indexOf('id="header-account"') < layout.indexOf("</nav>", layout.indexOf('<nav class="nav-tiles nav-primary"')), "Weather and account controls must be siblings inside the single primary navigation grid");
+assert.ok(layout.indexOf('id="weather-widget"') > layout.indexOf('<nav class="nav-tiles nav-primary"') && layout.indexOf('id="weather-widget"') < layout.indexOf("</nav>", layout.indexOf('<nav class="nav-tiles nav-primary"')) && layout.indexOf('id="header-account"') < layout.indexOf("</nav>", layout.indexOf('<nav class="nav-tiles nav-primary"')) && layout.includes('class="weather-brand-label">Лошница</span>') && !layout.includes('class="brand" href="/">Лошница'), "Weather and account controls must be siblings inside the single primary navigation grid");
 assert.ok(!layout.includes('href="/news/" aria-label="Новости"') && layout.includes('<a href="/news/"><img src="/assets/icons/news.svg"'), "News must be moved from the primary row into More");
 assert.ok(layout.includes('class="account-nav-login nav-tile"'), "Guest account entry must use the navigation tile style");
 const accountMenu = await read("assets/account-menu.js");
@@ -79,25 +79,25 @@ assert.ok(layout.includes('account-menu.css?v=20270102-10') && layout.includes('
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
-assert.ok(layout.includes('site.css?v=20270102-23') && sw.includes('site.css?v=20270102-23') && sw.includes('"v62"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(layout.includes('site.css?v=20270102-24') && sw.includes('site.css?v=20270102-24') && sw.includes('"v63"'), "Footer theme and page transition CSS must be cache-versioned");
 assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
 
-assert.ok(css.includes('grid-template-areas:"brand nav weather"!important') && css.includes('grid-template-rows:60px!important') && css.includes('grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.2fr)!important'), "Header must keep brand, five buttons and weather in one row on mobile");
+assert.ok(css.includes('grid-template-areas:"nav"!important') && css.includes('grid-template-columns:minmax(0,1fr)!important') && css.includes('grid-template-rows:60px!important'), "Header must keep brand, five buttons and weather in one row on mobile");
 assert.ok(css.includes('height:64px!important') && css.includes('height:60px!important'), "Header blocks must share fixed row heights on desktop and mobile");
 assert.ok(accountMenu.includes('panel.setAttribute("popover", "manual")') && accountMenu.includes('panel.showPopover()') && accountMenu.includes('setTimeout(closePanel, 3000)'), "Account panel must open in the browser top layer and close after three seconds idle");
 assert.ok(accountMenu.includes('"pointerdown", "keydown", "click", "focusin", "touchstart"'), "Account panel activity must reset the idle close timer");
 assert.ok(accountMenuCss.includes("right:auto!important") && accountMenuCss.includes("bottom:auto!important") && !accountMenuCss.includes("inset:auto!important"), "Top-layer account popup must honor its calculated position beside the avatar");
 
-assert.ok(css.includes("grid-template-columns:70px minmax(0,1fr) 42px!important") && css.includes("grid-template-columns:minmax(82px,96px) minmax(0,1fr) minmax(54px,62px)!important"), "Mobile masthead must reserve separate space for the Loshnitsa brand and weather");
+assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))!important') && css.includes('.weather-brand-label') && css.includes('.weather-readout'), "Mobile masthead must reserve separate space for the Loshnitsa brand and weather");
 
 assert.ok(css.includes('width:64px!important') && css.includes('width:60px!important') && css.includes('flex-direction:column!important'), 'Weather control must use the same compact square tile footprint as navigation on desktop and mobile');
 
-assert.ok(css.includes('flex-direction:row!important') && css.includes('width:58px!important') && css.includes('order:0!important') && css.includes('order:1!important'), 'Weather control must be a compact horizontal tile with temperature before the icon');
+assert.ok(css.includes('.weather-readout{\n  display:flex!important;') && css.includes('.weather-brand-label{') && css.includes('grid-template-columns:repeat(6,minmax(0,1fr))!important'), 'Weather control must be a compact horizontal tile with temperature before the icon');
 assert.ok(css.includes('account-nav-avatar{') && css.includes('width:32px!important;height:32px!important;flex-basis:32px!important') && css.includes('width:22px!important;height:22px!important;flex-basis:22px!important'), 'Account avatar must match navigation icon sizing at standard and narrow mobile widths');
 
-const masthead = css.slice(css.lastIndexOf("/* One shared six-control masthead grid."));
+const masthead = css.slice(css.lastIndexOf("/* Unified six-tile masthead: the Loshnitsa identity and live weather share one control. */"));
 assert.ok(masthead.includes("grid-template-columns:repeat(6,minmax(0,1fr))") && masthead.includes("height:60px!important") && masthead.includes(">nav.nav-tiles.nav-primary>#weather-widget") && masthead.includes(".account-nav .account-nav-login") && masthead.includes(".account-nav>.account-nav-details"), "All six masthead controls, including the signed-in account wrapper, must share one six-column grid and 60px height");
-assert.ok(masthead.includes(":has(>#weather-widget[hidden])") && masthead.includes("grid-template-columns:repeat(5,minmax(0,1fr))"), "Navigation must collapse to five equal cells while weather is unavailable");
+assert.ok(masthead.includes(":has(>#weather-widget[hidden])") && masthead.includes("grid-template-columns:repeat(5,minmax(0,1fr))") && masthead.includes(".weather-brand-label") && masthead.includes(".weather-readout"), "Navigation must collapse to five equal cells while weather is unavailable");
 assert.ok(!css.includes("/* Compact weather control: keep it visibly shorter than the masthead row. */") && !css.includes("/* Header alignment fix: make the weather tile match the five navigation tiles. */"), "Conflicting weather-only height overrides must be removed");
 assert.ok(accountMenuCss.includes('.account-nav-icon .account-nav-avatar img') && accountMenuCss.includes('max-height:32px!important'), "Cabinet avatar image must match the 32px navigation glyph size at every breakpoint");
 
