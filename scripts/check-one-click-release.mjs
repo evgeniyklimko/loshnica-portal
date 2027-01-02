@@ -13,6 +13,7 @@ for (const fragment of [
   'getSessionUser(request, env)',
   'admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT',
   'env.GITHUB_RELEASE_TOKEN',
+  '"Content-Type": "application/json"',
   'actions/workflows/${WORKFLOW}/dispatches',
   'body: JSON.stringify({ ref: "main" })',
   'response.status !== 204'
