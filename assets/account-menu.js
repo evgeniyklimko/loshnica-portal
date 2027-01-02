@@ -8,13 +8,13 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const initials = name => (String(name || "Лошница").trim().split(/\\s+/).slice(0, 2).map(part => part[0] || "").join("").toLocaleUpperCase("ru-RU") || "Л");
+  const initials = name => (String(name || "Лошница").trim().split(" ").filter(Boolean).slice(0, 2).map(part => part[0] || "").join("").toLocaleUpperCase("ru-RU") || "Л");
   const avatar = user => {
     const wrap = make("span", "account-nav-avatar");
     wrap.setAttribute("aria-hidden", "true");
     const fallback = make("span", "", initials(user.display_name));
     wrap.append(fallback);
-    if (typeof user.avatar_url === "string" && /^https:\\/\\//i.test(user.avatar_url)) {
+    if (typeof user.avatar_url === "string" && user.avatar_url.startsWith("https://")) {
       const img = document.createElement("img");
       img.alt = "";
       img.referrerPolicy = "no-referrer";
