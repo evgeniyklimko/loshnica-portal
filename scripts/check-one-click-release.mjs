@@ -31,5 +31,6 @@ assert.ok(workflow.includes("workflow_dispatch:"), "Release workflow must be man
 assert.ok(workflow.includes("SOURCE_BRANCH: sandbox/integration"), "Workflow must only promote the unified Sandbox branch.");
 assert.ok(!workflow.includes("inputs:"), "One-click release must not require GitHub form inputs.");
 assert.ok(!workflow.includes("CONFIRMATION:"), "One-click release must not require a second confirmation phrase.");
+assert.ok(workflow.includes("git rev-list --count refs/remotes/origin/main..HEAD"), "Release must safely skip when the Sandbox is already applied.");
 assert.ok(workflow.includes("gh pr merge"), "Workflow must merge only after its checks pass.");
 console.log("One-click release checks passed: owner-only same-origin dispatch, fixed Sandbox source, no second GitHub form, guarded CI and merge.");
