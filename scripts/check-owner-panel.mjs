@@ -60,7 +60,9 @@ assert.doesNotMatch(page, /\.innerHTML\s*=/, "Owner panel must not inject user c
 // The Production release action belongs in More and is visible only to the authenticated site owner.
 includes(layout, 'id="owner-save-nav-link" hidden');
 includes(layout, 'fetch("/api/auth/me"');
-includes(layout, "data.authenticated===true&&data.user?.site_admin===true");
+includes(layout, 'ownerSaveLink.hidden=false;');
+includes(layout, 'fetch("/api/auth/me"');
+includes(layout, "ownerData.user?.site_admin!==true");
 includes(layout, 'href="/owner/release/"');
 includes(layout, 'location.origin==="https://sandbox-integration.loshnica.pages.dev"');
 assert.ok(!page.includes('href="/owner/release/'), "Keep the release action in the authenticated More menu only.");
