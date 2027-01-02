@@ -31,3 +31,9 @@ Historical content needs its own editorial review and source-by-source decision.
 - [ ] Production remains unchanged.
 
 This is a stacked release. Retarget to `main` only after earlier release slices are accepted and merged.
+
+## Preview setup
+
+- Cloudflare Pages Preview branch allowlist includes `release/history-20270102`.
+- Preview is configured to use isolated Sandbox D1 and KV bindings, not Production resources.
+- GitHub Actions is enabled for pull requests targeting the Release 2 branch.
