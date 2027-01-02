@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "loshnica-public-";
-const CACHE_NAME = CACHE_PREFIX + "v71";
+const CACHE_NAME = CACHE_PREFIX + "v72";
 const OFFLINE_URL = "/offline/";
 const SHELL_URLS = [OFFLINE_URL, "/assets/site.css?v=20270102-31", "/assets/account-menu.css?v=20270102-10", "/assets/account-menu.js?v=20270102-10", "/assets/weather.js?v=20270102-5", "/assets/app-icon.svg", "/assets/apple-touch-icon.png", "/manifest.webmanifest", "/assets/icons/home.svg", "/assets/icons/news.svg", "/assets/icons/car.svg", "/assets/icons/announcement.svg", "/assets/icons/more.svg", "/assets/icons/history.svg", "/assets/icons/people.svg", "/assets/icons/handshake.svg", "/assets/icons/compass.svg", "/assets/icons/services.svg", "/assets/jobs-illustration.svg", "/assets/announcements-illustration.svg", "/assets/news-illustration.svg", "/assets/history-illustration.svg", "/assets/icons/bell.svg", "/assets/icons/user.svg", "/assets/weather/sunny.svg", "/assets/weather/cloudy.svg", "/assets/weather/rain.svg", "/assets/weather/storm.svg", "/assets/weather/snow.svg", "/assets/weather/sleet.svg", "/assets/weather/fog.svg", "/assets/weather/night.svg"];
 
