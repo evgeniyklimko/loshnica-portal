@@ -34,7 +34,7 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v42"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v43"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide five touch-friendly primary destinations");
 assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
 assert.ok(layout.includes('Объявле<wbr>ния') && css.includes('.nav-tile[href="/announcements/"] .nav-tile-label') && css.includes('text-overflow:clip!important'), "Narrow-phone announcements label must wrap instead of truncating");
@@ -61,3 +61,8 @@ assert.ok(accountMenu.includes('fetch("/api/auth/logout"') && accountMenu.includ
 assert.ok(!accountMenu.includes('addLink(links, "/account/", "Мой профиль")'), "Account dropdown must not duplicate the profile link shown by the header identity");
 assert.ok(accountMenu.includes('url.pathname.startsWith("/i/userpic/")'), "Account avatar must accept Telegram's public profile photo URL format");
 assert.ok(accountMenuCss.includes(".account-nav-panel") && accountMenuCss.includes("@media(max-width:760px)"), "Account menu must have a responsive dropdown");
+assert.ok(accountMenuCss.includes('.account-nav-details[open]>.account-nav-trigger{visibility:hidden}'), "Account trigger must not cover the open account information panel");
+assert.ok(accountMenu.includes('identity.href = "/account/"') && accountMenu.includes('"Личный кабинет"'), "Personal cabinet must be reachable from the user identity block");
+const moreMenu = layout.match(/<div id="nav-more-menu"[\\s\\S]*?<\\/div>/)?.[0] || "";
+assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
+assert.ok(layout.includes('account-menu.css?v=20270102-2') && layout.includes('account-menu.js?v=20270102-3'), "Account menu assets must be versioned after the UX update");
