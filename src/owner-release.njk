@@ -22,7 +22,7 @@ permalink: /owner/release/index.html
   <p id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</p>
   <section id="release-controls" hidden>
     <p class="field-hint">Откроется ручная процедура GitHub Actions. Выберите разрешённую release-ветку и введите подтверждение: APPLY LOSHNICA TO PRODUCTION.</p>
-    <p class="field-hint">Пока файл процедуры не включён в основную ветку main, GitHub покажет страницу Actions, но запуск ещё будет недоступен. После первого включения workflow эта кнопка станет рабочей.</p>
+    <p class="field-hint">Первое подключение механизма выпуска требует однократного слияния небольшого подготовительного запроса <a href="https://github.com/evgeniyklimko/loshnica-portal/pull/104" target="_blank" rel="noopener noreferrer">PR #104</a> в main. После этого вы сможете запускать выпуск самостоятельно из этого меню.</p>
     <a class="btn" href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Применить к основному сайту</a>
     <p class="field-hint">После запуска GitHub подготовит запрос в main. Проверьте его список файлов и успешные проверки, затем отдельно подтвердите Merge. Без этого Production останется прежним.</p>
   </section>
