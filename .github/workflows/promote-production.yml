@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       source_branch:
-        description: "Полная проверенная release-ветка для переноса в main"
+        description: "Единственная рабочая ветка песочницы для переноса в main"
         required: true
         type: choice
         options:
-          - release/api-atomic-20270102
+          - sandbox/integration
       confirmation:
         description: 'Введите точно: APPLY LOSHNICA TO PRODUCTION'
         required: true
@@ -35,8 +35,8 @@ jobs:
             echo "::error::Confirmation phrase does not match."
             exit 1
           }
-          test "$SOURCE_BRANCH" = "release/api-atomic-20270102" || {
-            echo "::error::Only the complete integrated release branch is allowed."
+          test "$SOURCE_BRANCH" = "sandbox/integration" || {
+            echo "::error::Only the unified Sandbox branch is allowed."
             exit 1
           }
           test "$GITHUB_REF" = "refs/heads/main" || {
@@ -44,7 +44,7 @@ jobs:
             exit 1
           }
 
-      - name: Checkout the selected release branch
+      - name: Checkout the selected Sandbox branch
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_branch }}
@@ -104,7 +104,7 @@ jobs:
           checked_sha="$(git rev-parse HEAD)"
           current_sha="$(git ls-remote origin "refs/heads/$SOURCE_BRANCH" | awk '{print $1}')"
           test "$checked_sha" = "$current_sha" || {
-            echo "::error::The release branch changed while checks were running. Start again."
+            echo "::error::The Sandbox branch changed while checks were running. Start again."
             exit 1
           }
           echo "sha=$checked_sha" >> "$GITHUB_OUTPUT"
@@ -125,7 +125,7 @@ jobs:
             --title "Production release: $SOURCE_BRANCH" \
             --body "## Ручной выпуск Лошницы
 
-          Создан через защищённую панель владельца после успешной проверки release-ветки.
+          Создан через защищённую панель владельца после успешной проверки ветки песочницы.
 
           Проверенный commit: $CHECKED_SHA
 
