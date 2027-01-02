@@ -107,3 +107,10 @@ html[data-theme="dark"] .account-nav-identity-action{color:#A8E3B8}
  .account-nav-trigger .nav-tile-icon img,.account-nav-login .nav-tile-icon img{width:32px;height:32px}
  .account-nav-trigger .nav-tile-label,.account-nav-login .nav-tile-label{font-size:.65rem}
 }
+
+/* Account is the fifth equal navigation tile, not a separate header row. */
+.header .head>nav.nav-primary>.account-nav{display:flex;flex:1 1 0;min-width:0;width:100%;margin:0;align-items:stretch}
+.header .head>nav.nav-primary>.account-nav .account-nav-details{display:flex;width:100%;min-width:0;align-items:stretch}
+.header .head>nav.nav-primary>.account-nav .account-nav-trigger,
+.header .head>nav.nav-primary>.account-nav .account-nav-login{width:100%;height:58px;min-height:58px}
+.header .head>nav.nav-primary>.account-nav .account-nav-panel{right:0;top:calc(100% + 7px)}
