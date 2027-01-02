@@ -20,7 +20,7 @@ permalink: /owner/release/index.html
   </section>
   <div id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</div>
   <section id="release-controls" hidden>
-    <p class="field-hint">Однократное подключение механизма выпуска ещё ожидает слияния подготовительного <a href="https://github.com/evgeniyklimko/loshnica-portal/pull/104" target="_blank" rel="noopener noreferrer">PR #104</a> в main. После этого вы сможете запускать перенос самостоятельно из меню «Ещё».</p>
+    <p class="field-hint">Механизм выпуска уже подключён к основному сайту. Нажмите кнопку, чтобы открыть защищённую процедуру GitHub Actions. Workflow проверит release-ветку, выполнит проверки безопасности и сборку, затем создаст Draft-запрос в main. Он не сливается автоматически.</p>
     <p class="field-hint">Нажмите кнопку, чтобы открыть защищённую процедуру подготовки выпуска. На GitHub выберите проверенную release-ветку и подтвердите запуск. Затем откройте созданный запрос, просмотрите изменения и только после этого нажмите Merge.</p>
     <a class="btn" href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Применить к основному сайту</a>
     <p class="field-hint">Кнопка не отправляет данные сайта и не публикует ничего напрямую. Она открывает ручной выпуск на GitHub. Без вашего подтверждения Production не меняется.</p>
