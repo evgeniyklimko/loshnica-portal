@@ -34,7 +34,7 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v46"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v47"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide five touch-friendly primary destinations");
 assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
 assert.ok(layout.includes('Объявле<wbr>ния') && css.includes('.nav-tile[href="/announcements/"] .nav-tile-label') && css.includes('text-overflow:clip!important'), "Narrow-phone announcements label must wrap instead of truncating");
@@ -53,14 +53,15 @@ const telegramCallback = await read("functions/api/auth/telegram/callback.js");
 assert.ok(telegramCallback.includes('host === "t.me" && picture.pathname.startsWith("/i/userpic/")'), "Telegram callback must accept the documented public profile photo route");
 console.log("Portal dashboard, search, PWA, weather and account menu checks passed.");
 
-assert.ok(layout.includes('id="header-account"') && layout.includes("account-menu.js"), "Header must mount the account identity control");
+assert.ok(layout.includes('id="header-account"') && layout.indexOf('id="header-account"') > layout.indexOf('<nav class="nav-tiles nav-primary"') && layout.indexOf('id="header-account"') < layout.indexOf("</nav>", layout.indexOf('<nav class="nav-tiles nav-primary"')), "Account control must be a tile inside the primary header navigation");
 const accountMenu = await read("assets/account-menu.js");
 const accountMenuCss = await read("assets/account-menu.css");
 assert.ok(accountMenu.includes('fetch("/api/auth/me"') && accountMenu.includes('data.authenticated !== true'), "Header account must reflect the server-verified session state");
+assert.ok(accountMenu.includes('"account-nav-trigger nav-tile"') && accountMenu.includes('"account-nav-login nav-tile"') && accountMenu.includes('"nav-tile-label", "Кабинет"'), "Account must use the same icon-and-label tile pattern as other header destinations");
 assert.ok(accountMenu.includes('fetch("/api/auth/logout"') && accountMenu.includes('user.display_name'), "Signed-in account menu must show identity and provide real logout");
 assert.ok(!accountMenu.includes('addLink(links, "/account/", "Мой профиль")'), "Account dropdown must not duplicate the profile link shown by the header identity");
 assert.ok(accountMenu.includes('url.pathname.startsWith("/i/userpic/")'), "Account avatar must accept Telegram's public profile photo URL format");
-assert.ok(accountMenuCss.includes(".account-nav-panel") && accountMenuCss.includes("@media(max-width:760px)"), "Account menu must have a responsive dropdown");
+assert.ok(accountMenuCss.includes(".account-nav-panel") && accountMenuCss.includes(".account-nav{position:relative;z-index:220;display:flex") && accountMenuCss.includes("@media(max-width:760px)"), "Account menu must align with the navigation tile row on desktop and mobile");
 assert.ok(accountMenuCss.includes('.account-nav-details[open]{position:relative;z-index:30}') && accountMenuCss.includes('.account-nav-panel{z-index:31}') && accountMenuCss.includes('.account-nav-details[open]>.account-nav-trigger{visibility:hidden}'), "Open account panel must stack above the More navigation tile and hide the account trigger");
 assert.ok(accountMenu.includes('identity.href = "/account/"') && accountMenu.includes('"Личный кабинет"'), "Personal cabinet must be reachable from the user identity block");
 assert.ok(accountMenu.includes('details.addEventListener("toggle"') && accountMenu.includes('classList.toggle("account-panel-open", details.open)') && accountMenuCss.includes('.header.account-panel-open .nav-more>summary{visibility:hidden}'), "More navigation tile must be hidden while the account panel is open");
@@ -68,9 +69,9 @@ const moreMenuStart = layout.indexOf('<div id="nav-more-menu"');
 const moreMenuEnd = moreMenuStart >= 0 ? layout.indexOf("</div>", moreMenuStart) : -1;
 const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuStart, moreMenuEnd + 6) : "";
 assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
-assert.ok(layout.includes('account-menu.css?v=20270102-3') && layout.includes('account-menu.js?v=20270102-4'), "Account menu assets must be versioned after the UX update");
+assert.ok(layout.includes('account-menu.css?v=20270102-4') && layout.includes('account-menu.js?v=20270102-5'), "Account menu assets must be versioned after the UX update");
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
-assert.ok(layout.includes('site.css?v=20270102-7') && sw.includes('site.css?v=20270102-7') && sw.includes('"v46"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(layout.includes('site.css?v=20270102-8') && sw.includes('site.css?v=20270102-8') && sw.includes('"v46"'), "Footer theme and page transition CSS must be cache-versioned");
 assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
