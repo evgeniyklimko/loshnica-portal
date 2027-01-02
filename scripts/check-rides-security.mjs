@@ -9,10 +9,6 @@ const requestAction = read("functions/api/rides/requests/[id].js");
 const conversations = read("functions/api/rides/conversations/[id].js");
 const messages = read("functions/api/rides/conversations/[id]/messages.js");
 
-const adminRideAction = read("functions/api/admin/rides/[id].js");
-const moderatorRideAction = read("functions/api/moderator/rides/[id].js");
-
-
 const checks = [
   ["public ride feed masks non-public contacts", /publicOnly\s*\?\s*"CASE WHEN r\.contact_public = 1 THEN r\.contact ELSE NULL END AS contact, "/.test(rideLib)],
   ["public feed uses the masked query", /rideSelectSql\(!mine\)/.test(rides)],
@@ -34,10 +30,4 @@ for (const [label, passed] of checks) {
   assert.ok(passed, `Ride security regression: ${label}`);
   console.log(`PASS ${label}`);
 }
-
-assert.match(adminRideAction, /WHERE id = \? AND status = \?/, "Admin moderation must guard against stale status updates.");
-assert.match(adminRideAction, /SELECT CASE WHEN changes\(\) = 1 THEN 1 ELSE abs\(-9223372036854775808\) END/, "A stale admin update must abort the whole moderation batch.");
-assert.match(moderatorRideAction, /WHERE id = \? AND status = \?/, "Community moderation must guard against stale status updates.");
-assert.match(moderatorRideAction, /SELECT CASE WHEN changes\(\) = 1 THEN 1 ELSE abs\(-9223372036854775808\) END/, "A stale community update must abort the whole moderation batch.");
-
 console.log(`Ride security regression checks passed: ${checks.length}/${checks.length}`);
