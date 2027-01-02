@@ -9685,3 +9685,181 @@ html[data-theme="dark"] .theme-setting select{
  .header .head>.brand{font-size:.72rem}
  .header .head>nav.nav-tiles.nav-primary .nav-tile-label{font-size:.49rem!important}
 }
+
+
+/* Unified three-block masthead: brand | five navigation tiles | weather. */
+.header .head{
+  display:grid!important;
+  grid-template-columns:minmax(132px,.9fr) minmax(0,5fr) minmax(76px,.65fr)!important;
+  grid-template-areas:"brand nav weather"!important;
+  grid-template-rows:64px!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:min(1200px,calc(100% - 32px))!important;
+  max-width:1200px!important;
+  margin:0 auto!important;
+  padding:6px 0!important;
+  overflow:visible!important;
+}
+.header .head>.brand{
+  grid-area:brand!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  align-self:stretch!important;
+  min-width:0!important;
+  width:100%!important;
+  height:64px!important;
+  white-space:nowrap!important;
+  line-height:1.05!important;
+  overflow:hidden!important;
+}
+.header .head>.brand span{
+  display:block!important;
+  margin-top:3px!important;
+  font-size:.62rem!important;
+  line-height:1.05!important;
+  letter-spacing:.08em!important;
+}
+.header .head>nav.nav-tiles.nav-primary{
+  grid-area:nav!important;
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.2fr)!important;
+  grid-template-rows:64px!important;
+  align-items:stretch!important;
+  align-self:stretch!important;
+  justify-content:stretch!important;
+  gap:4px!important;
+  width:100%!important;
+  min-width:0!important;
+  height:64px!important;
+  margin:0!important;
+  padding:0!important;
+  flex-wrap:nowrap!important;
+  overflow:visible!important;
+}
+.header .head>nav.nav-tiles.nav-primary>.nav-tile,
+.header .head>nav.nav-tiles.nav-primary>.nav-more>summary.nav-tile,
+.header .head>nav.nav-tiles.nav-primary>.account-nav,
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-trigger,
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-login{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:64px!important;
+  min-height:64px!important;
+  max-height:64px!important;
+  margin:0!important;
+  padding:5px 3px!important;
+  box-sizing:border-box!important;
+}
+.header .head>nav.nav-tiles.nav-primary>.nav-more{display:block!important;min-width:0!important;width:100%!important}
+.header .head>nav.nav-tiles.nav-primary>.nav-tile,
+.header .head>nav.nav-tiles.nav-primary>.nav-more>summary.nav-tile,
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-trigger,
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-login{
+  flex-direction:column!important;
+  gap:3px!important;
+  border-radius:12px!important;
+}
+.header .head>nav.nav-tiles.nav-primary .nav-tile-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 34px!important;
+  width:34px!important;
+  height:34px!important;
+}
+.header .head>nav.nav-tiles.nav-primary .nav-tile-icon img{width:32px!important;height:32px!important;object-fit:contain!important}
+.header .head>nav.nav-tiles.nav-primary .nav-tile-label{
+  display:block!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  font-size:.68rem!important;
+  line-height:1.05!important;
+  text-align:center!important;
+  text-overflow:clip!important;
+  white-space:nowrap!important;
+}
+.header .head>nav.nav-tiles.nav-primary>.account-nav{z-index:1!important}
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-details{display:flex!important;width:100%!important;height:64px!important;min-width:0!important}
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-trigger .nav-tile-icon,
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-login .nav-tile-icon{flex:0 0 34px!important;width:34px!important;height:34px!important}
+.header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-trigger .account-nav-avatar{width:31px!important;height:31px!important;flex-basis:31px!important}
+.header .head>.weather-temp{
+  grid-area:weather!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  align-self:stretch!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+  height:64px!important;
+  margin:0!important;
+  padding:0 2px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+}
+.header .head>.weather-temp strong{font-size:1.05rem!important;line-height:1!important}
+.header .head>.weather-temp .weather-icon-slot{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px}
+.header .head>.weather-temp .weather-icon-slot img{width:28px;height:28px;object-fit:contain}
+
+@media(min-width:761px) and (max-width:980px){
+  .header .head{grid-template-columns:minmax(94px,.8fr) minmax(0,5fr) minmax(62px,.65fr)!important;gap:6px!important;width:calc(100% - 24px)!important}
+  .header .head>.brand{font-size:1rem!important}
+  .header .head>.brand span{font-size:.54rem!important}
+  .header .head>nav.nav-tiles.nav-primary{gap:2px!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-icon{width:30px!important;height:30px!important;flex-basis:30px!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-icon img{width:28px!important;height:28px!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-label{font-size:.58rem!important}
+}
+@media(max-width:760px){
+  .header .head{
+    grid-template-columns:minmax(56px,.85fr) minmax(0,5fr) minmax(36px,.72fr)!important;
+    grid-template-areas:"brand nav weather"!important;
+    grid-template-rows:60px!important;
+    gap:3px!important;
+    width:100%!important;
+    padding:3px 6px!important;
+  }
+  .header .head>.brand{height:60px!important;font-size:clamp(.68rem,3.1vw,.92rem)!important;letter-spacing:-.055em!important}
+  .header .head>.brand span{font-size:clamp(.43rem,1.9vw,.56rem)!important;letter-spacing:.015em!important}
+  .header .head>nav.nav-tiles.nav-primary{
+    grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.2fr)!important;
+    grid-template-rows:60px!important;
+    gap:1px!important;
+    height:60px!important;
+  }
+  .header .head>nav.nav-tiles.nav-primary>.nav-tile,
+  .header .head>nav.nav-tiles.nav-primary>.nav-more>summary.nav-tile,
+  .header .head>nav.nav-tiles.nav-primary>.account-nav,
+  .header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-trigger,
+  .header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-login{
+    height:60px!important;min-height:60px!important;max-height:60px!important;padding:3px 1px!important;
+  }
+  .header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-details{height:60px!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-icon{width:27px!important;height:27px!important;flex-basis:27px!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-icon img{width:26px!important;height:26px!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-label{font-size:clamp(.46rem,1.8vw,.58rem)!important;letter-spacing:-.035em!important}
+  .header .head>nav.nav-tiles.nav-primary>.account-nav .account-nav-trigger .account-nav-avatar{width:27px!important;height:27px!important;flex-basis:27px!important}
+  .header .head>.weather-temp{height:60px!important;gap:2px!important;padding:0!important;justify-content:flex-end!important}
+  .header .head>.weather-temp strong{font-size:clamp(.7rem,2.7vw,.9rem)!important}
+  .header .head>.weather-temp .weather-icon-slot{width:23px!important;height:23px!important;flex-basis:23px!important}
+  .header .head>.weather-temp .weather-icon-slot img{width:22px!important;height:22px!important}
+}
+@media(max-width:360px){
+  .header .head{grid-template-columns:minmax(50px,.8fr) minmax(0,5fr) minmax(32px,.65fr)!important;padding:3px 4px!important;gap:2px!important}
+  .header .head>.brand{font-size:.67rem!important}
+  .header .head>.brand span{font-size:.42rem!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-icon{width:24px!important;height:24px!important;flex-basis:24px!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-icon img{width:23px!important;height:23px!important}
+  .header .head>nav.nav-tiles.nav-primary .nav-tile-label{font-size:.43rem!important}
+  .header .head>.weather-temp .weather-icon-slot{width:20px!important;height:20px!important;flex-basis:20px!important}
+  .header .head>.weather-temp .weather-icon-slot img{width:19px!important;height:19px!important}
+}
