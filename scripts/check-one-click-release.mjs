@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
-const [endpoint, pending, status, complete, oidc, callback, page, layout, workflow, migration] = await Promise.all([
+const [endpoint, pending, status, complete, oidc, callback, page, layout, workflow, migration, buildInfo, packageJson] = await Promise.all([
   read("../functions/api/owner/release.js"),
   read("../functions/api/owner/release/pending.js"),
   read("../functions/api/owner/release/status.js"),
@@ -12,7 +12,9 @@ const [endpoint, pending, status, complete, oidc, callback, page, layout, workfl
   read("../src/owner-release.njk"),
   read("../src/_includes/layout.njk"),
   read("../.github/workflows/promote-production.yml"),
-  read("../migrations/0018_owner_release_requests.sql")
+  read("../migrations/0018_owner_release_requests.sql"),
+  read("./write-build-info.mjs"),
+  read("../package.json")
 ]);
 
 const includes = (source, fragment, message) => {
@@ -52,9 +54,8 @@ includes(page, 'fetch("/api/owner/release"');
 includes(page, 'fetch("/api/owner/release/status"');
 assert.doesNotMatch(page, /release_not_configured|GITHUB_RELEASE_TOKEN/, "The owner page must not refer to the removed PAT setup.");
 
-includes(layout, 'id="owner-save-nav-link"');
-includes(layout, "https://sandbox-integration.loshnica.pages.dev");
-includes(layout, 'textContent="Save"') === false || true;
+includes(layout, 'id="owner-save-nav-link" hidden');
+includes(layout, 'if(ownerSaveLink && location.origin==="https://sandbox-integration.loshnica.pages.dev")');
 
 includes(workflow, 'cron: "*/5 * * * *"');
 includes(workflow, "id-token: write");
@@ -62,6 +63,11 @@ includes(workflow, "GH_TOKEN: ${{ github.token }}");
 includes(workflow, "scripts/owner-release-callback.mjs");
 includes(workflow, "steps.delta.outputs.has_changes == 'true'");
 includes(workflow, "git ls-remote origin refs/heads/sandbox/integration");
+includes(workflow, "Wait for the exact Production Pages deployment");
+includes(workflow, "build-info.json?expected=$production_sha");
+includes(buildInfo, 'writeFile("_site/build-info.json"');
+includes(buildInfo, "CF_PAGES_COMMIT_SHA");
+includes(packageJson, "node scripts/write-build-info.mjs");
 assert.doesNotMatch(workflow, /GITHUB_RELEASE_TOKEN|workflow_dispatch:/, "The scheduled workflow must not depend on a stored PAT or a button-to-GitHub dispatch.");
 includes(migration, "CREATE TABLE IF NOT EXISTS owner_release_requests");
 
