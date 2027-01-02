@@ -1,26 +1,42 @@
-# Однонажатный выпуск в Production
+# Безопасный Save из песочницы в Production
 
-Кнопка в меню «Ещё» отправляет защищённый запрос из Cloudflare Pages Function в GitHub Actions. Для этого нужен отдельный GitHub fine-grained personal access token. Токен не хранится в репозитории и не передаётся браузеру.
+## Принцип работы
 
-## Одноразовая настройка
+Все новые функции, изменения интерфейса и стили создаются только в постоянной песочнице:
 
-1. В GitHub открой Settings → Developer settings → Personal access tokens → Fine-grained tokens.
-2. Создай токен только для репозитория `evgeniyklimko/loshnica-portal`.
-3. В Repository permissions выдай **Actions: Read and write**. Другие права не нужны: слияние выполняется отдельным workflow с ограниченным `GITHUB_TOKEN`.
-4. В Cloudflare открой Workers & Pages → Pages → `loshnica` → Settings → Variables and Secrets.
-5. Добавь зашифрованный Secret с именем `GITHUB_RELEASE_TOKEN` и значением созданного токена.
-6. Добавь секрет в окружения **Preview** и **Production**. Кнопка доступна владельцу на обоих доменах.
-7. Запусти повторный Preview deployment и дождись его успешного завершения.
+https://sandbox-integration.loshnica.pages.dev
 
-Не добавляй токен в GitHub-файлы, код, Notion или сообщения. Если токен отозван или истёк, замени секрет в Cloudflare и повтори deployment.
+Production не редактируется вручную. Владелец запускает выпуск кнопкой **Save** в меню «Ещё» песочницы. В Production кнопка Save не показывается.
 
-## Что происходит после нажатия
+Для выпуска **не нужен Personal Access Token (PAT)**. Не создавайте и не добавляйте `GITHUB_RELEASE_TOKEN`.
 
-- Pages Function проверяет same-origin запрос, Telegram-сессию и точный идентификатор владельца.
-- Function вызывает только workflow `promote-production.yml` в репозитории `evgeniyklimko/loshnica-portal`, ref `main`.
-- Workflow берёт только `sandbox/integration`, повторяет проверки и сборку, сверяет SHA ветки до и после тестов.
-- PR в `main` создаётся или переиспользуется и объединяется только после успешных проверок.
-- При ошибке, конфликте или изменении ветки перенос останавливается.
-- D1, KV и пользовательские данные песочницы не копируются.
+## Что происходит после нажатия Save
 
-Один клик является подтверждением выпуска текущей версии песочницы. Отдельная форма GitHub и контрольная фраза больше не нужны.
+1. Страница проверяет Telegram-сессию и признак владельца через `/api/auth/me`.
+2. Pages Function дополнительно проверяет same-origin, постоянный Sandbox origin и Telegram ID владельца.
+3. Function получает точный SHA ветки `sandbox/integration` через публичный GitHub API.
+4. Запрос записывается в отдельную очередь Sandbox D1. Повторный клик для того же снимка безопасен; одновременные выпуски блокируются.
+5. GitHub Actions в `main` опрашивает очередь каждые пять минут. Для работы используется встроенный краткоживущий `GITHUB_TOKEN`, а для обратного подтверждения статуса — GitHub Actions OIDC. Пользовательские токены не нужны.
+6. Workflow проверяет точный SHA песочницы, запускает проверки безопасности и регрессии, собирает Production-вариант и убеждается, что ветка не изменилась во время проверок.
+7. Только проверенный снимок песочницы объединяется в `main`. После этого workflow ждёт, пока Cloudflare Pages подтвердит точный Production commit через `/build-info.json`.
+8. Статус запроса обновляется в Sandbox D1. На странице `/owner/release/` владелец может смотреть состояние и ссылку на запуск GitHub Actions.
+
+## Защита и границы
+
+- Save доступен только на постоянном адресе Sandbox, не на временных Preview URL и не на Production.
+- Временный Preview URL для ветки Sandbox перенаправляет начало Telegram OAuth на постоянный адрес, зарегистрированный в Telegram.
+- Запрос требует Telegram-сессию владельца и серверную проверку `ADMIN_TELEGRAM_SUBJECT`.
+- Публичный endpoint очереди отдаёт только минимальные сведения о запросе, без персональных данных.
+- GitHub Actions callback принимает только подписанный OIDC-токен ожидаемого репозитория, workflow, ветки `main` и события `schedule`.
+- Если проверки не прошли, SHA изменился, возник конфликт или Production не подтвердил нужный commit, выпуск помечается ошибкой. Неуспешная проверка не должна менять содержимое сайта.
+- D1 и KV песочницы и Production изолированы. Пользовательские записи, сессии, файлы и другие данные между средами не копируются.
+- Save переносит исходный код и статические материалы, но не переносит данные баз и хранилищ.
+- Публикации в Telegram автоматически не отправляются.
+
+## Где смотреть состояние
+
+- Постоянная песочница: https://sandbox-integration.loshnica.pages.dev
+- Страница состояния Save: https://sandbox-integration.loshnica.pages.dev/owner/release/
+- GitHub Actions: https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml
+
+Если Save не запускается, сначала проверьте, что открыта именно постоянная песочница и выполнен вход владельца через Telegram. Не добавляйте PAT и не меняйте Production вручную.
