@@ -551,7 +551,7 @@ footer{background:#FFFFFF;border-color:#E2E8F0}
 }
 
 /* Owner dashboard status summary */
-.owner-jobs-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.owner-jobs-summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:18px 0}
 .owner-jobs-summary-item{display:flex;flex-direction:column;gap:5px;padding:13px 15px;border:1px solid #E2E8F0;border-radius:16px;background:#FFFFFF}
 .owner-jobs-summary-item strong{font-size:1.55rem;line-height:1.1;color:#1E293B;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.owner-jobs-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-jobs-summary-item:first-child{grid-column:span 2}}
@@ -1233,7 +1233,7 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 .weather-temp{margin-left:8px}
 @media(min-width:761px) and (max-width:1100px){
   .head nav.nav-tiles{
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(6,minmax(0,1fr));
     gap:9px;
   }
   .head nav.nav-tiles a.nav-tile{min-height:78px}
@@ -1255,7 +1255,7 @@ body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
     flex:1 0 100%;
     width:100%;
     min-width:100%;
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(6,minmax(0,1fr));
     gap:7px;
     padding:3px 0 7px;
   }
@@ -7686,7 +7686,7 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
   .header .head>nav.nav-tiles.nav-primary{
     grid-area:nav;
     display:grid!important;
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(6,minmax(0,1fr));
     align-items:stretch;
     width:100%!important;
     max-width:none!important;
@@ -9253,7 +9253,7 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
   .header .head>nav.nav-tiles.nav-primary{
     grid-area:nav;
     display:grid!important;
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(6,minmax(0,1fr));
     align-items:stretch;
     width:100%!important;
     max-width:none!important;
