@@ -50,3 +50,10 @@ assert.ok(jobs.includes('feed.replaceChildren(make("p", "empty", emptyText))') &
 assert.ok(jobs.includes("Показано вакансий:"), "Vacancy search must announce the result count");
 assert.ok(layout.includes('rel="apple-touch-icon"') && layout.includes('navigator.serviceWorker.register'), "PWA icon and Service Worker registration are required");
 console.log("Portal dashboard, search, PWA and weather checks passed.");
+
+assert.ok(layout.includes('id="header-account"') && layout.includes("account-menu.js"), "Header must mount the account identity control");
+const accountMenu = await read("assets/account-menu.js");
+const accountMenuCss = await read("assets/account-menu.css");
+assert.ok(accountMenu.includes('fetch("/api/auth/me"') && accountMenu.includes('data.authenticated !== true'), "Header account must reflect the server-verified session state");
+assert.ok(accountMenu.includes('fetch("/api/auth/logout"') && accountMenu.includes('user.display_name'), "Signed-in account menu must show identity and provide real logout");
+assert.ok(accountMenuCss.includes(".account-nav-panel") && accountMenuCss.includes("@media(max-width:760px)"), "Account menu must have a responsive dropdown");
