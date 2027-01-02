@@ -1,49 +1,126 @@
 ---
 layout: layout.njk
 title: Save
-description: Применение проверенной версии песочницы к основному сайту.
+description: Безопасное применение проверенной версии песочницы к основному сайту.
 permalink: /owner/release/index.html
 ---
 <div class="wrap page owner-release-page">
-  <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА · ВЫПУСК</p>
+  <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА · ПУБЛИКАЦИЯ ИЗ ПЕСОЧНИЦЫ</p>
   <h1>Save</h1>
-  <p class="lead">Кнопка Save в меню «Ещё» запускает проверку и выпуск последней версии песочницы. Production обновляется только после успешных проверок.</p>
+  <p class="lead">Все новые функции, визуальные изменения и стили сначала создаются в Sandbox. Save отправляет точный снимок песочницы на автоматическую проверку. Основной сайт обновляется только после успешных проверок.</p>
   <div class="submission-notice">
-    <h2>Как работает перенос</h2>
+    <h2>Порядок выпуска</h2>
     <ul>
       <li>Запуск доступен только владельцу после входа через Telegram.</li>
-      <li>Переносится только ветка <code>sandbox/integration</code>.</li>
-      <li>GitHub автоматически проверяет безопасность, тесты и сборку.</li>
-      <li>Если проверки пройдены и песочница не изменилась во время проверки, изменения автоматически объединяются в <code>main</code>.</li>
-      <li>При ошибке, конфликте или изменении исходной версии выпуск останавливается. Основной сайт остаётся без изменений.</li>
-      <li>Базы и пользовательские данные D1/KV не копируются.</li>
+      <li>Источником всегда является постоянная песочница <code>sandbox/integration</code>.</li>
+      <li>Проверяется точный снимок кода, зафиксированный в момент нажатия Save.</li>
+      <li>Если песочница изменится во время проверки, выпуск отменяется.</li>
+      <li>При ошибке или конфликте основной сайт остаётся без изменений.</li>
+      <li>Пользовательские данные D1 и файлы KV между средами не копируются.</li>
+      <li>Проверка запускается автоматическим циклом GitHub Actions, обычно в течение пяти минут.</li>
     </ul>
   </div>
   <p id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</p>
   <section id="release-controls" hidden>
     <button class="btn" type="button" id="release-start">Save</button>
     <p id="release-result" class="field-hint" role="status" aria-live="polite"></p>
-    <p id="release-actions-link" class="field-hint" hidden><a href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Посмотреть ход переноса в GitHub Actions</a></p>
+    <p id="release-sha" class="field-hint" hidden></p>
+    <p id="release-actions-link" class="field-hint" hidden><a id="release-actions-anchor" href="#" target="_blank" rel="noopener noreferrer">Посмотреть ход проверки</a></p>
   </section>
 </div>
 <script>
 (async () => {
+  const sandboxOrigin = "https://sandbox-integration.loshnica.pages.dev";
   const state = document.getElementById("release-owner-check");
   const controls = document.getElementById("release-controls");
   const button = document.getElementById("release-start");
   const result = document.getElementById("release-result");
-  const actionsLink = document.getElementById("release-actions-link");
+  const shaLine = document.getElementById("release-sha");
+  const actionsWrap = document.getElementById("release-actions-link");
+  const actionsAnchor = document.getElementById("release-actions-anchor");
+  let pollTimer = null;
+
+  if (location.origin !== sandboxOrigin) {
+    state.textContent = "Save доступен только в постоянной песочнице. Основной сайт не изменён.";
+    return;
+  }
+
+  const showRelease = release => {
+    if (!release) {
+      result.textContent = "Пока нет запросов на Save.";
+      shaLine.hidden = true;
+      actionsWrap.hidden = true;
+      return;
+    }
+    shaLine.hidden = false;
+    shaLine.textContent = "Снимок Sandbox: " + release.source_sha;
+    actionsWrap.hidden = true;
+    if (release.status === "queued") {
+      result.textContent = "Save ожидает автоматической проверки. Обычно она начинается в течение пяти минут.";
+      button.disabled = true;
+      button.textContent = "Save в очереди";
+    } else if (release.status === "running") {
+      result.textContent = "Проверки выполняются. Основной сайт пока не изменён.";
+      button.disabled = true;
+      button.textContent = "Проверка…";
+    } else if (release.status === "succeeded") {
+      result.textContent = "Проверки пройдены, изменения переданы в Production. Дождитесь завершения сборки основного сайта.";
+      button.disabled = false;
+      button.textContent = "Save";
+      if (release.workflow_run_url) {
+        actionsAnchor.href = release.workflow_run_url;
+        actionsWrap.hidden = false;
+      }
+    } else {
+      result.textContent = "Проверка не пройдена. Основной сайт не изменён. Код ошибки: " + (release.error_code || "не указан") + ".";
+      button.disabled = false;
+      button.textContent = "Повторить Save";
+      if (release.workflow_run_url) {
+        actionsAnchor.href = release.workflow_run_url;
+        actionsWrap.hidden = false;
+      }
+    }
+  };
+
+  const refreshStatus = async () => {
+    const response = await fetch("/api/owner/release/status", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("status_unavailable");
+    const data = await response.json();
+    showRelease(data.release);
+    if (data.release && ["queued", "running"].includes(data.release.status)) return true;
+    return false;
+  };
 
   try {
-    const response = await fetch("/api/admin/jobs", { credentials: "same-origin", cache: "no-store" });
-    if (!response.ok) {
-      state.textContent = response.status === 401
+    const ownerResponse = await fetch("/api/admin/jobs", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    if (!ownerResponse.ok) {
+      state.textContent = ownerResponse.status === 401
         ? "Войдите через Telegram под учётной записью владельца."
         : "Раздел доступен только владельцу сайта.";
       return;
     }
     state.textContent = "Доступ владельца подтверждён.";
     controls.hidden = false;
+    const active = await refreshStatus();
+    if (active) {
+      pollTimer = window.setInterval(async () => {
+        try {
+          const stillActive = await refreshStatus();
+          if (!stillActive && pollTimer) {
+            window.clearInterval(pollTimer);
+            pollTimer = null;
+          }
+        } catch {
+          result.textContent = "Не удалось обновить состояние. Обновите страницу позже.";
+        }
+      }, 10000);
+    }
   } catch {
     state.textContent = "Не удалось проверить права доступа. Кнопка скрыта.";
     return;
@@ -52,9 +129,9 @@ permalink: /owner/release/index.html
   button.addEventListener("click", async () => {
     if (button.disabled) return;
     button.disabled = true;
-    button.textContent = "Запускаем перенос…";
-    result.textContent = "Отправляем команду. Не закрывайте страницу.";
-    actionsLink.hidden = true;
+    button.textContent = "Ставим в очередь…";
+    result.textContent = "Запрашиваем проверку снимка Sandbox.";
+    actionsWrap.hidden = true;
 
     try {
       const response = await fetch("/api/owner/release", {
@@ -64,22 +141,33 @@ permalink: /owner/release/index.html
         body: "{}"
       });
       const data = await response.json().catch(() => ({}));
-
       if (response.status === 202 && data.ok) {
-        result.textContent = "Запуск принят. Проверки и перенос выполняются автоматически. Основной сайт обновится после успешного завершения.";
-        actionsLink.hidden = false;
-        button.textContent = "Перенос запущен";
-      } else if (data.error === "release_not_configured") {
-        result.textContent = "Нужна одноразовая настройка защищённого ключа GitHub в Cloudflare. Сам перенос пока не запускался.";
-        button.textContent = "Настройка ещё не завершена";
+        showRelease({
+          id: data.request_id,
+          source_sha: data.source_sha,
+          status: data.status || "queued",
+          workflow_run_url: null
+        });
+        if (pollTimer) window.clearInterval(pollTimer);
+        pollTimer = window.setInterval(async () => {
+          try {
+            const stillActive = await refreshStatus();
+            if (!stillActive && pollTimer) {
+              window.clearInterval(pollTimer);
+              pollTimer = null;
+            }
+          } catch {
+            result.textContent = "Запрос сохранён, но статус пока недоступен. Обновите страницу позже.";
+          }
+        }, 10000);
       } else {
-        result.textContent = data.message || "Не удалось запустить перенос. Основной сайт не изменён.";
-        button.textContent = "Повторить запуск";
+        result.textContent = data.message || "Не удалось поставить Save в очередь. Основной сайт не изменён.";
+        button.textContent = "Повторить Save";
         button.disabled = false;
       }
     } catch {
-      result.textContent = "Нет связи с сервером выпуска. Основной сайт не изменён.";
-      button.textContent = "Повторить запуск";
+      result.textContent = "Нет связи с сервером очереди. Основной сайт не изменён.";
+      button.textContent = "Повторить Save";
       button.disabled = false;
     }
   });
