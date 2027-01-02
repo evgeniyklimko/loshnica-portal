@@ -2337,33 +2337,33 @@ html[data-weather="snow"] .submission-submit:after{
 }
 .history-controls{
   display:grid;
-  grid-template-columns:minmax(230px,.9fr) minmax(0,1.1fr);
-  gap:17px;
-  align-items:end;
-  margin:0 0 28px;
-  padding:16px;
-  border:1px solid rgba(130,111,76,.13);
-  border-radius:19px;
-  background:rgba(255,254,247,.7);
+  grid-template-columns:minmax(0,1fr);
+  gap:13px;
+  margin:0 0 23px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
 }
-.history-search,.history-year-filter{display:flex;flex-direction:column;gap:8px;min-width:0}
-.history-search>span:first-child,.history-year-filter>span{
-  color:#706d58;
-  font-size:.77rem;
-  font-weight:900;
+.history-search,.history-year-filter{display:flex;flex-direction:column;gap:7px;min-width:0}
+.history-control-label{
+  color:#77715e;
+  font-size:.73rem;
+  font-weight:850;
+  letter-spacing:.025em;
 }
 .history-search-field{
   display:flex;
   align-items:center;
-  min-height:48px;
-  gap:9px;
-  padding:0 12px;
-  border:1px solid rgba(130,111,76,.2);
-  border-radius:14px;
+  min-height:46px;
+  gap:10px;
+  padding:0 14px;
+  border:1px solid #ded8c8;
+  border-radius:13px;
   background:#fffef9;
-  box-shadow:inset 2px 2px 5px rgba(70,62,44,.04),inset -2px -2px 5px rgba(255,255,255,.9);
+  box-shadow:0 2px 7px rgba(58,52,39,.035);
 }
-.history-search-field>span{color:#a18d67;font-size:1.5rem;line-height:1}
+.history-search-field>span{color:#9b8a67;font-size:1.35rem;line-height:1}
 .history-search-field input{
   width:100%;
   min-width:0;
@@ -2377,24 +2377,24 @@ html[data-weather="snow"] .submission-submit:after{
   font-size:16px;
 }
 .history-search-field input::placeholder{color:#a6a18f}
-.history-search-field:focus-within{border-color:#b4a47d;box-shadow:0 0 0 3px rgba(176,157,113,.16),inset 1px 1px 3px rgba(70,62,44,.035)}
+.history-search-field:focus-within{border-color:#ad9b73;box-shadow:0 0 0 3px rgba(176,157,113,.13)}
 .history-year-buttons{display:flex;flex-wrap:wrap;gap:7px}
 .history-year-button{
-  min-height:34px;
-  padding:7px 11px;
-  border:1px solid rgba(130,111,76,.19);
-  border-radius:999px;
+  min-height:33px;
+  padding:6px 12px;
+  border:1px solid #ded8c8;
+  border-radius:9px;
   background:#fffef9;
-  color:#7a725e;
+  color:#77715e;
   font-family:inherit;
-  font-size:.77rem;
-  font-weight:850;
+  font-size:.76rem;
+  font-weight:800;
   line-height:1.1;
   cursor:pointer;
   transition:background .16s ease,border-color .16s ease,transform .16s ease;
 }
-.history-year-button:hover{transform:translateY(-1px);border-color:#c1b18d}
-.history-year-button.is-active{border-color:#827453;background:#827453;color:#fff;box-shadow:0 5px 12px rgba(87,77,52,.14)}
+.history-year-button:hover{transform:translateY(-1px);border-color:#b9aa87}
+.history-year-button.is-active{border-color:#827453;background:#827453;color:#fff;box-shadow:0 3px 8px rgba(87,77,52,.1)}
 .history-year-button:focus-visible{outline:3px solid rgba(176,157,113,.3);outline-offset:2px}
 .history-timeline{position:relative;display:grid;gap:14px}
 .history-timeline:before{
@@ -2518,7 +2518,7 @@ html[data-weather="snow"] .submission-submit:after{
   .history-library-heading{align-items:flex-start;margin-bottom:16px}
   .history-library-heading h2{font-size:1.55rem}
   .history-library-heading p:not(.history-kicker){font-size:.82rem}
-  .history-controls{gap:13px;padding:13px;border-radius:17px;margin-bottom:21px}
+  .history-controls{gap:12px;padding:0;border:0;border-radius:0;margin-bottom:19px;background:transparent}
   .history-timeline{gap:11px}
   .history-timeline:before{left:10px;top:17px}
   .history-entry{grid-template-columns:20px minmax(0,1fr);gap:0 10px}
@@ -2946,74 +2946,9 @@ html[data-weather="snow"] .submission-submit:after{
   font-weight:900;
   font-variant-numeric:tabular-nums;
 }
-.directory-tools{
-  display:grid;
-  grid-template-columns:minmax(220px,.95fr) minmax(0,1.05fr);
-  gap:18px;
-  align-items:end;
-  margin:0 0 24px;
-  padding:17px;
-  border:1px solid rgba(110,133,103,.13);
-  border-radius:20px;
-  background:rgba(255,255,250,.65);
-}
-.directory-search,.directory-filter-block{display:flex;flex-direction:column;gap:8px;min-width:0}
-.directory-search>span:first-child,.directory-filter-label{
-  color:#526a55;
-  font-size:.78rem;
-  font-weight:900;
-}
-.directory-search-field{
-  display:flex;
-  align-items:center;
-  min-width:0;
-  min-height:49px;
-  gap:9px;
-  padding:0 12px;
-  border:1px solid rgba(104,128,98,.22);
-  border-radius:15px;
-  background:#fffef8;
-  box-shadow:inset 2px 2px 5px rgba(43,65,48,.045),inset -2px -2px 5px rgba(255,255,255,.9);
-}
-.directory-search-symbol{color:#82977b;font-size:1.5rem;line-height:1}
-.directory-search-field input{
-  width:100%;
-  min-width:0;
-  min-height:45px;
-  padding:8px 0;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:#294632;
-  font:inherit;
-  font-size:16px;
-}
-.directory-search-field input::placeholder{color:#9aa696}
-.directory-search-field:focus-within{border-color:#8ba482;box-shadow:0 0 0 3px rgba(130,156,121,.17),inset 1px 1px 3px rgba(43,65,48,.035)}
-.directory-search-field kbd{
-  flex:0 0 auto;
-  padding:4px 7px;
-  border:1px solid #e4e9df;
-  border-radius:7px;
-  background:#f4f6ef;
-  color:#82907f;
-  font:700 .65rem/1 system-ui,sans-serif;
-}
-.directory-filters{display:flex;flex-wrap:wrap;gap:7px}
-.directory-filter{
-  min-height:34px;
-  padding:7px 11px;
-  border:1px solid rgba(104,128,98,.18);
-  border-radius:999px;
-  background:#fffef8;
-  color:#607362;
-  font-family:inherit;font-size:.77rem;line-height:1.1;font-weight:800;
-  cursor:pointer;
-  transition:background .16s ease,border-color .16s ease,transform .16s ease;
-}
-.directory-filter:hover{transform:translateY(-1px);border-color:#a9bea0}
-.directory-filter.is-active{border-color:#526f54;background:#526f54;color:#fff;box-shadow:0 5px 12px rgba(49,83,53,.15)}
-.directory-filter:focus-visible{outline:3px solid rgba(130,156,121,.3);outline-offset:2px}
+/* Directory: no search field for a short, browsable contact list. */
+.directory-browser-heading{margin-bottom:18px}
+.directory-browser-heading p:not(.directory-section-kicker){max-width:52ch}
 .directory-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));

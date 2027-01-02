@@ -21,21 +21,21 @@ permalink: /history/index.html
       <div>
         <p class="history-kicker">ХРОНИКА И МАТЕРИАЛЫ</p>
         <h2 id="history-library-title">Историческая лента</h2>
-        <p>Найдите рассказ по году или словам в заголовке и описании.</p>
+        <p>Фильтруйте хронику по году или найдите знакомое имя и событие.</p>
       </div>
       <span class="history-count" id="history-count" aria-live="polite">{{ items.length }} материалов</span>
     </div>
 
     <div class="history-controls">
       <label class="history-search">
-        <span>Поиск по истории</span>
+        <span class="history-control-label">Поиск по материалам</span>
         <span class="history-search-field">
           <span aria-hidden="true">⌕</span>
           <input id="history-search-input" type="search" placeholder="Например, церковь, школа, фамилия…" autocomplete="off">
         </span>
       </label>
       <div class="history-year-filter">
-        <span>Период</span>
+        <span class="history-control-label">Выберите год</span>
         <div id="history-year-buttons" class="history-year-buttons" aria-label="Фильтр по году">
           <button type="button" class="history-year-button is-active" data-year="all" aria-pressed="true">Все годы</button>
         </div>
