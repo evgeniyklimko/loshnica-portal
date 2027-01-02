@@ -79,7 +79,7 @@ assert.ok(layout.includes('account-menu.css?v=20270102-10') && layout.includes('
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
-assert.ok(layout.includes('site.css?v=20270102-18') && sw.includes('site.css?v=20270102-18') && sw.includes('"v56"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(layout.includes('site.css?v=20270102-18') && sw.includes('site.css?v=20270102-18') && sw.includes('"v57"'), "Footer theme and page transition CSS must be cache-versioned");
 assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
 
 assert.ok(css.includes('grid-template-areas:"brand nav weather"!important') && css.includes('grid-template-rows:60px!important') && css.includes('grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.2fr)!important'), "Header must keep brand, five buttons and weather in one row on mobile");
@@ -97,3 +97,7 @@ assert.ok(css.includes('account-nav-avatar{') && css.includes('width:32px!import
 
 assert.ok(css.includes('#weather-widget.weather-temp') && css.includes('height:42px!important') && css.includes('block-size:42px!important'), "Weather control must remain visibly shorter than the masthead row");
 assert.ok(accountMenuCss.includes('.account-nav-icon .account-nav-avatar img') && accountMenuCss.includes('max-height:32px!important'), "Cabinet avatar image must match the 32px navigation glyph size at every breakpoint");
+
+assert.ok(css.includes('#weather-widget.weather-temp{') && css.includes('justify-content:center!important') && css.includes('gap:2px!important'), "Weather temperature and icon must sit together as one centered group");
+assert.ok(css.includes('background-color:#FFFFFF!important') && css.includes('.nav-tile-icon{') && css.includes('.account-nav-trigger'), "All masthead buttons and icon wells must use the same fill as the white header");
+assert.ok(accountMenuCss.includes('background-color:#FFFFFF!important') && accountMenuCss.includes('.account-nav-login'), "Signed-in and guest account buttons must share the header fill");
