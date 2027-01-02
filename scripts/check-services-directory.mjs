@@ -76,6 +76,14 @@ assert.ok(publicApi.includes('env.ALLOW_PREVIEW_TEST_SUBMISSIONS === "true"'), "
 assert.ok(publicApi.includes('hostname === "sandbox-integration.loshnica.pages.dev"'), "Preview bypass must be restricted to the permanent Sandbox hostname.");
 assert.ok(!publicApi.includes('hostname.endsWith(".loshnica.pages.dev")'), "Temporary branch previews must not bypass Turnstile.");
 assert.ok(publicApi.includes("DELETE FROM service_rate_limits WHERE created_at < datetime('now', '-24 hours')"), "The rate-limit ledger must be cleaned up.");
+// The rate-limit cleanup and reservation must stay in the same atomic batch.
+// Keep cleanup and reservation atomic to prevent concurrent submissions bypassing the cap.
+assert.match(publicApi, /env\.DB\.batch\(\[/, "Rate-limit cleanup and reservation must use one atomic D1 batch.");
+assert.ok(publicApi.indexOf("DELETE FROM service_rate_limits") < publicApi.indexOf("INSERT INTO service_rate_limits"), "The cleanup must run before the atomic reservation.");
+assert.match(page, /services-category-card/);
+assert.match(page, /id="services-live-feed"/);
+assert.match(page, /id="services-live-count"/);
+assert.match(page, /fetch\("\/api\/services"/);
 assert.ok(page.includes("form.reset();form.elements.mode.value=mode;category.value=selectedCategory;"), "A successful submission must preserve the selected mode and category for the next entry.");
 assert.ok(page.includes("window.turnstile.reset()"), "The Turnstile challenge must reset after every submission attempt so its one-time token is not reused.");
 

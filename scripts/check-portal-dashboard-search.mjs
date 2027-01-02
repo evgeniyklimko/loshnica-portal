@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [eleventy, home, news, search, searchIndex, layout, weather, sw, css] = await Promise.all([
+const [eleventy, home, news, search, searchIndex, layout, weather, sw, css, jobs] = await Promise.all([
   read(".eleventy.js"), read("src/index.njk"), read("src/news.njk"),
   read("src/search.njk"), read("src/search-index.njk"),
   read("src/_includes/layout.njk"), read("assets/weather.js"),
-  read("src/sw.js"), read("assets/site.css")
+  read("src/sw.js"), read("assets/site.css"), read("src/jobs.njk")
 ]);
 assert.ok(eleventy.includes('addCollection("searchable"'), "Searchable collection is required");
 assert.ok(eleventy.includes('addCollection("latestPosts"'), "Homepage latest-posts collection is required");
 assert.ok(eleventy.includes('addCollection("newsPosts"'), "News must have its own collection");
-assert.ok(home.includes("dashboard-welcome") && home.includes("kpi-grid"), "Dashboard homepage is required");
+assert.ok(home.includes("home-feature-shell") && home.includes("home-stats"), "Editorial homepage and compact metrics are required");
 assert.ok(news.includes("collections.newsPosts"), "News page must not mix in history and people posts");
 assert.ok(search.includes("/search-index.json"), "Search page must load the static index");
 assert.ok(search.includes('fetch("/api/community"'), "Search must include published community submissions");
@@ -28,4 +28,25 @@ for (const state of states) {
 }
 assert.ok(css.includes(".dashboard-welcome") && css.includes(".search-page-form"), "Dashboard and search styles are required");
 assert.equal((css.match(/{/g) || []).length, (css.match(/}/g) || []).length, "CSS braces must be balanced");
-console.log("Portal dashboard, search and weather checks passed.");
+assert.ok(search.includes("search-category") && search.includes("search-sort"), "Search category and sort filters are required");
+assert.ok(search.includes("search-pagination") && search.includes("function renderPagination") && search.includes("pageSize = 12"), "Search results must use accessible pagination");
+assert.ok(search.includes('url.searchParams.set("page"'), "Search page number must be shareable in the URL");
+assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
+assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
+assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v38"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide five touch-friendly primary destinations");
+assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
+assert.ok(layout.includes('Объявле<wbr>ния') && css.includes('.nav-tile[href="/announcements/"] .nav-tile-label') && css.includes('text-overflow:clip!important'), "Narrow-phone announcements label must wrap instead of truncating");
+assert.ok(css.includes("padding:4px 2px!important") && css.includes("gap:3px!important"), "Wrapped announcements label must fit within the narrow touch target");
+
+
+assert.ok(css.includes('max-height:min(420px,calc(100dvh - 150px))!important') && css.includes('overflow-y:auto!important'), "Mobile More menu must remain scrollable on short screens");
+assert.ok(css.includes('.nav-more>summary.nav-tile:focus-visible') && css.includes('.nav-more-menu a{min-height:44px}'), "Mobile More menu must provide visible keyboard focus and 44px touch targets");
+assert.ok(layout.includes('site.css?v=20270102-4') && sw.includes('site.css?v=20270102-4'), "Layout and Service Worker must use the same mobile header stylesheet version");
+assert.ok(jobs.includes('id="resident-jobs-status"') && jobs.includes('aria-atomic="true"'), "Vacancy feed must expose a concise accessible status");
+assert.ok(jobs.includes('id="resident-jobs-feed" aria-busy="true"') && !jobs.includes('id="resident-jobs-feed" aria-live="polite"'), "Vacancy cards must not be announced as one large live region");
+assert.ok(jobs.includes('feed.replaceChildren(make("p", "empty", emptyText))') && jobs.includes('feed.setAttribute("aria-busy", "false")'), "Vacancy feed must clear loading state for empty results");
+assert.ok(jobs.includes("Показано вакансий:"), "Vacancy search must announce the result count");
+assert.ok(layout.includes('rel="apple-touch-icon"') && layout.includes('navigator.serviceWorker.register'), "PWA icon and Service Worker registration are required");
+console.log("Portal dashboard, search, PWA and weather checks passed.");

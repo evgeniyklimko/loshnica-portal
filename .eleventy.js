@@ -35,7 +35,8 @@ module.exports = function (eleventyConfig) {
       title: item.data.title,
       description: item.data.description || "",
       category: item.data.category || item.data.kind || "Материал",
-      url: item.url
+      url: item.url,
+      date: item.date instanceof Date ? item.date.toISOString() : ""
     }))
   );
   eleventyConfig.addCollection("latestPosts", api =>

@@ -28,7 +28,7 @@ permalink: /people/index.html
         <p>Портреты жителей, семейные воспоминания и рассказы о людях, чья жизнь связана с Лошницей.</p>
       </div>
       {% if collections.peoplePosts.length %}
-        <span class="people-count" id="people-count" aria-live="polite">{{ collections.peoplePosts.length }} историй</span>
+        <span class="people-count" id="people-count" role="status" aria-live="polite" aria-atomic="true">{{ collections.peoplePosts.length }} историй</span>
       {% endif %}
     </div>
 
@@ -38,9 +38,10 @@ permalink: /people/index.html
         <span>Найти историю</span>
         <input id="people-search" type="search" placeholder="Имя, семья, занятие…" autocomplete="off">
       </label>
-      <div class="people-stories" id="people-stories" aria-live="polite">
+      <div class="people-stories" id="people-stories">
         {% for item in items %}
           <a class="people-story-card" href="{{ item.url }}" data-search="{{ item.data.title }} {{ item.data.description }}">
+            {% if item.data.image %}<img class="people-story-image" src="{{ item.data.image }}" alt="{{ item.data.image_alt or item.data.title }}" width="800" height="500" loading="lazy" decoding="async">{% endif %}
             <span class="people-story-date">{{ item.date | date("dd.LL.yyyy", "Europe/Minsk") }}</span>
             <strong>{{ item.data.title }}</strong>
             {% if item.data.description %}<span class="people-story-description">{{ item.data.description }}</span>{% endif %}

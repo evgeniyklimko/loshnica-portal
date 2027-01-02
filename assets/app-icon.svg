@@ -18,9 +18,9 @@
     <path d="M90 321 172 273l64 34 71-45 133 77v118H90Z" fill="url(#field)"/>
     <g stroke="#725a43" stroke-width="7" stroke-linejoin="round">
       <path d="m125 286 43-38 44 38v56h-87Z" fill="#f8f2df"/>
-      <path d="m116 287 52-49 53 49" fill="#a96c51"/>
+      <path d="m116 287 52-49 53 49" fill="#64748B"/>
       <path d="m245 272 43-39 47 39v59h-90Z" fill="#f8f2df"/>
-      <path d="m235 273 53-50 58 50" fill="#a96c51"/>
+      <path d="m235 273 53-50 58 50" fill="#64748B"/>
     </g>
     <g fill="#4d6c4e"><circle cx="115" cy="212" r="37"/><circle cx="143" cy="185" r="42"/><circle cx="178" cy="214" r="34"/></g>
     <path d="M0 416c95-58 150-37 204-9 49 25 86 23 140-3 54-26 99-26 168 11v95H0Z" fill="#355c43"/>
