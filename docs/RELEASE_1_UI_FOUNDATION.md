@@ -35,3 +35,11 @@ Cloudflare Pages preview deployments use the existing Preview environment and it
 - [ ] Production health and data remain unchanged.
 
 This document records scope; it is not an approval to merge or publish.
+
+## Preview deployment
+
+- Cloudflare Pages deployment: `53716253-8ccd-4cd7-a5d1-d73dc41c54d5`.
+- Preview URL: https://53716253.loshnica.pages.dev
+- Cloudflare build: SUCCESS.
+- Cloudflare deploy: SUCCESS.
+- Preview uses the isolated Sandbox D1 and KV bindings; Production resources were not changed.
