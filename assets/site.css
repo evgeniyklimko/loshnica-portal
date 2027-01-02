@@ -9337,28 +9337,12 @@ body.homepage .header .nav-tile,body.homepage .header .nav-more>summary{color:#4
   }
 }
 
-
-/* Release 7: supporting styles for directory contacts and resident stories. */
-.directory-phone-detail{align-items:flex-start}
-.directory-phone-list{display:flex;min-width:0;flex-wrap:wrap;gap:7px 12px}
-.directory-phone-list a{display:inline-flex;min-height:36px;align-items:center;padding:5px 10px;border:1px solid #DCE7F4;border-radius:10px;background:#F5F8FD;color:#2457C5;font-size:.84rem;font-weight:850;font-variant-numeric:tabular-nums;text-decoration:none;text-underline-offset:3px}
-.directory-phone-list a:hover{border-color:#AFC5E2;background:#EDF4FF;color:#173F91;text-decoration:underline}
-.directory-phone-list a:focus-visible{outline:3px solid rgba(36,87,197,.25);outline-offset:2px}
-.people-story-image{display:block;width:100%;height:auto;max-height:220px;aspect-ratio:16/10;object-fit:cover;border:1px solid #E5EAF1;border-radius:13px;background:#F1F5F9}
-.people-story-card .people-story-image + .people-story-date{margin-top:1px}
-.announcements-page .listing-section>.cards>.card{overflow:hidden}
-.announcements-page .listing-section>.cards>.card .card-image{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
-.announcements-page .listing-section>.cards>.card .card-content{display:grid;gap:8px;padding:16px}
-.announcements-page .listing-section>.cards>.card .card-content>small{color:var(--text-muted);font-size:.76rem;font-weight:800}
-.announcements-page .listing-section>.cards>.card .card-content>b{color:var(--text-main);font-size:1rem}
-.announcements-page .listing-section>.cards>.card .card-content>p{margin:0;color:var(--text-muted);line-height:1.5}
-@media(max-width:420px){.directory-phone-list{gap:6px}.directory-phone-list a{min-height:40px;padding:6px 9px;font-size:.8rem}}
-@media(max-width:680px){.people-story-image{max-height:240px;aspect-ratio:16/9}}
-
-/* Improve contrast and keyboard focus for the community-story call to action. */
-.people-primary-action{background:#1E293B;color:#FFFFFF!important;border-color:#1E293B}
-.people-primary-action:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
-.announcements-page .listing-section>.cards>.card:focus-visible{outline:3px solid #2563EB;outline-offset:3px}
+/* Historical gallery: two illustrations for the postwar children's home story. */
+.history-entry-visual.has-secondary-image{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;padding:8px;aspect-ratio:16/7}
+.history-entry-visual.has-secondary-image>img{min-width:0;height:100%;border-radius:8px;object-fit:cover}
+.history-entry-visual.has-secondary-image>.history-entry-extra-image{grid-column:2;grid-row:1}
+.history-entry-visual.has-secondary-image>.history-visual-label{right:15px;bottom:15px}
+@media(max-width:520px){.history-entry-visual.has-secondary-image{gap:5px;padding:5px}}
 
 /* Keep the owner-only release action hidden until /api/auth/me confirms site_admin. */
 .nav-more-menu a[hidden]{display:none!important}
