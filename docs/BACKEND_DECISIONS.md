@@ -2,6 +2,52 @@
 
 Updated: 30 December 2026. This note supplements docs/TECHNICAL_SPEC.md.
 
+## Migration checkpoint — 2 January 2027
+
+The owner has directed that the permanent Sandbox become the active development source and that Production be brought up to date in small, controlled releases. Development continues on `sandbox/integration`; Production remains on `main`. Do not copy Sandbox D1 records or KV objects into Production.
+
+### Read-only environment snapshot
+
+- Production Pages project: `loshnica`, production branch `main`; canonical URL `https://loshnica.pages.dev`.
+- Permanent Sandbox: `sandbox/integration`; canonical URL `https://sandbox-integration.loshnica.pages.dev`.
+- Production code SHA at the last confirmed release: `438fcd2a3e32e6bf2d9a0dc6ad4a6ce9934aad69`.
+- Promotion candidate: PR #89, `sandbox/integration` → `main`; Draft, 308 commits, 212 changed files. Keep it Draft until each release slice passes review and acceptance. A successful build alone is not visual or functional acceptance.
+- GitHub Actions `Build site` for PR #89 head `b5b3118d59f0413fba7a4151773395e572ed552d`: SUCCESS.
+- Sandbox `GET /api/health`: `status=ok`, `database=connected`, `auth_ready=true`, `uploads_ready=true`, `turnstile_ready=true`, no missing configuration. Production health check was rate-limited during this audit and remains unverified.
+- Production and Sandbox use separate D1 databases and separate private KV namespaces. Never copy test records or photo objects across environments.
+
+### D1 differences found during read-only comparison
+
+Point-in-time row counts:
+- Production: 2 users, 3 auth sessions, 0 submissions, 0 comments, 0 rides, 0 services.
+- Sandbox: 2 users, 3 auth sessions, 9 submissions, 3 comments, 3 rides, 0 services.
+
+Schema inventory:
+- Production has the `d1_migrations` ledger with migrations `0004` through `0017`; `0017_services_directory.sql` is recorded as applied.
+- Sandbox has no `d1_migrations` table in its current database snapshot.
+- Sandbox has two additional tables, `comment_reports` and `comment_moderation_audit`, and additional comment-threading/hiding columns (`parent_id`, `depth`, `hidden_at`, `hidden_by`, `hidden_note`). The current repository migration directory ends at `0017_services_directory.sql`; no corresponding later migration file was found.
+- These differences must be traced to current code references before any schema change. Do not copy the extra tables or columns merely because they exist in Sandbox. Any required schema change must be captured in a numbered, repeatable migration and tested on Sandbox before Production.
+
+### Staged promotion procedure
+
+1. Keep Sandbox as the sole integration target. Merge feature work into Sandbox only after its own review; do not merge unrelated open feature PRs into Production.
+2. Split the promotion candidate into small release slices by responsibility (public visual shell/content, public interactions, authenticated/community functions, owner/moderation functions). Do not promote the entire 212-file PR as one unreviewed unit.
+3. For each slice: inspect the exact diff, confirm it does not depend on Sandbox-only schema or test data, run static checks and Eleventy build, deploy to permanent Sandbox, then perform browser/device and functional acceptance.
+4. Before any Production D1 change: schedule the maintenance window, create a durable external SQL backup, verify its integrity, restore it into a scratch database, and compare the restored schema/counts. The earlier export is not a verified retained backup and does not satisfy this gate.
+5. Before each Production release: verify Production `/api/health`, Telegram OIDC and Turnstile readiness; complete real sign-in and the relevant owner/user scenarios on Sandbox first. Never expose or copy secret values.
+6. Promote only the accepted code slice to `main`. Apply only the numbered schema migrations required by that slice, after backup/restore acceptance. Do not copy Sandbox D1 rows or KV files.
+7. After deployment, re-check Production health, key public routes, authentication, submissions/moderation as applicable, and preserve a rollback reference to the previous successful Pages deployment.
+
+### Current release blockers
+
+- Production `/api/health` readiness is not yet verified.
+- Real owner Telegram sign-in and end-to-end Turnstile/submission/moderation acceptance remain outstanding.
+- A durable retained Production D1 backup and restore-to-scratch rehearsal are not verified.
+- The Sandbox-only schema differences need code-reference analysis and a migration decision.
+- Final iPad/iPhone visual acceptance remains outstanding.
+
+No Production deployment, D1 write, KV copy, user-data copy, or secret change was performed during this checkpoint. No Telegram publication was sent.
+
 ## Current operational status — 30 December 2026
 
 This dated status supersedes earlier deployment snapshots and future-stage notes below. Historical decisions remain useful, but do not use their old deployment status as the current state.
