@@ -60,7 +60,7 @@ assert.ok(layout.includes('class="account-nav-login nav-tile"'), "Guest account 
 const accountMenu = await read("assets/account-menu.js");
 const accountMenuCss = await read("assets/account-menu.css");
 assert.ok(accountMenu.includes('fetch("/api/auth/me"') && accountMenu.includes('data.authenticated !== true'), "Header account must reflect the server-verified session state");
-assert.ok(accountMenu.includes('"account-nav-trigger nav-tile"') && accountMenu.includes('"account-nav-login nav-tile"') && accountMenu.includes('"nav-tile-label", "Кабинет"'), "Account must use the same wide navigation tile style as the primary buttons");
+assert.ok(accountMenu.includes('"account-nav-trigger nav-tile"') && accountMenu.includes('"nav-tile-label", "Кабинет"') && accountMenu.includes('panel.setAttribute("popover", "manual")'), "Account must use the navigation tile style and a top-layer information panel");
 assert.ok(accountMenu.includes('fetch("/api/auth/logout"') && accountMenu.includes('user.display_name'), "Signed-in account menu must show identity and provide real logout");
 assert.ok(!accountMenu.includes('addLink(links, "/account/", "Мой профиль")'), "Account dropdown must not duplicate the profile link shown by the header identity");
 assert.ok(accountMenu.includes('url.pathname.startsWith("/i/userpic/")'), "Account avatar must accept Telegram's public profile photo URL format");
