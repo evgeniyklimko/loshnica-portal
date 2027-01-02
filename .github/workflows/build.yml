@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check one-click release protection
+        run: node scripts/check-one-click-release.mjs
       - name: Check ride mode choice controls
         run: node scripts/check-ride-mode-choices.mjs
       - name: Check ride privacy and authorization
