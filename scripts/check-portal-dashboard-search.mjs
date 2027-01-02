@@ -47,7 +47,7 @@ assert.ok(css.includes("padding:4px 2px!important") && css.includes("gap:3px!imp
 
 assert.ok(css.includes('max-height:min(420px,calc(100dvh - 150px))!important') && css.includes('overflow-y:auto!important'), "Mobile More menu must remain scrollable on short screens");
 assert.ok(css.includes('.nav-more>summary.nav-tile:focus-visible') && css.includes('.nav-more-menu a{min-height:44px}'), "Mobile More menu must provide visible keyboard focus and 44px touch targets");
-assert.ok(layout.includes('site.css?v=20270102-24') && sw.includes('site.css?v=20270102-24'), "Layout and Service Worker must use the same mobile header stylesheet version");
+assert.ok(layout.includes('site.css?v=20270102-25') && sw.includes('site.css?v=20270102-25'), "Layout and Service Worker must use the same mobile header stylesheet version");
 assert.ok(jobs.includes('id="resident-jobs-status"') && jobs.includes('aria-atomic="true"'), "Vacancy feed must expose a concise accessible status");
 assert.ok(jobs.includes('id="resident-jobs-feed" aria-busy="true"') && !jobs.includes('id="resident-jobs-feed" aria-live="polite"'), "Vacancy cards must not be announced as one large live region");
 assert.ok(jobs.includes('feed.replaceChildren(make("p", "empty", emptyText))') && jobs.includes('feed.setAttribute("aria-busy", "false")'), "Vacancy feed must clear loading state for empty results");
@@ -79,7 +79,7 @@ assert.ok(layout.includes('account-menu.css?v=20270102-10') && layout.includes('
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
-assert.ok(layout.includes('site.css?v=20270102-24') && sw.includes('site.css?v=20270102-24') && sw.includes('"v63"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(layout.includes('site.css?v=20270102-25') && sw.includes('site.css?v=20270102-25') && sw.includes('"v64"'), "Footer theme and page transition CSS must be cache-versioned");
 assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
 
 assert.ok(css.includes('grid-template-areas:"nav"!important') && css.includes('grid-template-columns:minmax(0,1fr)!important') && css.includes('grid-template-rows:60px!important'), "Header must keep brand, five buttons and weather in one row on mobile");
