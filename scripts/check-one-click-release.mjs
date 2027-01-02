@@ -27,6 +27,8 @@ includes(endpoint, "admin.telegram_sub !== env.ADMIN_TELEGRAM_SUBJECT");
 includes(endpoint, 'new URL(request.url).origin !== SANDBOX_ORIGIN');
 includes(endpoint, 'env.PUBLIC_ORIGIN !== SANDBOX_ORIGIN');
 includes(endpoint, "INSERT INTO owner_release_requests");
+includes(endpoint, "workflow_stale");
+includes(endpoint, "datetime(");
 assert.doesNotMatch(endpoint, /GITHUB_RELEASE_TOKEN|Authorization.*Bearer/i, "The website must not store or use a GitHub PAT.");
 
 includes(pending, "SELECT id, source_sha, created_at");
