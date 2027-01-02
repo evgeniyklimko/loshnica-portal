@@ -6238,7 +6238,7 @@ body.homepage .header .nav-more>summary{color:#244B78}
 body.homepage .header .nav-tile:hover,
 body.homepage .header .nav-tile[aria-current="page"],
 body.homepage .header .nav-more>summary:hover{
-  background:rgba(255,255,255,.72);
+  background:#FFFFFF;
   color:#1D4ED8;
 }
 .home-feature-shell{
