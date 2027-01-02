@@ -65,6 +65,7 @@ includes(workflow, "GH_TOKEN: ${{ github.token }}");
 includes(workflow, "scripts/owner-release-callback.mjs");
 includes(workflow, "steps.delta.outputs.has_changes == 'true'");
 includes(workflow, "git ls-remote origin refs/heads/sandbox/integration");
+includes(workflow, 'pulls/$pr_number/merge" -f sha="$CHECKED_SHA"');
 includes(workflow, "Wait for the exact Production Pages deployment");
 includes(workflow, "build-info.json?expected=$production_sha");
 includes(buildInfo, 'writeFile("_site/build-info.json"');
