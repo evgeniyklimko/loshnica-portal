@@ -34,6 +34,7 @@ jobs:
         run: node scripts/check-section-hero-illustrations.mjs
       - name: Check dashboard, search and weather
         run: node scripts/check-portal-dashboard-search.mjs
+      # Preview-only historical copy; editorial review is required before Production.
       - name: Check history image mapping
         run: node scripts/check-history-image-map.mjs
       - name: Check community page transfer
