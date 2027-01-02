@@ -2,6 +2,8 @@
 
 /* Header account menu: visible identity for signed-in residents. */
 .account-nav{position:relative;z-index:220;flex:0 0 auto;min-width:0}
+.account-nav-trigger,.account-nav-login{list-style:none}
+.account-nav-trigger::-webkit-details-marker{display:none}
 .account-nav-trigger,.account-nav-login{
   display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
   max-width:190px;padding:5px 12px;border:1px solid #DCE5EF;border-radius:999px;
