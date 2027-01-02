@@ -1,0 +1,46 @@
+---
+layout: layout.njk
+title: Выпуск на основной сайт
+description: Безопасное применение проверенных изменений портала Лошницы к Production.
+permalink: /owner/release/index.html
+---
+<main class="wrap page owner-release-page">
+  <p class="eyebrow">ПАНЕЛЬ ВЛАДЕЛЬЦА · ВЫПУСК</p>
+  <h1>Применение изменений</h1>
+  <p class="lead">Здесь можно подготовить перенос проверенной версии сайта из песочницы на основной сайт. Публикация не запускается одним случайным нажатием: сначала создаётся выпуск на GitHub, затем вы проверяете состав изменений и подтверждаете слияние.</p>
+  <section class="submission-notice" aria-labelledby="release-safety-title">
+    <h2 id="release-safety-title">Что будет проверено</h2>
+    <ul>
+      <li>Выбранная ветка должна быть release-веткой проекта, а не Sandbox.</li>
+      <li>GitHub создаст отдельный запрос на выпуск в ветку main.</li>
+      <li>Проверки сборки и безопасности должны завершиться успешно.</li>
+      <li>Production получает изменения только после вашего отдельного подтверждения слияния.</li>
+      <li>Тестовые записи Sandbox, D1 и KV не копируются в Production.</li>
+    </ul>
+  </section>
+  <div id="release-owner-check" class="submission-notice" role="status" aria-live="polite">Проверяем права владельца…</div>
+  <section id="release-controls" hidden>
+    <p class="field-hint">Нажмите кнопку, чтобы открыть защищённую процедуру подготовки выпуска. На GitHub выберите проверенную release-ветку и подтвердите запуск. Затем откройте созданный запрос, просмотрите изменения и только после этого нажмите Merge.</p>
+    <a class="btn" href="https://github.com/evgeniyklimko/loshnica-portal/actions/workflows/promote-production.yml" target="_blank" rel="noopener noreferrer">Применить к основному сайту</a>
+    <p class="field-hint">Кнопка не отправляет данные сайта и не публикует ничего напрямую. Она открывает ручной выпуск на GitHub. Без вашего подтверждения Production не меняется.</p>
+  </section>
+</main>
+<script>
+(async () => {
+  const state = document.getElementById("release-owner-check");
+  const controls = document.getElementById("release-controls");
+  try {
+    const response = await fetch("/api/admin/jobs", { credentials: "same-origin", cache: "no-store" });
+    if (response.ok) {
+      state.textContent = "Доступ владельца подтверждён.";
+      controls.hidden = false;
+    } else {
+      state.textContent = response.status === 401
+        ? "Войдите через Telegram под учётной записью владельца."
+        : "Раздел доступен только владельцу сайта.";
+    }
+  } catch {
+    state.textContent = "Не удалось проверить доступ. Кнопка скрыта до успешной проверки.";
+  }
+})();
+</script>
