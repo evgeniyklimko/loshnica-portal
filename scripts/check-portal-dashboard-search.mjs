@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-const [eleventy, home, news, search, searchIndex, layout, weather, sw, css, jobs] = await Promise.all([
+const [eleventy, home, news, search, searchIndex, layout, weather, sw, css, jobs, weatherApi] = await Promise.all([
   read(".eleventy.js"), read("src/index.njk"), read("src/news.njk"),
   read("src/search.njk"), read("src/search-index.njk"),
   read("src/_includes/layout.njk"), read("assets/weather.js"),
-  read("src/sw.js"), read("assets/site.css"), read("src/jobs.njk")
+  read("src/sw.js"), read("assets/site.css"), read("src/jobs.njk"), read("functions/api/weather.js")
 ]);
 assert.ok(eleventy.includes('addCollection("searchable"'), "Searchable collection is required");
 assert.ok(eleventy.includes('addCollection("latestPosts"'), "Homepage latest-posts collection is required");
@@ -19,6 +19,9 @@ assert.ok(search.includes('fetch("/api/services?q="'), "Search must query the pu
 assert.ok(searchIndex.includes("collections.searchable"), "Search index must be generated from the collection");
 assert.ok(layout.includes('href="/search/"'), "Search must be reachable outside the header");
 assert.ok(layout.includes("data-weather-icon"), "Weather icon slot is required");
+assert.ok(layout.includes('id="weather-widget" type="button"') && layout.includes('id="weather-dialog"'), "Header weather must open an accessible forecast dialog");
+assert.ok(weather.includes('/api/weather?forecast=1') && weather.includes("weather-hour-card") && weather.includes("weather-day-card"), "Weather dialog must render hourly and three-day forecast data");
+assert.ok(weatherApi.includes('searchParams.get("forecast")') && weatherApi.includes('forecast_days: "4"'), "Weather API must provide today and the next three forecast days");
 const states = ["sunny", "cloudy", "rain", "storm", "snow", "sleet", "fog", "night"];
 for (const state of states) {
   assert.ok(weather.includes(state), "Weather script must support " + state);
@@ -34,7 +37,7 @@ assert.ok(search.includes('url.searchParams.set("page"'), "Search page number mu
 assert.ok(search.includes("aria-live") && search.includes("history.replaceState"), "Search status and shareable filter URL are required");
 assert.ok(eleventy.includes('date: item.date instanceof Date'), "Search index must include publication dates for sorting");
 assert.ok(css.includes(".search-page-filters") && css.includes("min-height:44px"), "Search filters must be touch-friendly");
-assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v53"'), "Service Worker must cache the iOS app icon and refresh its shell");
+assert.ok(sw.includes('/assets/apple-touch-icon.png') && sw.includes('"v54"'), "Service Worker must cache the iOS app icon and refresh its shell");
 assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && css.includes('min-height:58px!important'), "Mobile header must provide four primary navigation tiles alongside the account masthead tile");
 assert.ok(css.includes('grid-template-areas:"brand nav weather"') && css.includes('grid-template-columns:repeat(5,minmax(0,1fr))') && css.includes('width:32px!important;height:32px!important'), "Account masthead placement and 1.5x navigation icons must be responsive");
 assert.ok(css.includes("Tablet portrait masthead") && css.includes("@media(min-width:761px) and (max-width:980px)") && css.includes("max-width:112px!important"), "Tablet portrait header must keep navigation tiles balanced and capped");
@@ -76,7 +79,7 @@ assert.ok(layout.includes('account-menu.css?v=20270102-9') && layout.includes('a
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
-assert.ok(layout.includes('site.css?v=20270102-13') && sw.includes('site.css?v=20270102-13') && sw.includes('"v53"'), "Footer theme and page transition CSS must be cache-versioned");
+assert.ok(layout.includes('site.css?v=20270102-13') && sw.includes('site.css?v=20270102-13') && sw.includes('"v54"'), "Footer theme and page transition CSS must be cache-versioned");
 assert.ok(css.includes('@view-transition{navigation:auto}') && css.includes('.header{view-transition-name:loshnica-site-header}') && css.includes('::view-transition-new(loshnica-site-header){animation:none}'), "Cross-document navigation must preserve the shared header without a flash");
 
 assert.ok(css.includes('grid-template-areas:"brand nav weather"!important') && css.includes('grid-template-rows:60px!important') && css.includes('grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.2fr)!important'), "Header must keep brand, five buttons and weather in one row on mobile");
