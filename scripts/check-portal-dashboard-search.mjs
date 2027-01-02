@@ -75,7 +75,7 @@ const moreMenuStart = layout.indexOf('<div id="nav-more-menu"');
 const moreMenuEnd = moreMenuStart >= 0 ? layout.indexOf("</div>", moreMenuStart) : -1;
 const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuStart, moreMenuEnd + 6) : "";
 assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
-assert.ok(layout.includes('account-menu.css?v=20270102-9') && layout.includes('account-menu.js?v=20270102-9'), "Account menu assets must be versioned after the UX update");
+assert.ok(layout.includes('account-menu.css?v=20270102-10') && layout.includes('account-menu.js?v=20270102-10'), "Account menu assets must be versioned after the UX update");
 
 assert.ok(!layout.slice(layout.indexOf('<div id="nav-more-menu"'), layout.indexOf("</div>", layout.indexOf('<div id="nav-more-menu"'))).includes('site-theme-select'), "Theme selector must not occupy the More menu");
 assert.ok(layout.includes('class="theme-setting footer-theme-setting"') && layout.includes('Оформление сайта'), "Theme selector must be available in the site footer");
