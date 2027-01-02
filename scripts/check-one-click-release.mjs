@@ -70,7 +70,7 @@ includes(page, 'fetch("/api/auth/me"');
 includes(page, "ownerData.user?.site_admin !== true");
 includes(layout, 'if(ownerSaveLink && location.origin==="https://sandbox-integration.loshnica.pages.dev")');
 
-includes(workflow, 'cron: "*/5 * * * *"');
+includes(workflow, 'cron: "2-59/5 * * * *"');
 includes(workflow, "run: npm install");
 const prChecksPosition = workflow.indexOf('gh pr checks "$pr_url" --watch --interval 5');
 const mergePosition = workflow.indexOf('gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$pr_number/merge"');
