@@ -75,7 +75,7 @@ const moreMenuStart = layout.indexOf('<div id="nav-more-menu"');
 const moreMenuEnd = moreMenuStart >= 0 ? layout.indexOf("</div>", moreMenuStart) : -1;
 const moreMenu = moreMenuStart >= 0 && moreMenuEnd >= 0 ? layout.slice(moreMenuStart, moreMenuEnd + 6) : "";
 assert.ok(!moreMenu.includes('href="/account/"') && !moreMenu.includes("Личный кабинет"), "Personal cabinet must not be duplicated in the More menu");
-assert.ok(layout.includes('<details class="nav-more">') && layout.includes('<summary class="nav-tile"'), "More navigation must use an explicit accessible button toggle");
+assert.ok(layout.includes('<details class="nav-more">') && layout.includes('<summary class="nav-tile"'), "More navigation must use the native accessible disclosure control");
 assert.ok(css.includes("body.homepage .header .head>nav.nav-primary>.nav-tile[aria-current=\"page\"]") && css.includes("background:#EFF6FF!important"), "Active Home tile must use the same fill as other active navigation tiles");
 assert.ok(layout.includes('account-menu.css?v=20270102-11') && layout.includes('account-menu.js?v=20270102-10'), "Account menu assets must be versioned after the UX update");
 
