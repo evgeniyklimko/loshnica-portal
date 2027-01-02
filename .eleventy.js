@@ -20,6 +20,7 @@ module.exports = function (eleventyConfig) {
     if (format === "dd.LL.yyyy") return parts.day + "." + parts.month + "." + parts.year;
     return new Intl.DateTimeFormat("ru-RU", { timeZone, dateStyle: "short" }).format(date);
   });
+  if (isProductionBuild) eleventyConfig.ignores.add("src/**/demo-*.md");
   eleventyConfig.addPassthroughCopy({ "assets": "assets" });
   eleventyConfig.addPassthroughCopy({ "admin": "admin" });
   eleventyConfig.addPassthroughCopy("robots.txt");
